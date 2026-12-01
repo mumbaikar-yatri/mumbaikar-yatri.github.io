@@ -1,0 +1,726 @@
+// Mumbai Local Mitra - client-side only, no backend, no server cost.
+// Ports the same lookup logic validated in lookup.py (Phase 0/1) to JS.
+
+const PAGE_SIZE = 8;
+
+const WESTERN_ORDER = [
+  "Churchgate", "Marine Lines", "Charni Road", "Grant Road", "Mumbai Central",
+  "Mahalakshmi", "Lower Parel", "Prabhadevi", "Dadar", "Matunga Road",
+  "Mahim Junction", "Bandra", "Khar Road", "Santacruz", "Vile Parle",
+  "Andheri", "Jogeshwari", "Ram Mandir", "Goregaon", "Malad", "Kandivali",
+  "Borivali", "Dahisar", "Mira Road", "Bhayandar", "Naigaon", "Vasai Road",
+  "Nalasopara", "Virar", "Vaitarna", "Saphale", "Kelva Road", "Palghar",
+  "Umroli", "Boisar", "Vangaon", "Dahanu Road",
+];
+
+const ALIASES = {
+  "nalla sopara": "Nalasopara", "nallasopara": "Nalasopara",
+  "santa cruz": "Santacruz", "mahim": "Mahim Junction",
+  "bombay central": "Mumbai Central", "ccg": "Churchgate",
+};
+
+// Marathi names verified against mr.wikipedia.org's own Western line article
+// (full station table, matched 1:1 against the English order). Hindi names
+// are a careful best-effort transliteration, NOT verified against an
+// equivalent per-station source the way Marathi was - flagging this
+// difference in confidence rather than presenting both as equally certain.
+// Western line only for now; Central/Harbour language support is a follow-up.
+const STATION_NAMES = {
+  Churchgate: { hi: "चर्चगेट", mr: "चर्चगेट" },
+  "Marine Lines": { hi: "मरीन लाइन्स", mr: "मरीन लाइन्स" },
+  "Charni Road": { hi: "चर्नी रोड", mr: "चर्नी रोड" },
+  "Grant Road": { hi: "ग्रांट रोड", mr: "ग्रँट रोड" },
+  "Mumbai Central": { hi: "मुंबई सेंट्रल", mr: "मुंबई सेंट्रल" },
+  Mahalakshmi: { hi: "महालक्ष्मी", mr: "महालक्ष्मी" },
+  "Lower Parel": { hi: "लोअर परेल", mr: "लोअर परळ" },
+  Prabhadevi: { hi: "प्रभादेवी", mr: "प्रभादेवी" },
+  Dadar: { hi: "दादर", mr: "दादर" },
+  "Matunga Road": { hi: "माटुंगा रोड", mr: "माटुंगा रोड" },
+  "Mahim Junction": { hi: "माहीम जंक्शन", mr: "माहिम जंक्शन" },
+  Bandra: { hi: "बांद्रा", mr: "वांद्रे" },
+  "Khar Road": { hi: "खार रोड", mr: "खार रोड" },
+  Santacruz: { hi: "सांताक्रूज", mr: "सांताक्रुझ" },
+  "Vile Parle": { hi: "विलेपार्ले", mr: "विलेपार्ले" },
+  Andheri: { hi: "अंधेरी", mr: "अंधेरी" },
+  Jogeshwari: { hi: "जोगेश्वरी", mr: "जोगेश्वरी" },
+  "Ram Mandir": { hi: "राम मंदिर", mr: "राम मंदिर" },
+  Goregaon: { hi: "गोरेगांव", mr: "गोरेगाव" },
+  Malad: { hi: "मलाड", mr: "मालाड" },
+  Kandivali: { hi: "कांदिवली", mr: "कांदिवली" },
+  Borivali: { hi: "बोरीवली", mr: "बोरीवली" },
+  Dahisar: { hi: "दहिसर", mr: "दहिसर" },
+  "Mira Road": { hi: "मीरा रोड", mr: "मीरा रोड" },
+  Bhayandar: { hi: "भायंदर", mr: "भाईंदर" },
+  Naigaon: { hi: "नायगांव", mr: "नायगाव" },
+  "Vasai Road": { hi: "वसई रोड", mr: "वसई रोड" },
+  Nalasopara: { hi: "नालासोपारा", mr: "नालासोपारा" },
+  Virar: { hi: "विरार", mr: "विरार" },
+  Vaitarna: { hi: "वैतरणा", mr: "वैतरणा" },
+  Saphale: { hi: "सफाले", mr: "सफाळे" },
+  "Kelva Road": { hi: "केलवे रोड", mr: "केळवे रोड" },
+  Palghar: { hi: "पालघर", mr: "पालघर" },
+  Umroli: { hi: "उमरोली", mr: "उमरोळी" },
+  Boisar: { hi: "बोईसर", mr: "बोईसर" },
+  Vangaon: { hi: "वांगांव", mr: "वाणगाव" },
+  "Dahanu Road": { hi: "डहाणू रोड", mr: "डहाणू रोड" },
+};
+
+const UI_STRINGS = {
+  en: {
+    appTitle: "Mumbai Local Mitra", tagline: "Next train, no app, no ads. Tap your line.",
+    whereNow: "Where are you now?", whereTo: "Where do you want to go?",
+    searchPlaceholder: "Type to search, e.g. Dadar", noMatch: "No station matches - check the spelling.",
+    prev: "« Prev", next: "Next »", nextTrain: "Next train", fullRoute: "full route",
+    alsoComing: "Also coming up:", newSearch: "New search", searchAgain: "← Search again",
+    sameStation: "That's the same station twice.",
+    noMore: (a, b) => `No more trains today from ${a} to ${b}. Try again tomorrow morning.`,
+    lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line" },
+    fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
+    stationMap: "Station Map", backWord: "Back",
+  },
+  hi: {
+    appTitle: "मुंबई लोकल मित्र", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
+    whereNow: "आप अभी कहाँ हैं?", whereTo: "आपको कहाँ जाना है?",
+    searchPlaceholder: "खोजने के लिए टाइप करें, जैसे दादर", noMatch: "कोई स्टेशन नहीं मिला - स्पेलिंग जाँचें।",
+    prev: "« पीछे", next: "आगे »", nextTrain: "अगली ट्रेन", fullRoute: "पूरा रूट",
+    alsoComing: "यह भी आ रही हैं:", newSearch: "नई खोज", searchAgain: "← फिर से खोजें",
+    sameStation: "यह एक ही स्टेशन दो बार है।",
+    noMore: (a, b) => `${a} से ${b} के लिए आज और ट्रेन नहीं है। कल सुबह फिर कोशिश करें।`,
+    lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन" },
+    fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
+    stationMap: "स्टेशन मैप", backWord: "पीछे",
+  },
+  mr: {
+    appTitle: "मुंबई लोकल मित्र", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
+    whereNow: "तुम्ही आत्ता कुठे आहात?", whereTo: "तुम्हाला कुठे जायचं आहे?",
+    searchPlaceholder: "शोधण्यासाठी टाइप करा, उदा. दादर", noMatch: "कोणतेही स्टेशन सापडले नाही - स्पेलिंग तपासा.",
+    prev: "« मागे", next: "पुढे »", nextTrain: "पुढची ट्रेन", fullRoute: "संपूर्ण मार्ग",
+    alsoComing: "या सुद्धा येत आहेत:", newSearch: "नवीन शोध", searchAgain: "← पुन्हा शोधा",
+    sameStation: "हे एकच स्टेशन दोनदा आहे.",
+    noMore: (a, b) => `${a} ते ${b} साठी आज आणखी ट्रेन नाही. उद्या सकाळी पुन्हा प्रयत्न करा.`,
+    lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन" },
+    fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
+    stationMap: "स्टेशन मॅप", backWord: "मागे",
+  },
+};
+
+function displayName(englishName, lang) {
+  if (lang === "en") return englishName;
+  return (STATION_NAMES[englishName] && STATION_NAMES[englishName][lang]) || englishName;
+}
+
+const trainsCache = {};
+let faresCache = null;
+const orderedStationsCache = {};
+
+async function loadFares() {
+  // One combined file, not split per line: a cross-line pair (e.g.
+  // Andheri-Thane) isn't in any single line's station set, so a per-line
+  // split would never find it - found while wiring up the interchange
+  // planner, which needs exactly these cross-line fares.
+  if (faresCache) return faresCache;
+  try {
+    const res = await fetch("data/fares.json");
+    faresCache = await res.json();
+  } catch (e) {
+    faresCache = {};
+  }
+  return faresCache;
+}
+
+function getFare(fares, source, destination) {
+  return fares[`${source}|${destination}`] || fares[`${destination}|${source}`] || null;
+}
+
+function matchesQuery(stationName, query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  if (stationName.toLowerCase().includes(q)) return true;
+  // also match through the same spelling aliases used for free-text search,
+  // e.g. typing "nalla sopara" should find "Nalasopara"
+  for (const [alias, real] of Object.entries(ALIASES)) {
+    if (real === stationName && alias.includes(q)) return true;
+  }
+  // also match the Hindi/Marathi name directly, so typing in Devanagari works
+  const names = STATION_NAMES[stationName];
+  if (names && ((names.hi && names.hi.includes(query.trim())) || (names.mr && names.mr.includes(query.trim())))) {
+    return true;
+  }
+  return false;
+}
+
+async function loadLine(line) {
+  if (trainsCache[line]) return trainsCache[line];
+  const res = await fetch(`data/${line}.json`);
+  const trains = await res.json();
+  trainsCache[line] = trains;
+  return trains;
+}
+
+function allStations(trains) {
+  const set = new Set();
+  trains.forEach((t) => Object.keys(t.stops).forEach((s) => set.add(s)));
+  return [...set].sort();
+}
+
+function orderedStations(line, trains) {
+  if (line === "western") return WESTERN_ORDER;
+  if (orderedStationsCache[line]) return orderedStationsCache[line];
+
+  // Central/Harbour branch (e.g. Central splits at Kalyan into Khopoli and
+  // Kasara directions) - a single train's stop list only covers one branch.
+  // Greedily merge in other trains' unique stations, splicing each branch in
+  // right after the last station it shares with what we've already built.
+  const longest = trains.reduce((a, b) => (Object.keys(b.stops).length > Object.keys(a.stops).length ? b : a));
+  let base = Object.keys(longest.stops);
+  let covered = new Set(base);
+  const all = allStations(trains);
+  let remaining = all.filter((n) => !covered.has(n));
+
+  while (remaining.length) {
+    let bestNames = null;
+    let bestNew = [];
+    for (const t of trains) {
+      const names = Object.keys(t.stops);
+      const newOnes = names.filter((n) => remaining.includes(n));
+      if (newOnes.length > bestNew.length) { bestNames = names; bestNew = newOnes; }
+    }
+    if (!bestNames) break; // safety valve - shouldn't happen
+
+    let insertAfter = -1;
+    for (let i = 0; i < bestNames.length; i++) {
+      const idx = base.indexOf(bestNames[i]);
+      if (idx !== -1) insertAfter = idx;
+    }
+    const insertPos = insertAfter === -1 ? base.length : insertAfter + 1;
+    base = [...base.slice(0, insertPos), ...bestNew, ...base.slice(insertPos)];
+    bestNew.forEach((n) => covered.add(n));
+    remaining = remaining.filter((n) => !covered.has(n));
+  }
+
+  orderedStationsCache[line] = base;
+  return base;
+}
+
+function stationCandidates(query, trains) {
+  const q = query.trim().toLowerCase();
+  if (!q) return { match: null, options: [] };
+  if (ALIASES[q]) return { match: ALIASES[q], options: [] };
+  const stations = allStations(trains);
+  for (const name of stations) {
+    if (name.toLowerCase() === q) return { match: name, options: [] };
+  }
+  const candidates = stations.filter((name) => name.toLowerCase().includes(q));
+  if (candidates.length === 1) return { match: candidates[0], options: [] };
+  if (candidates.length > 1) return { match: null, options: candidates };
+  return { match: null, options: [] };
+}
+
+function nowHHMM() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false,
+  }).formatToParts(new Date());
+  const h = parts.find((p) => p.type === "hour").value;
+  const m = parts.find((p) => p.type === "minute").value;
+  return `${h}:${m}`;
+}
+
+function nextTrains(source, destination, trains, after, limit = 4) {
+  const results = [];
+  for (const train of trains) {
+    const stops = train.stops;
+    if (!(source in stops) || !(destination in stops)) continue;
+    const names = Object.keys(stops);
+    const srcI = names.indexOf(source);
+    const dstI = names.indexOf(destination);
+    if (srcI >= dstI) continue;
+    if (stops[source] < after) continue;
+    const platforms = train.platforms || {};
+    results.push({
+      train_id: train.train_id,
+      type: train.type || "",
+      direction: train.direction || "",
+      depart: stops[source],
+      arrive: stops[destination],
+      route: names.slice(srcI, dstI + 1).map((name) => [name, stops[name]]),
+      board_platform: platforms[source] || null,
+      alight_platform: platforms[destination] || null,
+    });
+  }
+  results.sort((a, b) => (a.depart < b.depart ? -1 : 1));
+  return results.slice(0, limit);
+}
+
+// ---------- A to B interchange planner ----------
+// Mirrors lookup.py's plan_journey(): finds a direct (0-change) route if
+// source and destination share a line, otherwise searches every
+// (line_from, line_to, interchange) combination for a working 1-change
+// route, same as m-indicator's own "A to B" planner (verified against its
+// Andheri->Thane example: both found "via Dadar" among the results).
+const CHANGE_BUFFER_MINUTES = 3;
+
+function linesOfStation(name, allTrainsByLine) {
+  const lines = [];
+  for (const [line, trains] of Object.entries(allTrainsByLine)) {
+    if (allStations(trains).includes(name)) lines.push(line);
+  }
+  return lines;
+}
+
+function interchangeStations(trainsA, trainsB) {
+  const a = new Set(allStations(trainsA));
+  return allStations(trainsB).filter((name) => a.has(name));
+}
+
+function addMinutes(hhmm, minutes) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const total = h * 60 + m + minutes;
+  const hh = Math.floor((total % 1440) / 60);
+  const mm = total % 60;
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+function planJourney(source, destination, allTrainsByLine, after, limit = 3) {
+  const sourceLines = linesOfStation(source, allTrainsByLine);
+  const destLines = linesOfStation(destination, allTrainsByLine);
+  if (!sourceLines.length || !destLines.length) return [];
+
+  const common = sourceLines.filter((l) => destLines.includes(l));
+  if (common.length) {
+    const plans = [];
+    for (const line of common) {
+      for (const leg of nextTrains(source, destination, allTrainsByLine[line], after, limit)) {
+        plans.push({ changes: 0, legs: [leg], line });
+      }
+    }
+    plans.sort((a, b) => (a.legs[0].depart < b.legs[0].depart ? -1 : 1));
+    return plans.slice(0, limit);
+  }
+
+  const candidates = [];
+  for (const lineFrom of sourceLines) {
+    for (const lineTo of destLines) {
+      if (lineFrom === lineTo) continue;
+      for (const interchange of interchangeStations(allTrainsByLine[lineFrom], allTrainsByLine[lineTo])) {
+        if (interchange === source || interchange === destination) continue;
+        const leg1List = nextTrains(source, interchange, allTrainsByLine[lineFrom], after, 1);
+        if (!leg1List.length) continue;
+        const leg1 = leg1List[0];
+        const connectAfter = addMinutes(leg1.arrive, CHANGE_BUFFER_MINUTES);
+        const leg2List = nextTrains(interchange, destination, allTrainsByLine[lineTo], connectAfter, 1);
+        if (!leg2List.length) continue;
+        const leg2 = leg2List[0];
+        candidates.push({ changes: 1, legs: [leg1, leg2], interchange, lines: [lineFrom, lineTo] });
+      }
+    }
+  }
+  candidates.sort((a, b) => (a.legs[1].arrive < b.legs[1].arrive ? -1 : 1));
+
+  const seen = new Set();
+  const unique = [];
+  for (const c of candidates) {
+    const key = `${c.legs[0].depart}|${c.legs[1].arrive}|${c.lines.join(",")}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(c);
+  }
+  return unique.slice(0, limit);
+}
+
+// ---------- UI ----------
+
+const ALL_LINE_KEYS = ["western", "central", "harbour"];
+let allLinesLoaded = false;
+
+const app = document.getElementById("app");
+const state = { line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {}, map: null };
+
+try {
+  const saved = localStorage.getItem("mitra_lang");
+  if (saved && UI_STRINGS[saved]) state.lang = saved;
+} catch (e) { /* localStorage unavailable - default to English */ }
+
+function t() { return UI_STRINGS[state.lang]; }
+
+function render(html, onReady) {
+  app.innerHTML = html;
+  if (onReady) onReady();
+}
+
+function renderLanguagePicker() {
+  render(
+    `<h1>Mumbai Local Mitra</h1>
+     <p class="sub">Choose your language / अपनी भाषा चुनें / तुमची भाषा निवडा</p>
+     <div class="btn-list" id="langs"></div>`,
+    () => {
+      const box = document.getElementById("langs");
+      [["en", "English"], ["hi", "हिंदी"], ["mr", "मराठी"]].forEach(([code, label]) => {
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.textContent = label;
+        b.onclick = () => {
+          state.lang = code;
+          try { localStorage.setItem("mitra_lang", code); } catch (e) {}
+          renderLinePicker();
+        };
+        box.appendChild(b);
+      });
+    }
+  );
+}
+
+function renderLinePicker() {
+  state.line = state.from = state.to = null;
+  render(
+    `<h1>${t().appTitle}</h1>
+     <p class="sub">${t().tagline}</p>
+     <div class="btn-list" id="lines"></div>
+     <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
+     <button class="back" id="change-lang" style="margin-top:4px">English / हिंदी / मराठी</button>`,
+    () => {
+      const box = document.getElementById("lines");
+      Object.entries(t().lineLabels).forEach(([key, label]) => {
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.textContent = label;
+        b.onclick = () => selectLine(key);
+        box.appendChild(b);
+      });
+      document.getElementById("map-link").onclick = startMapFlow;
+      document.getElementById("change-lang").onclick = renderLanguagePicker;
+    }
+  );
+}
+
+async function selectLine(line) {
+  state.line = line;
+  state.page = 0;
+  state.query = "";
+  render(`<p class="sub">Loading ${t().lineLabels[line]}...</p>`);
+  state.trains = await loadLine(line);
+  state.allTrainsByLine[line] = state.trains;
+  renderStationPicker("from");
+}
+
+function allStationsAnyLine() {
+  const names = new Set();
+  for (const trains of Object.values(state.allTrainsByLine || {})) {
+    allStations(trains).forEach((n) => names.add(n));
+  }
+  return [...names].sort();
+}
+
+async function renderStationPicker(step, focusSearch) {
+  if (step === "to" && !allLinesLoaded) {
+    render(`<p class="sub">Loading all lines (for cross-line routes)...</p>`);
+    await Promise.all(
+      ALL_LINE_KEYS.filter((l) => !state.allTrainsByLine[l]).map(async (l) => {
+        state.allTrainsByLine[l] = await loadLine(l);
+      })
+    );
+    allLinesLoaded = true;
+  }
+
+  const stations = step === "to" ? allStationsAnyLine() : orderedStations(state.line, state.trains);
+  const query = state.query || "";
+  const label = step === "from" ? t().whereNow : t().whereTo;
+
+  let visible, showNav = false, start = 0, totalPages = 1;
+  if (query) {
+    visible = stations.filter((name) => matchesQuery(name, query));
+  } else {
+    start = state.page * PAGE_SIZE;
+    visible = stations.slice(start, start + PAGE_SIZE);
+    totalPages = Math.ceil(stations.length / PAGE_SIZE);
+    showNav = true;
+  }
+
+  render(
+    `<button class="back" id="back">&larr; ${t().lineLabels[state.line]}</button>
+     <h2>${label}</h2>
+     <input type="text" id="station-search" class="search-box" placeholder="${t().searchPlaceholder}"
+            autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
+     <div class="btn-list" id="stations"></div>
+     ${visible.length === 0 ? `<p class="sub">${t().noMatch}</p>` : ""}
+     ${showNav ? `<div class="nav">
+       <button id="prev" ${state.page === 0 ? "disabled" : ""}>${t().prev}</button>
+       <span>${state.page + 1} / ${totalPages}</span>
+       <button id="next" ${start + PAGE_SIZE >= stations.length ? "disabled" : ""}>${t().next}</button>
+     </div>` : ""}`,
+    () => {
+      document.getElementById("back").onclick = renderLinePicker;
+      document.getElementById("stations").append(
+        ...visible.map((name) => {
+          const b = document.createElement("button");
+          b.className = "btn";
+          b.textContent = displayName(name, state.lang);
+          b.onclick = () => selectStation(step, name);
+          return b;
+        })
+      );
+      const searchBox = document.getElementById("station-search");
+      searchBox.oninput = (e) => {
+        state.query = e.target.value;
+        state.page = 0;
+        renderStationPicker(step, true);
+      };
+      if (focusSearch) {
+        searchBox.focus();
+        searchBox.setSelectionRange(searchBox.value.length, searchBox.value.length);
+      }
+      if (showNav) {
+        document.getElementById("prev").onclick = () => { state.page--; renderStationPicker(step); };
+        document.getElementById("next").onclick = () => { state.page++; renderStationPicker(step); };
+      }
+    }
+  );
+}
+
+function selectStation(step, name) {
+  state.page = 0;
+  state.query = "";
+  if (step === "from") {
+    state.from = name;
+    renderStationPicker("to");
+  } else {
+    state.to = name;
+    showResults();
+  }
+}
+
+// ---------- Live Crowding Indication ----------
+// No source (ours or m-indicator's own) has real ridership/sensor data for
+// Mumbai locals - there is none publicly available. This is a heuristic
+// "typical crowding" estimate from the well-known commute pattern: "up"
+// always leads toward Churchgate/CSMT, "down" always away from it, across
+// all 3 lines (confirmed from our own data), so inbound trains are packed
+// in the morning and outbound ones in the evening. A live crowd-sourced
+// report (see the Artifact's "Report crowding") overrides this when one
+// is available - that part needs a shared backend the plain PWA doesn't
+// have, so this file only ever shows the typical-conditions estimate.
+const AM_PEAK = [7 * 60 + 30, 11 * 60];
+const PM_PEAK = [17 * 60 + 30, 21 * 60];
+const DAY_SHOULDER = [11 * 60, 17 * 60 + 30];
+
+function crowdLevel(direction, hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const minutes = h * 60 + m;
+  const inAmPeak = minutes >= AM_PEAK[0] && minutes < AM_PEAK[1];
+  const inPmPeak = minutes >= PM_PEAK[0] && minutes < PM_PEAK[1];
+  if (inAmPeak && direction === "up") return "High";
+  if (inPmPeak && direction === "down") return "High";
+  if (inAmPeak || inPmPeak) return "Low";
+  if (minutes >= DAY_SHOULDER[0] && minutes < DAY_SHOULDER[1]) return "Medium";
+  return "Low";
+}
+
+// ---------- Station Map ----------
+// M-Indicator has no public platform-layout-diagram data (checked - none
+// exists). This derives the practically useful part from data we already
+// have: for each (line, direction) serving a station, which platform its
+// trains actually use most often, graded by confidence rather than always
+// asserting the top one (busy stations like Borivali spread trains across
+// several platforms with no clear majority).
+const MIN_PLATFORM_SAMPLE = 5;
+const TERMINUS_TOWARDS_CITY = { western: "Churchgate", central: "CSMT", harbour: "CSMT" };
+
+function directionLabel(line, direction) {
+  return direction === "up" ? `towards ${TERMINUS_TOWARDS_CITY[line]}` : "away from the city";
+}
+
+function stationPlatformGuide(station) {
+  const counters = {}; // "line|direction" -> Map(platform -> count)
+  for (const [line, trains] of Object.entries(state.allTrainsByLine)) {
+    for (const train of trains) {
+      if (!(station in train.stops)) continue;
+      const pf = (train.platforms || {})[station];
+      if (!pf) continue;
+      const key = `${line}|${train.direction || ""}`;
+      if (!counters[key]) counters[key] = new Map();
+      counters[key].set(pf, (counters[key].get(pf) || 0) + 1);
+    }
+  }
+
+  const results = [];
+  for (const [key, counts] of Object.entries(counters)) {
+    const [line, direction] = key.split("|");
+    const total = [...counts.values()].reduce((a, b) => a + b, 0);
+    if (total < MIN_PLATFORM_SAMPLE) continue;
+    let bestPf, bestCount = -1;
+    for (const [pf, count] of counts) {
+      if (count > bestCount) { bestPf = pf; bestCount = count; }
+    }
+    results.push({ line, direction, platform: bestPf, confidence: Math.round((100 * bestCount) / total), sampleSize: total });
+  }
+  results.sort((a, b) => (a.line + a.direction).localeCompare(b.line + b.direction));
+  return results;
+}
+
+function platformGuidePhrase(r) {
+  if (r.confidence >= 60) return `usually PF ${r.platform}`;
+  if (r.confidence >= 40) return `often PF ${r.platform}, but varies`;
+  return "varies a lot - no single platform is typical, check the board";
+}
+
+function startMapFlow() {
+  state.map = { query: "", page: 0 };
+  renderMapFlow();
+}
+
+async function renderMapFlow() {
+  const mp = state.map;
+  const exitToLines = () => { state.map = null; renderLinePicker(); };
+
+  if (!allLinesLoaded) {
+    render(`<p class="sub">${t().nextTrain}...</p>`);
+    await Promise.all(
+      ALL_LINE_KEYS.filter((l) => !state.allTrainsByLine[l]).map(async (l) => {
+        state.allTrainsByLine[l] = await loadLine(l);
+      })
+    );
+    allLinesLoaded = true;
+  }
+
+  if (mp.station) {
+    const guide = stationPlatformGuide(mp.station);
+    const rows = guide.length
+      ? guide.map((r) => `<div class="route-row"><span>${changeLabel(r.line)} ${directionLabel(r.line, r.direction)}</span><span>${platformGuidePhrase(r)}</span></div>`).join("")
+      : `<div class="route-row">No platform data available for ${displayName(mp.station, state.lang)} yet.</div>`;
+    render(
+      `<button class="back" id="back">&larr; ${t().backWord}</button>
+       <h2>${displayName(mp.station, state.lang)}</h2>
+       <div class="route-box">${rows}</div>
+       <p class="sub">Based on how often each platform shows up in the timetable data - not an official diagram, and can change day to day.</p>
+       <button class="btn" id="restart">${t().newSearch}</button>`,
+      () => {
+        document.getElementById("back").onclick = () => { mp.station = null; renderMapFlow(); };
+        document.getElementById("restart").onclick = exitToLines;
+      }
+    );
+    return;
+  }
+
+  const stations = allStationsAnyLine();
+  const query = mp.query || "";
+  const visible = query
+    ? stations.filter((n) => matchesQuery(n, query))
+    : stations.slice(mp.page * PAGE_SIZE, mp.page * PAGE_SIZE + PAGE_SIZE);
+  render(
+    `<button class="back" id="back">&larr; ${t().backWord}</button>
+     <h2>${t().stationMap}</h2>
+     <input type="text" id="map-search" class="search-box" placeholder="${t().searchPlaceholder}"
+            autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
+     <div class="btn-list" id="stations"></div>`,
+    () => {
+      document.getElementById("back").onclick = exitToLines;
+      document.getElementById("stations").append(
+        ...visible.map((name) => {
+          const b = document.createElement("button");
+          b.className = "btn";
+          b.textContent = displayName(name, state.lang);
+          b.onclick = () => { mp.station = name; renderMapFlow(); };
+          return b;
+        })
+      );
+      document.getElementById("map-search").oninput = (e) => { mp.query = e.target.value; renderMapFlow(); };
+    }
+  );
+}
+
+function changeLabel(line) {
+  return (t().lineLabels[line] || line).replace(/\s*(Line|लाइन|लाईन)\s*$/i, "");
+}
+
+async function showResults() {
+  const fromName = displayName(state.from, state.lang);
+  const toName = displayName(state.to, state.lang);
+
+  if (state.from === state.to) {
+    render(
+      `<p>${t().sameStation}</p>
+       <button class="btn" id="restart">${t().newSearch}</button>`,
+      () => { document.getElementById("restart").onclick = renderLinePicker; }
+    );
+    return;
+  }
+
+  render(`<p class="sub">${t().nextTrain}...</p>`);
+  const plans = planJourney(state.from, state.to, state.allTrainsByLine, nowHHMM());
+  const fares = await loadFares();
+
+  if (plans.length === 0) {
+    render(
+      `<p>${t().noMore(fromName, toName)}</p>
+       <button class="btn" id="restart">${t().newSearch}</button>`,
+      () => { document.getElementById("restart").onclick = renderLinePicker; }
+    );
+    return;
+  }
+
+  const pfBadge = (pf) => (pf ? ` &middot; PF ${pf}` : "");
+  const crowdBadge = (leg) => ` &middot; Crowding: ${crowdLevel(leg.direction, leg.depart)} (typical)`;
+  const arriveLine = (name, pf) => pf
+    ? `<p class="sub">${t().arrives} ${displayName(name, state.lang)}: PF ${pf}</p>` : "";
+
+  const best = plans[0];
+  let mainBlock;
+  if (best.changes === 0) {
+    const leg = best.legs[0];
+    const rows = leg.route
+      .map(([name, time]) => `<div class="route-row"><span class="time">${time}</span><span>${displayName(name, state.lang)}</span></div>`)
+      .join("");
+    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}, ${leg.train_id}${pfBadge(leg.board_platform)}${crowdBadge(leg)}) - ${t().fullRoute}:</p><div class="route-box">${rows}</div>${arriveLine(state.to, leg.alight_platform)}`;
+  } else {
+    const [leg1, leg2] = best.legs;
+    const legRows = (leg) => leg.route
+      .map(([name, time]) => `<div class="route-row"><span class="time">${time}</span><span>${displayName(name, state.lang)}</span></div>`)
+      .join("");
+    mainBlock = `<p class="sub">1 change, via ${displayName(best.interchange, state.lang)}:</p>
+      <p class="sub">${changeLabel(best.lines[0])}: ${fromName} &rarr; ${displayName(best.interchange, state.lang)}${pfBadge(leg1.board_platform)}${crowdBadge(leg1)}</p>
+      <div class="route-box">${legRows(leg1)}</div>
+      ${arriveLine(best.interchange, leg1.alight_platform)}
+      <p class="sub">${changeLabel(best.lines[1])}: ${displayName(best.interchange, state.lang)} &rarr; ${toName}${pfBadge(leg2.board_platform)}${crowdBadge(leg2)}</p>
+      <div class="route-box">${legRows(leg2)}</div>
+      ${arriveLine(state.to, leg2.alight_platform)}`;
+  }
+
+  const others = plans
+    .slice(1)
+    .map((p) => {
+      const last = p.legs[p.legs.length - 1];
+      const dep = p.legs[0].depart;
+      const via = p.changes ? ` [via ${displayName(p.interchange, state.lang)}]` : "";
+      return `<div class="route-row alt"><span class="time">${dep} &rarr; ${last.arrive}</span><span>${via || `[${p.legs[0].type}]`}</span></div>`;
+    })
+    .join("");
+
+  const fare = getFare(fares, state.from, state.to);
+  const amt = (v) => (v ? `Rs ${v}` : t().na);
+  const fareBlock = fare
+    ? `<p class="sub">${t().fare}:</p><div class="route-box">
+         <div class="route-row"><span>${t().ticket}</span><span>2nd ${amt(fare["Second class"]["Regular Ticket"])} &middot; 1st ${amt(fare["First class"]["Regular Ticket"])} &middot; AC ${amt(fare["AC"]["Regular Ticket"])}</span></div>
+         <div class="route-row"><span>${t().monthly}</span><span>2nd ${amt(fare["Second class"]["1 Month Pass"])} &middot; 1st ${amt(fare["First class"]["1 Month Pass"])} &middot; AC ${amt(fare["AC"]["1 Month Pass"])}</span></div>
+       </div>`
+    : "";
+
+  render(
+    `<button class="back" id="back">${t().searchAgain}</button>
+     <h2>${fromName} &rarr; ${toName}</h2>
+     ${mainBlock}
+     ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
+     ${fareBlock}
+     <button class="btn" id="restart">${t().newSearch}</button>`,
+    () => {
+      document.getElementById("back").onclick = renderLinePicker;
+      document.getElementById("restart").onclick = renderLinePicker;
+    }
+  );
+}
+
+renderLanguagePicker();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  });
+}
