@@ -1,7 +1,7 @@
 {
-  "name": "Mumbai Local Mitra",
-  "short_name": "Local Mitra",
-  "description": "Next train, no app download, no ads - tap your line and stations.",
+  "name": "Mumbaikar Yatri",
+  "short_name": "Yatri",
+  "description": "Mumbai local train next-train lookup, fares, routes and platform numbers - no app download, no ads.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

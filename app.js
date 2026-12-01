@@ -67,7 +67,7 @@ const STATION_NAMES = {
 
 const UI_STRINGS = {
   en: {
-    appTitle: "Mumbai Local Mitra", tagline: "Next train, no app, no ads. Tap your line.",
+    appTitle: "Mumbaikar Yatri", tagline: "Next train, no app, no ads. Tap your line.",
     whereNow: "Where are you now?", whereTo: "Where do you want to go?",
     searchPlaceholder: "Type to search, e.g. Dadar", noMatch: "No station matches - check the spelling.",
     prev: "« Prev", next: "Next »", nextTrain: "Next train", fullRoute: "full route",
@@ -79,7 +79,7 @@ const UI_STRINGS = {
     stationMap: "Station Map", backWord: "Back",
   },
   hi: {
-    appTitle: "मुंबई लोकल मित्र", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
+    appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
     whereNow: "आप अभी कहाँ हैं?", whereTo: "आपको कहाँ जाना है?",
     searchPlaceholder: "खोजने के लिए टाइप करें, जैसे दादर", noMatch: "कोई स्टेशन नहीं मिला - स्पेलिंग जाँचें।",
     prev: "« पीछे", next: "आगे »", nextTrain: "अगली ट्रेन", fullRoute: "पूरा रूट",
@@ -91,7 +91,7 @@ const UI_STRINGS = {
     stationMap: "स्टेशन मैप", backWord: "पीछे",
   },
   mr: {
-    appTitle: "मुंबई लोकल मित्र", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
+    appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
     whereNow: "तुम्ही आत्ता कुठे आहात?", whereTo: "तुम्हाला कुठे जायचं आहे?",
     searchPlaceholder: "शोधण्यासाठी टाइप करा, उदा. दादर", noMatch: "कोणतेही स्टेशन सापडले नाही - स्पेलिंग तपासा.",
     prev: "« मागे", next: "पुढे »", nextTrain: "पुढची ट्रेन", fullRoute: "संपूर्ण मार्ग",

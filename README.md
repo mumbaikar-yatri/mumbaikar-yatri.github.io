@@ -1,4 +1,4 @@
-# Mumbai Local Mitra
+# Mumbaikar Yatri
 
 A free Mumbai suburban train companion — no app install, no ads. Works on the Western, Central, and Harbour lines.
 
