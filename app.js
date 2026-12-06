@@ -74,7 +74,7 @@ const UI_STRINGS = {
     alsoComing: "Also coming up:", newSearch: "New search", searchAgain: "← Search again",
     sameStation: "That's the same station twice.",
     noMore: (a, b) => `No more trains today from ${a} to ${b}. Try again tomorrow morning.`,
-    lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line" },
+    lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line", uran: "Uran Line" },
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     stationMap: "Station Map", backWord: "Back",
   },
@@ -86,7 +86,7 @@ const UI_STRINGS = {
     alsoComing: "यह भी आ रही हैं:", newSearch: "नई खोज", searchAgain: "← फिर से खोजें",
     sameStation: "यह एक ही स्टेशन दो बार है।",
     noMore: (a, b) => `${a} से ${b} के लिए आज और ट्रेन नहीं है। कल सुबह फिर कोशिश करें।`,
-    lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन" },
+    lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन", uran: "उरण लाइन" },
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     stationMap: "स्टेशन मैप", backWord: "पीछे",
   },
@@ -98,7 +98,7 @@ const UI_STRINGS = {
     alsoComing: "या सुद्धा येत आहेत:", newSearch: "नवीन शोध", searchAgain: "← पुन्हा शोधा",
     sameStation: "हे एकच स्टेशन दोनदा आहे.",
     noMore: (a, b) => `${a} ते ${b} साठी आज आणखी ट्रेन नाही. उद्या सकाळी पुन्हा प्रयत्न करा.`,
-    lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन" },
+    lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन", uran: "उरण लाईन" },
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     stationMap: "स्टेशन मॅप", backWord: "मागे",
   },
@@ -329,7 +329,7 @@ function planJourney(source, destination, allTrainsByLine, after, limit = 3) {
 
 // ---------- UI ----------
 
-const ALL_LINE_KEYS = ["western", "central", "harbour"];
+const ALL_LINE_KEYS = ["western", "central", "harbour", "uran"];
 let allLinesLoaded = false;
 
 const app = document.getElementById("app");
@@ -522,7 +522,7 @@ function crowdLevel(direction, hhmm) {
 // asserting the top one (busy stations like Borivali spread trains across
 // several platforms with no clear majority).
 const MIN_PLATFORM_SAMPLE = 5;
-const TERMINUS_TOWARDS_CITY = { western: "Churchgate", central: "CSMT", harbour: "CSMT" };
+const TERMINUS_TOWARDS_CITY = { western: "Churchgate", central: "CSMT", harbour: "CSMT", uran: "CBD Belapur" };
 
 function directionLabel(line, direction) {
   return direction === "up" ? `towards ${TERMINUS_TOWARDS_CITY[line]}` : "away from the city";
