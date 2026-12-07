@@ -1,5 +1,24 @@
-// Mumbai Local Mitra - client-side only, no backend, no server cost.
+// Mumbai Local Mitra - client-side only for lookups (no backend, no server
+// cost); Train Chat/Crowding/Door Position use Firebase Firestore, the one
+// piece of this app that does have a backend (free tier, no server to run).
 // Ports the same lookup logic validated in lookup.py (Phase 0/1) to JS.
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc,
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD_WZyQUfIXzebQqbQ13G4_ZiigSkYSEM8",
+  authDomain: "mumbaikar-yatri.firebaseapp.com",
+  projectId: "mumbaikar-yatri",
+  storageBucket: "mumbaikar-yatri.firebasestorage.app",
+  messagingSenderId: "667252448237",
+  appId: "1:667252448237:web:814c53643c89cf9118a5e4",
+  measurementId: "G-6J8NESMXXG",
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
 
 const PAGE_SIZE = 8;
 
@@ -92,6 +111,14 @@ const UI_STRINGS = {
     disclaimerBody: "Mumbaikar Yatri shows Mumbai suburban train times compiled from publicly available sources. It is not official, not real-time, and not affiliated with Indian Railways, Western Railway, or Central Railway.\n\nTrain timings can change without notice - especially on Sundays and during maintenance mega-blocks. For live delays, cancellations, and mega-block updates, please check the official Western Railway / Central Railway Twitter (X) accounts or the NTES app.\n\nUse this app as a quick reference only. Verify important journeys with an official source. By continuing, you agree that Mumbaikar Yatri is provided \"as is\", with no guarantee of accuracy, and is not liable for any loss, delay, or inconvenience caused by relying on it.",
     disclaimerAgree: "I Understand & Agree",
     disclaimerLink: "Disclaimer",
+    reportIssue: "Report an issue", reportWhat: "What's the issue?", reportWhere: "Station or train?",
+    reportStation: "A station", reportTrain: "A specific train number", reportTrainPrompt: "Train number",
+    reportTrainPlaceholder: "e.g. 93005", reportNote: "Add a short note", reportNotePlaceholder: "What's going on?",
+    reportNext: "Next", reportConfirm: "Confirm report", reportSubmit: "Submit", reportCancel: "Cancel",
+    reportThanks: "Thanks - reported. This helps other commuters.", reportFailed: "Couldn't submit the report right now - check your connection and try again.",
+    reportBack: "Back", reportTypes: { delay: "Delay", cancelled: "Cancelled", platform_change: "Platform change", other: "Other" },
+    reportCrowding: "Report crowding", crowdHow: "How crowded is it?",
+    doorWhich: "Which side do the doors open on?", doorLeft: "Left", doorRight: "Right", reportDoorsFor: "Report doors",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -115,6 +142,14 @@ const UI_STRINGS = {
     disclaimerBody: "मुंबईकर यात्री सार्वजनिक रूप से उपलब्ध स्रोतों से जुटाए गए मुंबई लोकल ट्रेन समय दिखाता है। यह आधिकारिक नहीं है, रियल-टाइम नहीं है, और भारतीय रेलवे, पश्चिम रेलवे या मध्य रेलवे से संबद्ध नहीं है।\n\nट्रेन का समय बिना सूचना के बदल सकता है - खासकर रविवार और मेगा ब्लॉक के दौरान। लाइव देरी, रद्दीकरण और मेगा ब्लॉक अपडेट के लिए कृपया पश्चिम रेलवे / मध्य रेलवे के आधिकारिक Twitter (X) अकाउंट या NTES ऐप देखें।\n\nइस ऐप को केवल एक त्वरित संदर्भ के रूप में उपयोग करें। महत्वपूर्ण यात्राओं के लिए किसी आधिकारिक स्रोत से पुष्टि करें। आगे बढ़ने पर, आप सहमत होते हैं कि मुंबईकर यात्री \"जैसा है\" के आधार पर प्रदान किया गया है, इसकी सटीकता की कोई गारंटी नहीं है, और इस पर भरोसा करने से होने वाले किसी भी नुकसान, देरी या असुविधा के लिए यह उत्तरदायी नहीं है।",
     disclaimerAgree: "मैं समझता/समझती हूँ और सहमत हूँ",
     disclaimerLink: "अस्वीकरण",
+    reportIssue: "समस्या रिपोर्ट करें", reportWhat: "क्या समस्या है?", reportWhere: "स्टेशन या ट्रेन?",
+    reportStation: "एक स्टेशन", reportTrain: "कोई खास ट्रेन नंबर", reportTrainPrompt: "ट्रेन नंबर",
+    reportTrainPlaceholder: "जैसे 93005", reportNote: "छोटा नोट जोड़ें", reportNotePlaceholder: "क्या हो रहा है?",
+    reportNext: "आगे", reportConfirm: "रिपोर्ट कन्फर्म करें", reportSubmit: "सबमिट करें", reportCancel: "रद्द करें",
+    reportThanks: "शुक्रिया - रिपोर्ट हो गई। इससे दूसरे यात्रियों को मदद मिलेगी।", reportFailed: "अभी रिपोर्ट सबमिट नहीं हो सकी - अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+    reportBack: "पीछे", reportTypes: { delay: "देरी", cancelled: "रद्द", platform_change: "प्लेटफॉर्म बदला", other: "अन्य" },
+    reportCrowding: "भीड़ की जानकारी दें", crowdHow: "कितनी भीड़ है?",
+    doorWhich: "दरवाजे किस तरफ खुलते हैं?", doorLeft: "बाएँ", doorRight: "दाएँ", reportDoorsFor: "दरवाजे की जानकारी दें",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -138,6 +173,14 @@ const UI_STRINGS = {
     disclaimerBody: "मुंबईकर यात्री सार्वजनिकरीत्या उपलब्ध स्रोतांमधून गोळा केलेल्या मुंबई लोकल ट्रेनच्या वेळा दाखवतो. हे अधिकृत नाही, रिअल-टाइम नाही, आणि भारतीय रेल्वे, पश्चिम रेल्वे किंवा मध्य रेल्वेशी संलग्न नाही.\n\nट्रेनच्या वेळा सूचनेशिवाय बदलू शकतात - विशेषतः रविवारी आणि मेगा ब्लॉक दरम्यान. थेट विलंब, रद्द होणे आणि मेगा ब्लॉक अपडेट्ससाठी कृपया पश्चिम रेल्वे / मध्य रेल्वेचे अधिकृत Twitter (X) खाते किंवा NTES अ‍ॅप पहा.\n\nहे अ‍ॅप फक्त जलद संदर्भासाठी वापरा. महत्त्वाच्या प्रवासासाठी अधिकृत स्रोताकडून खात्री करा. पुढे गेल्यास, तुम्ही मान्य करता की मुंबईकर यात्री \"जसे आहे तसे\" दिले आहे, त्याच्या अचूकतेची कोणतीही हमी नाही, आणि यावर विसंबून झालेल्या कोणत्याही नुकसान, विलंब किंवा गैरसोयीसाठी ते जबाबदार नाही.",
     disclaimerAgree: "मला समजले आणि मी सहमत आहे",
     disclaimerLink: "अस्वीकरण",
+    reportIssue: "समस्या कळवा", reportWhat: "काय समस्या आहे?", reportWhere: "स्टेशन की ट्रेन?",
+    reportStation: "एक स्टेशन", reportTrain: "विशिष्ट ट्रेन नंबर", reportTrainPrompt: "ट्रेन नंबर",
+    reportTrainPlaceholder: "उदा. 93005", reportNote: "छोटी नोंद जोडा", reportNotePlaceholder: "काय घडत आहे?",
+    reportNext: "पुढे", reportConfirm: "रिपोर्ट कन्फर्म करा", reportSubmit: "सबमिट करा", reportCancel: "रद्द करा",
+    reportThanks: "धन्यवाद - कळवले. यामुळे इतर प्रवाश्यांना मदत होईल.", reportFailed: "आता रिपोर्ट सबमिट होऊ शकली नाही - तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
+    reportBack: "मागे", reportTypes: { delay: "विलंब", cancelled: "रद्द", platform_change: "प्लॅटफॉर्म बदलले", other: "इतर" },
+    reportCrowding: "गर्दीबद्दल कळवा", crowdHow: "किती गर्दी आहे?",
+    doorWhich: "दरवाजे कोणत्या बाजूला उघडतात?", doorLeft: "डावीकडे", doorRight: "उजवीकडे", reportDoorsFor: "दरवाजाची माहिती द्या",
   },
 };
 
@@ -415,7 +458,7 @@ const ALL_LINE_KEYS = ["western", "central", "harbour", "uran"];
 let allLinesLoaded = false;
 
 const app = document.getElementById("app");
-const state = { line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {}, map: null };
+const state = { line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {}, map: null, report: null, crowd: null, door: null };
 
 try {
   const saved = localStorage.getItem("mitra_lang");
@@ -588,6 +631,8 @@ function renderLinePicker() {
      ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="btn-list" id="recent"></div>` : ""}
      <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
      <div class="btn-list" id="lines"></div>
+     <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
+     <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
      <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
      <button class="back" id="change-lang" style="margin-top:4px">English / हिंदी / मराठी</button>
      <button class="back" id="disclaimer-link" style="margin-top:4px">${t().disclaimerLink}</button>`,
@@ -603,6 +648,8 @@ function renderLinePicker() {
         box.appendChild(b);
       });
       document.getElementById("any-search").onclick = startAnyStationSearch;
+      document.getElementById("report-link").onclick = startReportFlow;
+      document.getElementById("crowd-link").onclick = startCrowdFlow;
       document.getElementById("map-link").onclick = startMapFlow;
       document.getElementById("change-lang").onclick = renderLanguagePicker;
       document.getElementById("disclaimer-link").onclick = () => renderDisclaimerView(renderLinePicker);
@@ -717,6 +764,212 @@ function selectStation(step, name, anyLine) {
   }
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// ---------- Train Chat ----------
+// Crowd-sourced delay/cancellation/platform-change reports, shared across
+// everyone who opens the live site, via Firebase Firestore (the one real
+// backend this app has - see the comment at the top of the file). Moving
+// this from the Artifact (where only invited Contributors could write) to
+// the open site removes that gatekeeper, so the Firestore security rules
+// do the validation instead; they can't stop a determined troll from
+// submitting a fake-but-well-formed report, only garbage data.
+const REPORT_WINDOW_MS = 90 * 60 * 1000; // a report is only useful for ~one commute
+
+async function fetchReports() {
+  try {
+    const snap = await getDocs(collection(db, "reports"));
+    return snap.docs.map((d) => d.data());
+  } catch (e) {
+    return [];
+  }
+}
+
+function matchingReports(reports, trainIds, stationNames) {
+  const cutoff = Date.now() - REPORT_WINDOW_MS;
+  return reports
+    .filter((r) => typeof r.created_at === "number" && r.created_at >= cutoff)
+    .filter((r) => (r.scope === "train" && trainIds.has(r.value)) || (r.scope === "station" && stationNames.has(r.value)))
+    .sort((a, b) => b.created_at - a.created_at);
+}
+
+function reportAlertsHtml(reports, lang) {
+  if (!reports.length) return "";
+  const rows = reports
+    .map((r) => {
+      const ago = Math.max(0, Math.floor((Date.now() - r.created_at) / 60000));
+      const when = ago === 0 ? "just now" : `${ago} min ago`;
+      const where = r.scope === "train" ? `train ${escapeHtml(r.value)}` : escapeHtml(displayName(r.value, lang));
+      const label = escapeHtml((UI_STRINGS.en.reportTypes[r.type]) || r.type);
+      const note = r.note ? ` - ${escapeHtml(r.note)}` : "";
+      return `<div class="route-row alt">&#9888; ${label}: ${where} (${when})${note}</div>`;
+    })
+    .join("");
+  return `<div class="route-box">${rows}</div>`;
+}
+
+async function submitReport(scope, value, type, note) {
+  try {
+    await addDoc(collection(db, "reports"), { scope, value, type, note: note || "", created_at: Date.now() });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function startReportFlow() {
+  state.report = { step: "type" };
+  renderReportFlow();
+}
+
+function renderReportFlow() {
+  const r = state.report;
+  const exitToLines = () => { state.report = null; renderLinePicker(); };
+
+  if (r.step === "type") {
+    render(
+      `<button class="back" id="back">&larr; ${t().reportBack}</button>
+       <h2>${t().reportWhat}</h2>
+       <div class="btn-list" id="types"></div>`,
+      () => {
+        document.getElementById("back").onclick = exitToLines;
+        const box = document.getElementById("types");
+        Object.entries(t().reportTypes).forEach(([key, label]) => {
+          const b = document.createElement("button");
+          b.className = "btn";
+          b.textContent = label;
+          b.onclick = () => { r.type = key; r.step = "scope"; renderReportFlow(); };
+          box.appendChild(b);
+        });
+      }
+    );
+  } else if (r.step === "scope") {
+    render(
+      `<button class="back" id="back">&larr; ${t().reportBack}</button>
+       <h2>${t().reportWhere}</h2>
+       <div class="btn-list" id="scopes"></div>`,
+      () => {
+        document.getElementById("back").onclick = () => { r.step = "type"; renderReportFlow(); };
+        const box = document.getElementById("scopes");
+        [["station", t().reportStation], ["train", t().reportTrain]].forEach(([key, label]) => {
+          const b = document.createElement("button");
+          b.className = "btn";
+          b.textContent = label;
+          b.onclick = async () => {
+            r.scope = key;
+            if (key === "station") {
+              r.step = "station";
+              r.query = "";
+              r.page = 0;
+              if (!allLinesLoaded) {
+                render(`<p class="sub">${t().nextTrain}...</p>`);
+                await Promise.all(
+                  ALL_LINE_KEYS.filter((l) => !state.allTrainsByLine[l]).map(async (l) => {
+                    state.allTrainsByLine[l] = await loadLine(l);
+                  })
+                );
+                allLinesLoaded = true;
+              }
+            } else {
+              r.step = "train";
+            }
+            renderReportFlow();
+          };
+          box.appendChild(b);
+        });
+      }
+    );
+  } else if (r.step === "station") {
+    const stations = allStationsAnyLine();
+    const query = r.query || "";
+    const visible = query
+      ? stations.filter((n) => matchesQuery(n, query))
+      : stations.slice(r.page * PAGE_SIZE, r.page * PAGE_SIZE + PAGE_SIZE);
+    render(
+      `<button class="back" id="back">&larr; ${t().reportBack}</button>
+       <h2>${t().reportStation}</h2>
+       <input type="text" id="report-search" class="search-box" placeholder="${t().searchPlaceholder}"
+              autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
+       <div class="btn-list" id="stations"></div>`,
+      () => {
+        document.getElementById("back").onclick = () => { r.step = "scope"; renderReportFlow(); };
+        document.getElementById("stations").append(
+          ...visible.map((name) => {
+            const b = document.createElement("button");
+            b.className = "btn";
+            b.textContent = displayName(name, state.lang);
+            b.onclick = () => {
+              r.value = name;
+              r.step = r.type === "other" ? "note" : "confirm";
+              r.note = "";
+              renderReportFlow();
+            };
+            return b;
+          })
+        );
+        const searchBox = document.getElementById("report-search");
+        searchBox.oninput = (e) => { r.query = e.target.value; renderReportFlow(); };
+      }
+    );
+  } else if (r.step === "train") {
+    render(
+      `<button class="back" id="back">&larr; ${t().reportBack}</button>
+       <h2>${t().reportTrainPrompt}</h2>
+       <input type="text" id="train-input" class="search-box" placeholder="${t().reportTrainPlaceholder}" autocomplete="off" />
+       <button class="btn" id="next">${t().reportNext}</button>`,
+      () => {
+        document.getElementById("back").onclick = () => { r.step = "scope"; renderReportFlow(); };
+        document.getElementById("next").onclick = () => {
+          const v = document.getElementById("train-input").value.trim();
+          if (!v) return;
+          r.value = v;
+          r.step = r.type === "other" ? "note" : "confirm";
+          r.note = "";
+          renderReportFlow();
+        };
+      }
+    );
+  } else if (r.step === "note") {
+    render(
+      `<button class="back" id="back">&larr; ${t().reportBack}</button>
+       <h2>${t().reportNote}</h2>
+       <input type="text" id="note-input" class="search-box" placeholder="${t().reportNotePlaceholder}" autocomplete="off" />
+       <button class="btn" id="next">${t().reportNext}</button>`,
+      () => {
+        document.getElementById("back").onclick = () => { r.step = r.scope === "station" ? "station" : "train"; renderReportFlow(); };
+        document.getElementById("next").onclick = () => {
+          r.note = document.getElementById("note-input").value.trim();
+          r.step = "confirm";
+          renderReportFlow();
+        };
+      }
+    );
+  } else if (r.step === "confirm") {
+    const where = r.scope === "train" ? `train ${escapeHtml(r.value)}` : displayName(r.value, state.lang);
+    render(
+      `<h2>${t().reportConfirm}</h2>
+       <p class="sub">${t().reportTypes[r.type]}: ${where}${r.note ? ` - ${escapeHtml(r.note)}` : ""}</p>
+       <button class="btn" id="submit">${t().reportSubmit}</button>
+       <button class="back" id="cancel">${t().reportCancel}</button>`,
+      () => {
+        document.getElementById("submit").onclick = async () => {
+          render(`<p class="sub">...</p>`);
+          const ok = await submitReport(r.scope, r.value, r.type, r.note);
+          track("report_submitted", { type: r.type, ok });
+          render(
+            `<p>${ok ? t().reportThanks : t().reportFailed}</p>
+             <button class="btn" id="done">${t().reportBack}</button>`,
+            () => { document.getElementById("done").onclick = exitToLines; }
+          );
+        };
+        document.getElementById("cancel").onclick = exitToLines;
+      }
+    );
+  }
+}
+
 // ---------- Live Crowding Indication ----------
 // No source (ours or m-indicator's own) has real ridership/sensor data for
 // Mumbai locals - there is none publicly available. This is a heuristic
@@ -724,12 +977,13 @@ function selectStation(step, name, anyLine) {
 // always leads toward Churchgate/CSMT, "down" always away from it, across
 // all 3 lines (confirmed from our own data), so inbound trains are packed
 // in the morning and outbound ones in the evening. A live crowd-sourced
-// report (see the Artifact's "Report crowding") overrides this when one
-// is available - that part needs a shared backend the plain PWA doesn't
-// have, so this file only ever shows the typical-conditions estimate.
+// report (one per train, 20-minute expiry - crowding changes fast) overrides
+// this when one exists, via the same Firestore backend Train Chat uses.
 const AM_PEAK = [7 * 60 + 30, 11 * 60];
 const PM_PEAK = [17 * 60 + 30, 21 * 60];
 const DAY_SHOULDER = [11 * 60, 17 * 60 + 30];
+const CROWD_REPORT_WINDOW_MS = 20 * 60 * 1000;
+const CROWD_LEVELS = { empty: "Empty", normal: "Normal", crowded: "Crowded", packed: "Packed" };
 
 function crowdLevel(direction, hhmm) {
   const [h, m] = hhmm.split(":").map(Number);
@@ -741,6 +995,92 @@ function crowdLevel(direction, hhmm) {
   if (inAmPeak || inPmPeak) return "Low";
   if (minutes >= DAY_SHOULDER[0] && minutes < DAY_SHOULDER[1]) return "Medium";
   return "Low";
+}
+
+async function fetchCrowdReport(trainId) {
+  try {
+    const snap = await getDoc(doc(db, "crowd_reports", trainId));
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    if (Date.now() - data.created_at > CROWD_REPORT_WINDOW_MS) return null;
+    return data;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function submitCrowdReport(trainId, level) {
+  try {
+    await setDoc(doc(db, "crowd_reports", trainId), { level, created_at: Date.now() });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function crowdBadge(leg) {
+  const live = await fetchCrowdReport(leg.train_id);
+  if (live) {
+    const ago = Math.max(0, Math.floor((Date.now() - live.created_at) / 60000));
+    const when = ago === 0 ? "just now" : `${ago} min ago`;
+    return ` &middot; Crowding: ${CROWD_LEVELS[live.level] || live.level} (reported ${when})`;
+  }
+  return ` &middot; Crowding: ${crowdLevel(leg.direction, leg.depart)} (typical)`;
+}
+
+function startCrowdFlow() {
+  state.crowd = { step: "train" };
+  renderCrowdFlow();
+}
+
+function renderCrowdFlow() {
+  const c = state.crowd;
+  const exitToLines = () => { state.crowd = null; renderLinePicker(); };
+
+  if (c.step === "train") {
+    render(
+      `<button class="back" id="back">&larr; ${t().reportBack}</button>
+       <h2>${t().reportTrainPrompt}</h2>
+       <input type="text" id="crowd-train-input" class="search-box" placeholder="${t().reportTrainPlaceholder}" autocomplete="off" />
+       <button class="btn" id="next">${t().reportNext}</button>`,
+      () => {
+        document.getElementById("back").onclick = exitToLines;
+        document.getElementById("next").onclick = () => {
+          const v = document.getElementById("crowd-train-input").value.trim();
+          if (!v) return;
+          c.trainId = v;
+          c.step = "level";
+          renderCrowdFlow();
+        };
+      }
+    );
+  } else if (c.step === "level") {
+    render(
+      `<button class="back" id="back">&larr; ${t().reportBack}</button>
+       <h2>${t().crowdHow}</h2>
+       <div class="btn-list" id="levels"></div>`,
+      () => {
+        document.getElementById("back").onclick = () => { c.step = "train"; renderCrowdFlow(); };
+        const box = document.getElementById("levels");
+        Object.entries(CROWD_LEVELS).forEach(([key, label]) => {
+          const b = document.createElement("button");
+          b.className = "btn";
+          b.textContent = label;
+          b.onclick = async () => {
+            render(`<p class="sub">...</p>`);
+            const ok = await submitCrowdReport(c.trainId, key);
+            track("crowd_report_submitted", { level: key, ok });
+            render(
+              `<p>${ok ? t().reportThanks : t().reportFailed}</p>
+               <button class="btn" id="done">${t().reportBack}</button>`,
+              () => { document.getElementById("done").onclick = exitToLines; }
+            );
+          };
+          box.appendChild(b);
+        });
+      }
+    );
+  }
 }
 
 // ---------- Station Map ----------
@@ -860,6 +1200,74 @@ function changeLabel(line) {
   return (t().lineLabels[line] || line).replace(/\s*(Line|लाइन|लाईन)\s*$/i, "");
 }
 
+// ---------- Door Position ----------
+// Unlike every other feature here, there is truly no data to start from -
+// not official, not derivable. A train's door side is a fixed physical fact
+// for a given (line, direction, station) - it never changes - so a report
+// has no expiry and stays authoritative until corrected. Starts completely
+// empty and only grows as commuters report it.
+function doorDocId(line, direction, station) {
+  return `${line}_${direction}_${station.replace(/[^A-Za-z0-9_\-.~:@+]/g, "_")}`;
+}
+
+async function fetchDoorSide(line, direction, station) {
+  try {
+    const snap = await getDoc(doc(db, "door_positions", doorDocId(line, direction, station)));
+    if (!snap.exists()) return null;
+    return snap.data().side || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function submitDoorSide(line, direction, station, side) {
+  try {
+    await setDoc(doc(db, "door_positions", doorDocId(line, direction, station)), { line, direction, station, side, updated_at: Date.now() });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function doorBadge(line, leg) {
+  const source = leg.route[0][0];
+  const side = await fetchDoorSide(line, leg.direction, source);
+  if (!side) return "";
+  return ` &middot; Doors: ${side === "left" ? t().doorLeft : t().doorRight}`;
+}
+
+function startDoorFlow(line, direction, station) {
+  state.door = { line, direction, station };
+  renderDoorFlow();
+}
+
+function renderDoorFlow() {
+  const d = state.door;
+  const exitToLines = () => { state.door = null; renderLinePicker(); };
+  const finish = async (side) => {
+    render(`<p class="sub">...</p>`);
+    const ok = await submitDoorSide(d.line, d.direction, d.station, side);
+    track("door_report_submitted", { side, ok });
+    render(
+      `<p>${ok ? t().reportThanks : t().reportFailed}</p>
+       <button class="btn" id="done">${t().reportBack}</button>`,
+      () => { document.getElementById("done").onclick = exitToLines; }
+    );
+  };
+  render(
+    `<h2>${t().doorWhich}</h2>
+     <p class="sub">${displayName(d.station, state.lang)} - ${changeLabel(d.line)} ${directionLabel(d.line, d.direction)}</p>
+     <button class="btn" id="left">${t().doorLeft}</button>
+     <button class="btn" id="right">${t().doorRight}</button>
+     <button class="back" id="cancel">${t().reportCancel}</button>`,
+    () => {
+      document.getElementById("left").onclick = () => finish("left");
+      document.getElementById("right").onclick = () => finish("right");
+      document.getElementById("cancel").onclick = exitToLines;
+    }
+  );
+}
+
 async function showResults() {
   const fromName = displayName(state.from, state.lang);
   const toName = displayName(state.to, state.lang);
@@ -890,7 +1298,6 @@ async function showResults() {
   track("search_done", { from: state.from, to: state.to, changes: plans[0].changes });
 
   const pfBadge = (pf) => (pf ? ` &middot; PF ${pf}` : "");
-  const crowdBadge = (leg) => ` &middot; Crowding: ${crowdLevel(leg.direction, leg.depart)} (typical)`;
   const arriveLine = (name, pf) => pf
     ? `<p class="sub">${t().arrives} ${displayName(name, state.lang)}: PF ${pf}</p>` : "";
 
@@ -899,25 +1306,26 @@ async function showResults() {
     .join("");
 
   const best = plans[0];
+  const lineNames = best.changes ? best.lines : [best.line];
   let mainBlock;
   if (best.changes === 0) {
     const leg = best.legs[0];
-    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}, ${leg.train_id}${pfBadge(leg.board_platform)}${crowdBadge(leg)}) - ${t().fullRoute}:</p><div class="route-box">${legRows(leg)}</div>${arriveLine(state.to, leg.alight_platform)}`;
+    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p><div class="route-box">${legRows(leg)}</div>${arriveLine(state.to, leg.alight_platform)}`;
   } else {
     const interchanges = best.interchanges || [best.interchange];
     const waypoints = [state.from, ...interchanges, state.to];
     const viaText = interchanges.map((s) => displayName(s, state.lang)).join(" then ");
     const plural = best.changes > 1 ? "s" : "";
-    const sections = best.legs
-      .map((leg, i) => {
-        const legFrom = displayName(waypoints[i], state.lang);
-        const legTo = displayName(waypoints[i + 1], state.lang);
-        return `<p class="sub">${changeLabel(best.lines[i])}: ${legFrom} &rarr; ${legTo}${pfBadge(leg.board_platform)}${crowdBadge(leg)}</p>
+    const sections = [];
+    for (let i = 0; i < best.legs.length; i++) {
+      const leg = best.legs[i];
+      const legFrom = displayName(waypoints[i], state.lang);
+      const legTo = displayName(waypoints[i + 1], state.lang);
+      sections.push(`<p class="sub">${changeLabel(lineNames[i])}: ${legFrom} &rarr; ${legTo}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
       <div class="route-box">${legRows(leg)}</div>
-      ${arriveLine(waypoints[i + 1], leg.alight_platform)}`;
-      })
-      .join("");
-    mainBlock = `<p class="sub">${best.changes} change${plural}, via ${viaText}:</p>${sections}`;
+      ${arriveLine(waypoints[i + 1], leg.alight_platform)}`);
+    }
+    mainBlock = `<p class="sub">${best.changes} change${plural}, via ${viaText}:</p>${sections.join("")}`;
   }
 
   const others = plans
@@ -941,6 +1349,17 @@ async function showResults() {
        </div>`
     : "";
 
+  const trainIds = new Set(best.legs.map((leg) => leg.train_id));
+  const stationNames = new Set();
+  best.legs.forEach((leg) => leg.route.forEach(([name]) => stationNames.add(name)));
+  const allReports = await fetchReports();
+  const alerts = matchingReports(allReports, trainIds, stationNames);
+  const alertsBlock = reportAlertsHtml(alerts, state.lang);
+
+  const doorButtonsHtml = best.legs
+    .map((leg, i) => `<button class="back" id="door-link-${i + 1}" style="margin-top:4px">${t().reportDoorsFor}: ${displayName(leg.route[0][0], state.lang)}</button>`)
+    .join("\n     ");
+
   addRecent(state.from, state.to);
   const saved = isFavorite(state.from, state.to);
 
@@ -951,17 +1370,26 @@ async function showResults() {
        <button class="star-btn ${saved ? "starred" : ""}" id="fav-toggle" aria-label="${saved ? t().savedRoute : t().saveRoute}">${saved ? "★" : "☆"}</button>
      </div>
      ${saved ? `<p class="sub saved-hint">${t().savedHint}</p>` : ""}
+     ${alertsBlock}
      ${mainBlock}
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
      ${fareBlock}
-     <button class="btn" id="restart">${t().newSearch}</button>`,
+     <button class="btn" id="restart">${t().newSearch}</button>
+     <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
+     <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
+     ${doorButtonsHtml}`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
+      best.legs.forEach((leg, i) => {
+        document.getElementById(`door-link-${i + 1}`).onclick = () => startDoorFlow(lineNames[i], leg.direction, leg.route[0][0]);
+      });
       document.getElementById("restart").onclick = renderLinePicker;
       document.getElementById("fav-toggle").onclick = () => {
         toggleFavorite(state.from, state.to);
         showResults();
       };
+      document.getElementById("report-link").onclick = startReportFlow;
+      document.getElementById("crowd-link").onclick = startCrowdFlow;
     }
   );
 }
@@ -983,7 +1411,7 @@ function hasAcceptedDisclaimer() {
 }
 
 function onHomeScreen() {
-  return !state.line && !state.from && hasAcceptedDisclaimer();
+  return !state.line && !state.from && !state.report && !state.crowd && !state.door && hasAcceptedDisclaimer();
 }
 
 window.addEventListener("beforeinstallprompt", (e) => {
