@@ -82,6 +82,8 @@ const UI_STRINGS = {
     saveRoute: "Save this route", savedRoute: "Saved", removeFavorite: "Remove",
     savedHint: "★ Saved - find it on the home screen anytime.",
     noFavoritesYet: "Tap the star above a search result to save it here for one-tap access.",
+    installApp: "Install this app - one tap from your home screen, no app store needed",
+    iosInstallHint: "On iPhone: tap the Share button, then \"Add to Home Screen\" - one tap next time, no app store needed.",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -99,6 +101,8 @@ const UI_STRINGS = {
     saveRoute: "यह रूट सेव करें", savedRoute: "सेव हो गया", removeFavorite: "हटाएं",
     savedHint: "★ सेव हो गया - इसे कभी भी होम स्क्रीन पर देखें।",
     noFavoritesYet: "किसी भी सर्च रिज़ल्ट के ऊपर स्टार दबाकर उसे यहाँ सेव करें - एक टैप में एक्सेस।",
+    installApp: "इस ऐप को इंस्टॉल करें - होम स्क्रीन से एक टैप में खुलेगा, कोई ऐप स्टोर नहीं चाहिए",
+    iosInstallHint: "iPhone पर: Share बटन दबाएं, फिर \"Add to Home Screen\" चुनें - अगली बार एक टैप में खुलेगा, कोई ऐप स्टोर नहीं चाहिए।",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -116,6 +120,8 @@ const UI_STRINGS = {
     saveRoute: "हा मार्ग सेव्ह करा", savedRoute: "सेव्ह झाले", removeFavorite: "काढा",
     savedHint: "★ सेव्ह झाले - होम स्क्रीनवर कधीही पहा.",
     noFavoritesYet: "कोणत्याही निकालाच्या वरच्या स्टारवर टॅप करून तो इथे सेव्ह करा - एका टॅपमध्ये अ‍ॅक्सेस.",
+    installApp: "हे अ‍ॅप इंस्टॉल करा - होम स्क्रीनवरून एका टॅपमध्ये उघडेल, अ‍ॅप स्टोअरची गरज नाही",
+    iosInstallHint: "iPhone वर: Share बटण दाबा, मग \"Add to Home Screen\" निवडा - पुढच्या वेळी एका टॅपमध्ये उघडेल, अ‍ॅप स्टोअरची गरज नाही.",
   },
 };
 
@@ -523,6 +529,8 @@ function renderLinePicker() {
     `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
      <h1>${t().appTitle}</h1>
      <p class="sub">${t().tagline}</p>
+     ${!isStandaloneApp && deferredInstallPrompt ? `<button class="install-banner" id="install-btn">📲 ${t().installApp}</button>` : ""}
+     ${!isStandaloneApp && !deferredInstallPrompt && isIOSDevice() ? `<p class="sub install-hint">📲 ${t().iosInstallHint}</p>` : ""}
      <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
      <p class="sub" style="margin-top:14px">${t().yourRoutes}</p>
      ${favorites.length ? `<div class="btn-list" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
@@ -545,6 +553,8 @@ function renderLinePicker() {
       document.getElementById("any-search").onclick = startAnyStationSearch;
       document.getElementById("map-link").onclick = startMapFlow;
       document.getElementById("change-lang").onclick = renderLanguagePicker;
+      const installBtn = document.getElementById("install-btn");
+      if (installBtn) installBtn.onclick = handleInstallClick;
     }
   );
 }
@@ -897,6 +907,42 @@ async function showResults() {
       };
     }
   );
+}
+
+// ---------- Install to home screen ----------
+// This is a real PWA (manifest + service worker), so it can be installed
+// like an app instead of re-typed/re-bookmarked every time - most people
+// just don't know a website can do that, so make it an explicit offer
+// instead of relying on the browser's own easy-to-miss menu item.
+let deferredInstallPrompt = null;
+let isStandaloneApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+function isIOSDevice() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+}
+
+function onHomeScreen() {
+  return !state.line && !state.from;
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (onHomeScreen()) renderLinePicker();
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  isStandaloneApp = true;
+  if (onHomeScreen()) renderLinePicker();
+});
+
+async function handleInstallClick() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  if (onHomeScreen()) renderLinePicker();
 }
 
 renderLanguagePicker();
