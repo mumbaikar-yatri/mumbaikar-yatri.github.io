@@ -88,6 +88,10 @@ const UI_STRINGS = {
     noFavoritesYet: "Tap the star above a search result to save it here for one-tap access.",
     installApp: "Install this app - one tap from your home screen, no app store needed",
     iosInstallHint: "On iPhone: tap the Share button, then \"Add to Home Screen\" - one tap next time, no app store needed.",
+    disclaimerTitle: "Before you start",
+    disclaimerBody: "Mumbaikar Yatri shows Mumbai suburban train times compiled from publicly available sources. It is not official, not real-time, and not affiliated with Indian Railways, Western Railway, or Central Railway.\n\nTrain timings can change without notice - especially on Sundays and during maintenance mega-blocks. For live delays, cancellations, and mega-block updates, please check the official Western Railway / Central Railway Twitter (X) accounts or the NTES app.\n\nUse this app as a quick reference only. Verify important journeys with an official source. By continuing, you agree that Mumbaikar Yatri is provided \"as is\", with no guarantee of accuracy, and is not liable for any loss, delay, or inconvenience caused by relying on it.",
+    disclaimerAgree: "I Understand & Agree",
+    disclaimerLink: "Disclaimer",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -107,6 +111,10 @@ const UI_STRINGS = {
     noFavoritesYet: "किसी भी सर्च रिज़ल्ट के ऊपर स्टार दबाकर उसे यहाँ सेव करें - एक टैप में एक्सेस।",
     installApp: "इस ऐप को इंस्टॉल करें - होम स्क्रीन से एक टैप में खुलेगा, कोई ऐप स्टोर नहीं चाहिए",
     iosInstallHint: "iPhone पर: Share बटन दबाएं, फिर \"Add to Home Screen\" चुनें - अगली बार एक टैप में खुलेगा, कोई ऐप स्टोर नहीं चाहिए।",
+    disclaimerTitle: "शुरू करने से पहले",
+    disclaimerBody: "मुंबईकर यात्री सार्वजनिक रूप से उपलब्ध स्रोतों से जुटाए गए मुंबई लोकल ट्रेन समय दिखाता है। यह आधिकारिक नहीं है, रियल-टाइम नहीं है, और भारतीय रेलवे, पश्चिम रेलवे या मध्य रेलवे से संबद्ध नहीं है।\n\nट्रेन का समय बिना सूचना के बदल सकता है - खासकर रविवार और मेगा ब्लॉक के दौरान। लाइव देरी, रद्दीकरण और मेगा ब्लॉक अपडेट के लिए कृपया पश्चिम रेलवे / मध्य रेलवे के आधिकारिक Twitter (X) अकाउंट या NTES ऐप देखें।\n\nइस ऐप को केवल एक त्वरित संदर्भ के रूप में उपयोग करें। महत्वपूर्ण यात्राओं के लिए किसी आधिकारिक स्रोत से पुष्टि करें। आगे बढ़ने पर, आप सहमत होते हैं कि मुंबईकर यात्री \"जैसा है\" के आधार पर प्रदान किया गया है, इसकी सटीकता की कोई गारंटी नहीं है, और इस पर भरोसा करने से होने वाले किसी भी नुकसान, देरी या असुविधा के लिए यह उत्तरदायी नहीं है।",
+    disclaimerAgree: "मैं समझता/समझती हूँ और सहमत हूँ",
+    disclaimerLink: "अस्वीकरण",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -126,6 +134,10 @@ const UI_STRINGS = {
     noFavoritesYet: "कोणत्याही निकालाच्या वरच्या स्टारवर टॅप करून तो इथे सेव्ह करा - एका टॅपमध्ये अ‍ॅक्सेस.",
     installApp: "हे अ‍ॅप इंस्टॉल करा - होम स्क्रीनवरून एका टॅपमध्ये उघडेल, अ‍ॅप स्टोअरची गरज नाही",
     iosInstallHint: "iPhone वर: Share बटण दाबा, मग \"Add to Home Screen\" निवडा - पुढच्या वेळी एका टॅपमध्ये उघडेल, अ‍ॅप स्टोअरची गरज नाही.",
+    disclaimerTitle: "सुरू करण्यापूर्वी",
+    disclaimerBody: "मुंबईकर यात्री सार्वजनिकरीत्या उपलब्ध स्रोतांमधून गोळा केलेल्या मुंबई लोकल ट्रेनच्या वेळा दाखवतो. हे अधिकृत नाही, रिअल-टाइम नाही, आणि भारतीय रेल्वे, पश्चिम रेल्वे किंवा मध्य रेल्वेशी संलग्न नाही.\n\nट्रेनच्या वेळा सूचनेशिवाय बदलू शकतात - विशेषतः रविवारी आणि मेगा ब्लॉक दरम्यान. थेट विलंब, रद्द होणे आणि मेगा ब्लॉक अपडेट्ससाठी कृपया पश्चिम रेल्वे / मध्य रेल्वेचे अधिकृत Twitter (X) खाते किंवा NTES अ‍ॅप पहा.\n\nहे अ‍ॅप फक्त जलद संदर्भासाठी वापरा. महत्त्वाच्या प्रवासासाठी अधिकृत स्रोताकडून खात्री करा. पुढे गेल्यास, तुम्ही मान्य करता की मुंबईकर यात्री \"जसे आहे तसे\" दिले आहे, त्याच्या अचूकतेची कोणतीही हमी नाही, आणि यावर विसंबून झालेल्या कोणत्याही नुकसान, विलंब किंवा गैरसोयीसाठी ते जबाबदार नाही.",
+    disclaimerAgree: "मला समजले आणि मी सहमत आहे",
+    disclaimerLink: "अस्वीकरण",
   },
 };
 
@@ -417,6 +429,37 @@ function render(html, onReady) {
   if (onReady) onReady();
 }
 
+const DISCLAIMER_KEY = "mitra_disclaimer_accepted";
+
+function disclaimerParagraphs() {
+  return t().disclaimerBody.split("\n\n").map((p) => `<p class="sub">${p}</p>`).join("");
+}
+
+function renderDisclaimerGate() {
+  render(
+    `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
+     <h1>${t().disclaimerTitle}</h1>
+     ${disclaimerParagraphs()}
+     <button class="btn btn-primary" id="agree">${t().disclaimerAgree}</button>`,
+    () => {
+      document.getElementById("agree").onclick = () => {
+        try { localStorage.setItem(DISCLAIMER_KEY, new Date().toISOString()); } catch (e) {}
+        track("disclaimer_accepted");
+        renderLanguagePicker();
+      };
+    }
+  );
+}
+
+function renderDisclaimerView(onBack) {
+  render(
+    `<h1>${t().disclaimerTitle}</h1>
+     ${disclaimerParagraphs()}
+     <button class="back" id="back">${t().backWord}</button>`,
+    () => { document.getElementById("back").onclick = onBack; }
+  );
+}
+
 function renderLanguagePicker() {
   render(
     `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
@@ -546,7 +589,8 @@ function renderLinePicker() {
      <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
      <div class="btn-list" id="lines"></div>
      <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
-     <button class="back" id="change-lang" style="margin-top:4px">English / हिंदी / मराठी</button>`,
+     <button class="back" id="change-lang" style="margin-top:4px">English / हिंदी / मराठी</button>
+     <button class="back" id="disclaimer-link" style="margin-top:4px">${t().disclaimerLink}</button>`,
     () => {
       if (favorites.length) renderRouteRows(document.getElementById("favorites"), favorites, true);
       if (recent.length) renderRouteRows(document.getElementById("recent"), recent, false);
@@ -561,6 +605,7 @@ function renderLinePicker() {
       document.getElementById("any-search").onclick = startAnyStationSearch;
       document.getElementById("map-link").onclick = startMapFlow;
       document.getElementById("change-lang").onclick = renderLanguagePicker;
+      document.getElementById("disclaimer-link").onclick = () => renderDisclaimerView(renderLinePicker);
       const installBtn = document.getElementById("install-btn");
       if (installBtn) installBtn.onclick = handleInstallClick;
     }
@@ -933,8 +978,12 @@ function isIOSDevice() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
 }
 
+function hasAcceptedDisclaimer() {
+  try { return !!localStorage.getItem(DISCLAIMER_KEY); } catch (e) { return false; }
+}
+
 function onHomeScreen() {
-  return !state.line && !state.from;
+  return !state.line && !state.from && hasAcceptedDisclaimer();
 }
 
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -958,7 +1007,11 @@ async function handleInstallClick() {
   if (onHomeScreen()) renderLinePicker();
 }
 
-renderLanguagePicker();
+if (hasAcceptedDisclaimer()) {
+  renderLanguagePicker();
+} else {
+  renderDisclaimerGate();
+}
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
