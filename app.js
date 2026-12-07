@@ -327,7 +327,52 @@ function planJourney(source, destination, allTrainsByLine, after, limit = 3) {
     seen.add(key);
     unique.push(c);
   }
-  return unique.slice(0, limit);
+  if (unique.length) return unique.slice(0, limit);
+
+  // Two changes: only reached when no single interchange works - e.g.
+  // Uran only shares stations with Harbour, so reaching Western or
+  // Central from Uran always lands here (Uran -> Harbour -> the rest).
+  const twoCandidates = [];
+  for (const lineFrom of sourceLines) {
+    for (const lineMid of ALL_LINE_KEYS) {
+      if (lineMid === lineFrom) continue;
+      for (const lineTo of destLines) {
+        if (lineTo === lineFrom || lineTo === lineMid) continue;
+        for (const ic1 of interchangeStations(allTrainsByLine[lineFrom], allTrainsByLine[lineMid])) {
+          if (ic1 === source || ic1 === destination) continue;
+          const leg1List = nextTrains(source, ic1, allTrainsByLine[lineFrom], after, 1);
+          if (!leg1List.length) continue;
+          const leg1 = leg1List[0];
+          const after2 = addMinutes(leg1.arrive, CHANGE_BUFFER_MINUTES);
+          for (const ic2 of interchangeStations(allTrainsByLine[lineMid], allTrainsByLine[lineTo])) {
+            if (ic2 === source || ic2 === destination || ic2 === ic1) continue;
+            const leg2List = nextTrains(ic1, ic2, allTrainsByLine[lineMid], after2, 1);
+            if (!leg2List.length) continue;
+            const leg2 = leg2List[0];
+            const after3 = addMinutes(leg2.arrive, CHANGE_BUFFER_MINUTES);
+            const leg3List = nextTrains(ic2, destination, allTrainsByLine[lineTo], after3, 1);
+            if (!leg3List.length) continue;
+            const leg3 = leg3List[0];
+            twoCandidates.push({
+              changes: 2, legs: [leg1, leg2, leg3],
+              interchanges: [ic1, ic2], lines: [lineFrom, lineMid, lineTo],
+            });
+          }
+        }
+      }
+    }
+  }
+  twoCandidates.sort((a, b) => (a.legs[2].arrive < b.legs[2].arrive ? -1 : 1));
+
+  const seen2 = new Set();
+  const unique2 = [];
+  for (const c of twoCandidates) {
+    const key = `${c.legs[0].depart}|${c.legs[2].arrive}|${c.lines.join(",")}`;
+    if (seen2.has(key)) continue;
+    seen2.add(key);
+    unique2.push(c);
+  }
+  return unique2.slice(0, limit);
 }
 
 // ---------- UI ----------
@@ -676,26 +721,30 @@ async function showResults() {
   const arriveLine = (name, pf) => pf
     ? `<p class="sub">${t().arrives} ${displayName(name, state.lang)}: PF ${pf}</p>` : "";
 
+  const legRows = (leg) => leg.route
+    .map(([name, time]) => `<div class="route-row"><span class="time">${time}</span><span>${displayName(name, state.lang)}</span></div>`)
+    .join("");
+
   const best = plans[0];
   let mainBlock;
   if (best.changes === 0) {
     const leg = best.legs[0];
-    const rows = leg.route
-      .map(([name, time]) => `<div class="route-row"><span class="time">${time}</span><span>${displayName(name, state.lang)}</span></div>`)
-      .join("");
-    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}, ${leg.train_id}${pfBadge(leg.board_platform)}${crowdBadge(leg)}) - ${t().fullRoute}:</p><div class="route-box">${rows}</div>${arriveLine(state.to, leg.alight_platform)}`;
+    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}, ${leg.train_id}${pfBadge(leg.board_platform)}${crowdBadge(leg)}) - ${t().fullRoute}:</p><div class="route-box">${legRows(leg)}</div>${arriveLine(state.to, leg.alight_platform)}`;
   } else {
-    const [leg1, leg2] = best.legs;
-    const legRows = (leg) => leg.route
-      .map(([name, time]) => `<div class="route-row"><span class="time">${time}</span><span>${displayName(name, state.lang)}</span></div>`)
+    const interchanges = best.interchanges || [best.interchange];
+    const waypoints = [state.from, ...interchanges, state.to];
+    const viaText = interchanges.map((s) => displayName(s, state.lang)).join(" then ");
+    const plural = best.changes > 1 ? "s" : "";
+    const sections = best.legs
+      .map((leg, i) => {
+        const legFrom = displayName(waypoints[i], state.lang);
+        const legTo = displayName(waypoints[i + 1], state.lang);
+        return `<p class="sub">${changeLabel(best.lines[i])}: ${legFrom} &rarr; ${legTo}${pfBadge(leg.board_platform)}${crowdBadge(leg)}</p>
+      <div class="route-box">${legRows(leg)}</div>
+      ${arriveLine(waypoints[i + 1], leg.alight_platform)}`;
+      })
       .join("");
-    mainBlock = `<p class="sub">1 change, via ${displayName(best.interchange, state.lang)}:</p>
-      <p class="sub">${changeLabel(best.lines[0])}: ${fromName} &rarr; ${displayName(best.interchange, state.lang)}${pfBadge(leg1.board_platform)}${crowdBadge(leg1)}</p>
-      <div class="route-box">${legRows(leg1)}</div>
-      ${arriveLine(best.interchange, leg1.alight_platform)}
-      <p class="sub">${changeLabel(best.lines[1])}: ${displayName(best.interchange, state.lang)} &rarr; ${toName}${pfBadge(leg2.board_platform)}${crowdBadge(leg2)}</p>
-      <div class="route-box">${legRows(leg2)}</div>
-      ${arriveLine(state.to, leg2.alight_platform)}`;
+    mainBlock = `<p class="sub">${best.changes} change${plural}, via ${viaText}:</p>${sections}`;
   }
 
   const others = plans
@@ -703,7 +752,9 @@ async function showResults() {
     .map((p) => {
       const last = p.legs[p.legs.length - 1];
       const dep = p.legs[0].depart;
-      const via = p.changes ? ` [via ${displayName(p.interchange, state.lang)}]` : "";
+      const via = p.changes
+        ? ` [via ${(p.interchanges || [p.interchange]).map((s) => displayName(s, state.lang)).join(" & ")}]`
+        : "";
       return `<div class="route-row alt"><span class="time">${dep} &rarr; ${last.arrive}</span><span>${via || `[${p.legs[0].type}]`}</span></div>`;
     })
     .join("");
