@@ -360,6 +360,129 @@ h2 {
   font-weight: 400;
 }
 
+.door-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.door-left { background: #dcebff; color: #0b4f9c; }
+.door-right { background: #d9f3e6; color: #0f623d; }
+.door-both { background: #fde6cc; color: #8a4b00; }
+
+.coach-guide {
+  background: var(--card);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 10px 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.coach-guide summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--green);
+  padding: 4px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.coach-toggle {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.coach-toggle-btn {
+  flex: 1;
+  min-height: 44px;
+  border: 2px solid var(--green);
+  background: var(--card);
+  color: var(--green);
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.coach-toggle-btn.active {
+  background: var(--green);
+  color: #fff;
+}
+
+.coach-track-wrap {
+  margin: 10px 0 4px;
+  min-height: 48px;
+}
+
+.coach-track {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.coach-chip {
+  flex: 0 0 auto;
+  min-width: 48px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.coach-G { background: #e3e8eb; color: #37474f; }
+.coach-L { background: #fbcfe8; color: #9d174d; }
+.coach-FC { background: #fde68a; color: #92400e; }
+.coach-H { background: #e9d5ff; color: #6b21a8; }
+.coach-LFC { background: linear-gradient(135deg, #fbcfe8, #fde68a); color: #9a3412; }
+
+.coach-caption {
+  font-size: 12px;
+  font-style: italic;
+}
+
+.coach-report-list {
+  max-height: 340px;
+  overflow-y: auto;
+  margin: 10px 0;
+}
+
+.coach-report-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.coach-report-pos {
+  flex: 0 0 auto;
+  width: 28px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: right;
+}
+
+.coach-report-select {
+  flex: 1;
+  min-height: 48px;
+  padding: 8px 10px;
+  font-size: 15px;
+  border: 2px solid var(--green);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+}
+
 .alt-btn {
   width: 100%;
   min-height: 44px;

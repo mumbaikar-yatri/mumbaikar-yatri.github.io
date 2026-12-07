@@ -5,7 +5,7 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc,
+  getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, query, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
@@ -132,7 +132,7 @@ const UI_STRINGS = {
     reportThanks: "Thanks - reported. This helps other commuters.", reportFailed: "Couldn't submit the report right now - check your connection and try again.",
     reportBack: "Back", reportTypes: { delay: "Delay", cancelled: "Cancelled", platform_change: "Platform change", other: "Other" },
     reportCrowding: "Report crowding", crowdHow: "How crowded is it?",
-    doorWhich: "Which side do the doors open on?", doorLeft: "Left", doorRight: "Right", reportDoorsFor: "Report doors",
+    doorWhich: "Which side do the doors open on?", doorLeft: "Left", doorRight: "Right", doorBoth: "Both Sides", reportDoorsFor: "Report doors",
     onlineLabel: "Online", offlineActive: "Offline mode - showing saved data",
     nextDayNote: "No more trains today on this route - showing tomorrow's first trains instead:",
     liveAlerts: "Live Alerts & Block News", allNormal: "✅ All trains running normally",
@@ -142,6 +142,11 @@ const UI_STRINGS = {
     grpLabel: "Railway Police (GRP)", railwayHelpline: "Railway Helpline (enquiries, security)",
     rpfSecurity: "RPF Security", womenHelpline: "Women's Helpline", ambulanceLabel: "Ambulance",
     allEmergency: "All India Emergency",
+    coachGuideTitle: "Coach Guide", car12: "12-Car", car15: "15-Car",
+    coachCaption: "Reported by fellow commuters - not official. Please cross-verify with station indicators.",
+    coachFromEnd: "counted from the", coachNoData: "Not reported yet for this line/car count - be the first!",
+    coachReportLink: "Report this layout", coachReportTitle: "Report coach layout",
+    coachReportHint: "Pick each coach's type, front to back",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -172,7 +177,7 @@ const UI_STRINGS = {
     reportThanks: "शुक्रिया - रिपोर्ट हो गई। इससे दूसरे यात्रियों को मदद मिलेगी।", reportFailed: "अभी रिपोर्ट सबमिट नहीं हो सकी - अपना कनेक्शन जाँचें और फिर कोशिश करें।",
     reportBack: "पीछे", reportTypes: { delay: "देरी", cancelled: "रद्द", platform_change: "प्लेटफॉर्म बदला", other: "अन्य" },
     reportCrowding: "भीड़ की जानकारी दें", crowdHow: "कितनी भीड़ है?",
-    doorWhich: "दरवाजे किस तरफ खुलते हैं?", doorLeft: "बाएँ", doorRight: "दाएँ", reportDoorsFor: "दरवाजे की जानकारी दें",
+    doorWhich: "दरवाजे किस तरफ खुलते हैं?", doorLeft: "बाएँ", doorRight: "दाएँ", doorBoth: "दोनों तरफ", reportDoorsFor: "दरवाजे की जानकारी दें",
     onlineLabel: "ऑनलाइन", offlineActive: "ऑफ़लाइन मोड - सेव किया डेटा दिखा रहे हैं",
     nextDayNote: "इस रूट पर आज और ट्रेन नहीं है - इसके बजाय कल की पहली ट्रेनें दिखा रहे हैं:",
     liveAlerts: "लाइव अलर्ट और ब्लॉक समाचार", allNormal: "✅ सभी ट्रेनें सामान्य रूप से चल रही हैं",
@@ -182,6 +187,11 @@ const UI_STRINGS = {
     grpLabel: "रेलवे पुलिस (GRP)", railwayHelpline: "रेलवे हेल्पलाइन (पूछताछ, सुरक्षा)",
     rpfSecurity: "RPF सुरक्षा", womenHelpline: "महिला हेल्पलाइन", ambulanceLabel: "एम्बुलेंस",
     allEmergency: "अखिल भारतीय आपातकालीन नंबर",
+    coachGuideTitle: "कोच गाइड", car12: "12-डिब्बा", car15: "15-डिब्बा",
+    coachCaption: "साथी यात्रियों द्वारा रिपोर्ट किया गया - आधिकारिक नहीं। कृपया स्टेशन संकेतकों से पुष्टि करें।",
+    coachFromEnd: "यहाँ से गिना गया:", coachNoData: "इस लाइन/डिब्बा संख्या के लिए अभी तक रिपोर्ट नहीं हुई - सबसे पहले आप करें!",
+    coachReportLink: "यह लेआउट रिपोर्ट करें", coachReportTitle: "कोच लेआउट रिपोर्ट करें",
+    coachReportHint: "हर डिब्बे का प्रकार चुनें, आगे से पीछे तक",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -212,7 +222,7 @@ const UI_STRINGS = {
     reportThanks: "धन्यवाद - कळवले. यामुळे इतर प्रवाश्यांना मदत होईल.", reportFailed: "आता रिपोर्ट सबमिट होऊ शकली नाही - तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
     reportBack: "मागे", reportTypes: { delay: "विलंब", cancelled: "रद्द", platform_change: "प्लॅटफॉर्म बदलले", other: "इतर" },
     reportCrowding: "गर्दीबद्दल कळवा", crowdHow: "किती गर्दी आहे?",
-    doorWhich: "दरवाजे कोणत्या बाजूला उघडतात?", doorLeft: "डावीकडे", doorRight: "उजवीकडे", reportDoorsFor: "दरवाजाची माहिती द्या",
+    doorWhich: "दरवाजे कोणत्या बाजूला उघडतात?", doorLeft: "डावीकडे", doorRight: "उजवीकडे", doorBoth: "दोन्ही बाजूंनी", reportDoorsFor: "दरवाजाची माहिती द्या",
     onlineLabel: "ऑनलाइन", offlineActive: "ऑफलाइन मोड - सेव्ह केलेला डेटा दाखवत आहे",
     nextDayNote: "या मार्गावर आज आणखी ट्रेन नाही - त्याऐवजी उद्याच्या पहिल्या ट्रेन्स दाखवत आहोत:",
     liveAlerts: "लाइव्ह अलर्ट आणि ब्लॉक बातम्या", allNormal: "✅ सर्व गाड्या नेहमीप्रमाणे धावत आहेत",
@@ -222,6 +232,11 @@ const UI_STRINGS = {
     grpLabel: "रेल्वे पोलीस (GRP)", railwayHelpline: "रेल्वे हेल्पलाईन (चौकशी, सुरक्षा)",
     rpfSecurity: "RPF सुरक्षा", womenHelpline: "महिला हेल्पलाईन", ambulanceLabel: "रुग्णवाहिका",
     allEmergency: "अखिल भारतीय आपत्कालीन क्रमांक",
+    coachGuideTitle: "कोच गाईड", car12: "12-डबे", car15: "15-डबे",
+    coachCaption: "सहप्रवाशांनी नोंदवलेले - अधिकृत नाही. कृपया स्टेशन निर्देशकांशी पडताळणी करा.",
+    coachFromEnd: "इथून मोजलेले:", coachNoData: "या लाईन/डबा संख्येसाठी अजून नोंद नाही - सर्वात आधी तुम्ही नोंदवा!",
+    coachReportLink: "हा लेआउट नोंदवा", coachReportTitle: "कोच लेआउट नोंदवा",
+    coachReportHint: "प्रत्येक डब्याचा प्रकार निवडा, पुढून मागे",
   },
 };
 
@@ -606,7 +621,7 @@ const ALL_LINE_KEYS = ["western", "central", "harbour", "uran"];
 let allLinesLoaded = false;
 
 const app = document.getElementById("app");
-const state = { line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {}, map: null, report: null, crowd: null, door: null };
+const state = { line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {}, map: null, report: null, crowd: null, door: null, coachReport: null };
 
 let hasSavedLang = false;
 try {
@@ -1415,6 +1430,23 @@ async function fetchDoorSide(line, direction, station) {
   }
 }
 
+// One query for every station on a leg instead of one getDoc per station -
+// Firestore only counts a read for a doc that exists, so this costs exactly
+// as many reads as stations that have actually been reported, not the
+// length of the route (which matters once routes start running 30+ stops).
+async function fetchDoorSidesForLeg(line, direction) {
+  const map = {};
+  try {
+    const snap = await getDocs(query(
+      collection(db, "door_positions"),
+      where("line", "==", line),
+      where("direction", "==", direction)
+    ));
+    snap.forEach((d) => { map[d.data().station] = d.data().side; });
+  } catch (e) { /* leave map empty - rows just show no tag */ }
+  return map;
+}
+
 async function submitDoorSide(line, direction, station, side) {
   try {
     await setDoc(doc(db, "door_positions", doorDocId(line, direction, station)), { line, direction, station, side, updated_at: Date.now() });
@@ -1424,11 +1456,24 @@ async function submitDoorSide(line, direction, station, side) {
   }
 }
 
+function doorSideLabel(side) {
+  if (side === "left") return t().doorLeft;
+  if (side === "right") return t().doorRight;
+  if (side === "both") return t().doorBoth;
+  return "";
+}
+
+function doorTagHtml(side) {
+  if (!side) return "";
+  const arrow = side === "left" ? "⬅️" : side === "right" ? "➡️" : "🔄";
+  return `<span class="door-tag door-${side}">${doorSideLabel(side)} ${arrow}</span>`;
+}
+
 async function doorBadge(line, leg) {
   const source = leg.route[0][0];
   const side = await fetchDoorSide(line, leg.direction, source);
   if (!side) return "";
-  return ` &middot; Doors: ${side === "left" ? t().doorLeft : t().doorRight}`;
+  return ` &middot; Doors: ${doorSideLabel(side)}`;
 }
 
 function startDoorFlow(line, direction, station) {
@@ -1454,11 +1499,154 @@ function renderDoorFlow() {
      <p class="sub">${displayName(d.station, state.lang)} - ${changeLabel(d.line)} ${directionLabel(d.line, d.direction)}</p>
      <button class="btn" id="left">${t().doorLeft}</button>
      <button class="btn" id="right">${t().doorRight}</button>
+     <button class="btn" id="both">${t().doorBoth}</button>
      <button class="back" id="cancel">${t().reportCancel}</button>`,
     () => {
       document.getElementById("left").onclick = () => finish("left");
       document.getElementById("right").onclick = () => finish("right");
+      document.getElementById("both").onclick = () => finish("both");
       document.getElementById("cancel").onclick = exitToLines;
+    }
+  );
+}
+
+// ---------- Coach Position Guide ----------
+// Same reasoning as Door Position: there is no public, verified front-to-
+// back coach order for Mumbai suburban rakes (checked - only aggregate
+// seat-count breakdowns exist, which is a different thing), so this never
+// ships a guessed "standard" layout. It starts empty per (line, car count)
+// and only shows what commuters have actually reported. Also deliberately
+// has no "Engine" coach - these are EMU rakes (no separate locomotive), so
+// every car is one of the real coach types below. A report always counts
+// cars from the city-end terminus (TERMINUS_TOWARDS_CITY) so "front" means
+// the same physical end regardless of which direction a train is running.
+const COACH_TYPES = {
+  G: { en: "General", hi: "जनरल", mr: "जनरल" },
+  L: { en: "Ladies", hi: "महिला", mr: "महिला" },
+  FC: { en: "First Class", hi: "फर्स्ट क्लास", mr: "फर्स्ट क्लास" },
+  H: { en: "Handicapped", hi: "दिव्यांग", mr: "दिव्यांग" },
+  LFC: { en: "Ladies First Class", hi: "महिला फर्स्ट क्लास", mr: "महिला फर्स्ट क्लास" },
+};
+const coachLayoutCache = {};
+
+function coachLayoutDocId(line, carCount) {
+  return `${line}_${carCount}`;
+}
+
+async function fetchCoachLayout(line, carCount) {
+  const key = coachLayoutDocId(line, carCount);
+  if (coachLayoutCache[key] !== undefined) return coachLayoutCache[key];
+  try {
+    const snap = await getDoc(doc(db, "coach_layouts", key));
+    coachLayoutCache[key] = snap.exists() ? snap.data() : null;
+  } catch (e) {
+    coachLayoutCache[key] = null;
+  }
+  return coachLayoutCache[key];
+}
+
+async function submitCoachLayout(line, carCount, coaches) {
+  const key = coachLayoutDocId(line, carCount);
+  try {
+    await setDoc(doc(db, "coach_layouts", key), { line, car_count: carCount, coaches, updated_at: Date.now() });
+    coachLayoutCache[key] = { line, car_count: carCount, coaches };
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function coachGuideHtml(line) {
+  return `<details class="coach-guide" id="coach-guide-${line}">
+    <summary>${t().coachGuideTitle}: ${changeLabel(line)}</summary>
+    <div class="coach-toggle" id="coach-toggle-${line}">
+      <button class="coach-toggle-btn active" data-cars="12">${t().car12}</button>
+      <button class="coach-toggle-btn" data-cars="15">${t().car15}</button>
+    </div>
+    <div id="coach-track-${line}" class="coach-track-wrap"></div>
+    <p class="sub coach-caption">${t().coachCaption} (${t().coachFromEnd} ${TERMINUS_TOWARDS_CITY[line]})</p>
+    <button class="back" id="coach-report-${line}">${t().coachReportLink}</button>
+  </details>`;
+}
+
+async function paintCoachTrack(line, carCount) {
+  const slot = document.getElementById(`coach-track-${line}`);
+  if (!slot) return;
+  slot.innerHTML = `<p class="sub">${t().nextTrain}...</p>`;
+  const data = await fetchCoachLayout(line, carCount);
+  const slotNow = document.getElementById(`coach-track-${line}`);
+  if (!slotNow) return;
+  if (!data || !Array.isArray(data.coaches) || data.coaches.length === 0) {
+    slotNow.innerHTML = `<p class="sub">${t().coachNoData}</p>`;
+    return;
+  }
+  slotNow.innerHTML = `<div class="coach-track">${data.coaches
+    .map((c) => `<span class="coach-chip coach-${c}">${c}</span>`)
+    .join("")}</div>`;
+}
+
+function wireCoachGuide(line) {
+  const details = document.getElementById(`coach-guide-${line}`);
+  if (!details) return;
+  let opened = false;
+  details.addEventListener("toggle", () => {
+    if (details.open && !opened) {
+      opened = true;
+      paintCoachTrack(line, "12");
+    }
+  });
+  const toggleBox = document.getElementById(`coach-toggle-${line}`);
+  toggleBox.querySelectorAll(".coach-toggle-btn").forEach((b) => {
+    b.onclick = () => {
+      toggleBox.querySelectorAll(".coach-toggle-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      paintCoachTrack(line, b.getAttribute("data-cars"));
+    };
+  });
+  document.getElementById(`coach-report-${line}`).onclick = () => {
+    const activeBtn = toggleBox.querySelector(".coach-toggle-btn.active");
+    startCoachReportFlow(line, activeBtn ? activeBtn.getAttribute("data-cars") : "12");
+  };
+}
+
+function startCoachReportFlow(line, carCount) {
+  state.coachReport = { line, carCount };
+  renderCoachReportFlow();
+}
+
+function renderCoachReportFlow() {
+  const { line, carCount } = state.coachReport;
+  const n = Number(carCount);
+  const existing = coachLayoutCache[coachLayoutDocId(line, carCount)];
+  const defaults = (existing && existing.coaches) || Array(n).fill("G");
+  const options = Object.keys(COACH_TYPES);
+  const exitToLines = () => { state.coachReport = null; renderLinePicker(); };
+  const rows = Array.from({ length: n }, (_, i) => `
+    <div class="coach-report-row">
+      <span class="coach-report-pos">${i + 1}</span>
+      <select class="coach-report-select" id="coach-pos-${i}">
+        ${options.map((o) => `<option value="${o}" ${defaults[i] === o ? "selected" : ""}>${(COACH_TYPES[o][state.lang]) || COACH_TYPES[o].en}</option>`).join("")}
+      </select>
+    </div>`).join("");
+  render(
+    `<h2>${t().coachReportTitle}</h2>
+     <p class="sub">${changeLabel(line)} - ${carCount}-Car - ${t().coachReportHint} (${t().coachFromEnd} ${TERMINUS_TOWARDS_CITY[line]})</p>
+     <div class="coach-report-list">${rows}</div>
+     <button class="btn btn-primary" id="coach-submit">${t().reportSubmit}</button>
+     <button class="back" id="coach-cancel">${t().reportCancel}</button>`,
+    () => {
+      document.getElementById("coach-submit").onclick = async () => {
+        const coaches = Array.from({ length: n }, (_, i) => document.getElementById(`coach-pos-${i}`).value);
+        render(`<p class="sub">...</p>`);
+        const ok = await submitCoachLayout(line, carCount, coaches);
+        track("coach_layout_submitted", { line, carCount, ok });
+        render(
+          `<p>${ok ? t().reportThanks : t().reportFailed}</p>
+           <button class="btn" id="done">${t().reportBack}</button>`,
+          () => { document.getElementById("done").onclick = exitToLines; }
+        );
+      };
+      document.getElementById("coach-cancel").onclick = exitToLines;
     }
   );
 }
@@ -1504,9 +1692,12 @@ async function showResults(selectedIndex = 0) {
   const arriveLine = (name, pf) => pf
     ? `<p class="sub">${t().arrives} ${displayName(name, state.lang)}: PF ${pf}</p>` : "";
 
-  const legRows = (leg) => leg.route
-    .map(([name, time]) => `<div class="route-row"><span class="time">${time}</span><span>${displayName(name, state.lang)}</span></div>`)
-    .join("");
+  const legRows = async (leg, line) => {
+    const doorMap = await fetchDoorSidesForLeg(line, leg.direction);
+    return leg.route
+      .map(([name, time]) => `<div class="route-row"><span class="time">${time}</span><span>${displayName(name, state.lang)} ${doorTagHtml(doorMap[name])}</span></div>`)
+      .join("");
+  };
 
   const bestIndex = selectedIndex >= 0 && selectedIndex < plans.length ? selectedIndex : 0;
   const best = plans[bestIndex];
@@ -1514,7 +1705,7 @@ async function showResults(selectedIndex = 0) {
   let mainBlock;
   if (best.changes === 0) {
     const leg = best.legs[0];
-    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p><div class="route-box">${legRows(leg)}</div>${arriveLine(state.to, leg.alight_platform)}`;
+    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p><div class="route-box">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
   } else {
     const interchanges = best.interchanges || [best.interchange];
     const waypoints = [state.from, ...interchanges, state.to];
@@ -1526,7 +1717,7 @@ async function showResults(selectedIndex = 0) {
       const legFrom = displayName(waypoints[i], state.lang);
       const legTo = displayName(waypoints[i + 1], state.lang);
       sections.push(`<p class="sub">${changeLabel(lineNames[i])}: ${legFrom} &rarr; ${legTo}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
-      <div class="route-box">${legRows(leg)}</div>
+      <div class="route-box">${await legRows(leg, lineNames[i])}</div>
       ${arriveLine(waypoints[i + 1], leg.alight_platform)}`);
     }
     mainBlock = `<p class="sub">${best.changes} change${plural}, via ${viaText}:</p>${sections.join("")}`;
@@ -1569,6 +1760,9 @@ async function showResults(selectedIndex = 0) {
     .map((leg, i) => `<button class="back" id="door-link-${i + 1}" style="margin-top:4px">${t().reportDoorsFor}: ${displayName(leg.route[0][0], state.lang)}</button>`)
     .join("\n     ");
 
+  const coachLines = [...new Set(lineNames)];
+  const coachGuideBlock = coachLines.map((line) => coachGuideHtml(line)).join("");
+
   addRecent(state.from, state.to);
   const saved = isFavorite(state.from, state.to);
 
@@ -1584,6 +1778,7 @@ async function showResults(selectedIndex = 0) {
      ${mainBlock}
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
      ${fareBlock}
+     ${coachGuideBlock}
      <button class="btn" id="restart">${t().newSearch}</button>
      <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
      <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
@@ -1607,6 +1802,7 @@ async function showResults(selectedIndex = 0) {
         const altBtn = document.getElementById(`alt-${i}`);
         if (altBtn) altBtn.onclick = () => { track("alt_route_selected", { index: i }); showResults(i); };
       });
+      coachLines.forEach((line) => wireCoachGuide(line));
     }
   );
 }
@@ -1628,7 +1824,7 @@ function hasAcceptedDisclaimer() {
 }
 
 function onHomeScreen() {
-  return !state.line && !state.from && !state.report && !state.crowd && !state.door && hasAcceptedDisclaimer();
+  return !state.line && !state.from && !state.report && !state.crowd && !state.door && !state.coachReport && hasAcceptedDisclaimer();
 }
 
 window.addEventListener("beforeinstallprompt", (e) => {
