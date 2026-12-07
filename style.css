@@ -73,6 +73,32 @@ h2 {
   gap: 10px;
 }
 
+.route-pair {
+  display: flex;
+  gap: 8px;
+}
+
+.route-pair .btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.remove-btn {
+  flex: 0 0 auto;
+  width: 44px;
+  border: none;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.remove-btn:active {
+  background: #f3e4e9;
+}
+
 .btn {
   display: block;
   width: 100%;

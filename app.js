@@ -78,6 +78,8 @@ const UI_STRINGS = {
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     stationMap: "Station Map", backWord: "Back",
     searchAnyStation: "Search any station (A to B)", orPickLine: "or pick your line:",
+    yourRoutes: "Your routes", recentSearches: "Recent searches",
+    saveRoute: "☆ Save this route", savedRoute: "★ Saved", removeFavorite: "Remove",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -91,6 +93,8 @@ const UI_STRINGS = {
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     stationMap: "स्टेशन मैप", backWord: "पीछे",
     searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "या अपनी लाइन चुनें:",
+    yourRoutes: "आपके रूट", recentSearches: "हाल की खोजें",
+    saveRoute: "☆ यह रूट सेव करें", savedRoute: "★ सेव हो गया", removeFavorite: "हटाएं",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -104,6 +108,8 @@ const UI_STRINGS = {
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     stationMap: "स्टेशन मॅप", backWord: "मागे",
     searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "किंवा तुमची लाईन निवडा:",
+    yourRoutes: "तुमचे मार्ग", recentSearches: "अलीकडील शोध",
+    saveRoute: "☆ हा मार्ग सेव्ह करा", savedRoute: "★ सेव्ह झाले", removeFavorite: "काढा",
   },
 };
 
@@ -418,18 +424,97 @@ function renderLanguagePicker() {
   );
 }
 
+// ---------- Saved routes (favorites + recent) ----------
+// Per-device only, via localStorage - no backend, no sign-in, matches how
+// the language preference is already remembered. Favorites are explicit
+// (starred from a results screen); recent is automatic, capped at 5.
+const FAVORITES_KEY = "mitra_favorites";
+const RECENT_KEY = "mitra_recent";
+const MAX_RECENT = 5;
+const MAX_FAVORITES = 10;
+
+function loadRouteList(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRouteList(key, list) {
+  try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) { /* storage unavailable - favorites just won't persist */ }
+}
+
+function isFavorite(from, to) {
+  return loadRouteList(FAVORITES_KEY).some((r) => r.from === from && r.to === to);
+}
+
+function toggleFavorite(from, to) {
+  const list = loadRouteList(FAVORITES_KEY);
+  const idx = list.findIndex((r) => r.from === from && r.to === to);
+  if (idx >= 0) list.splice(idx, 1);
+  else list.unshift({ from, to });
+  saveRouteList(FAVORITES_KEY, list.slice(0, MAX_FAVORITES));
+}
+
+function addRecent(from, to) {
+  let list = loadRouteList(RECENT_KEY).filter((r) => !(r.from === from && r.to === to));
+  list.unshift({ from, to });
+  saveRouteList(RECENT_KEY, list.slice(0, MAX_RECENT));
+}
+
+function goToSavedRoute(from, to) {
+  state.from = from;
+  state.to = to;
+  showResults();
+}
+
+function renderRouteRows(container, list, removable) {
+  list.forEach((r) => {
+    const row = document.createElement("div");
+    row.className = "route-pair";
+    const go = document.createElement("button");
+    go.className = "btn";
+    go.textContent = `${displayName(r.from, state.lang)} → ${displayName(r.to, state.lang)}`;
+    go.onclick = () => goToSavedRoute(r.from, r.to);
+    row.appendChild(go);
+    if (removable) {
+      const remove = document.createElement("button");
+      remove.className = "remove-btn";
+      remove.textContent = "✕";
+      remove.setAttribute("aria-label", t().removeFavorite);
+      remove.onclick = () => {
+        toggleFavorite(r.from, r.to);
+        renderLinePicker();
+      };
+      row.appendChild(remove);
+    }
+    container.appendChild(row);
+  });
+}
+
 function renderLinePicker() {
   state.line = state.from = state.to = null;
+  const favorites = loadRouteList(FAVORITES_KEY);
+  const recent = loadRouteList(RECENT_KEY).filter(
+    (r) => !favorites.some((f) => f.from === r.from && f.to === r.to)
+  );
   render(
     `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
      <h1>${t().appTitle}</h1>
      <p class="sub">${t().tagline}</p>
      <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
-     <p class="sub">${t().orPickLine}</p>
+     ${favorites.length ? `<p class="sub" style="margin-top:14px">${t().yourRoutes}</p><div class="btn-list" id="favorites"></div>` : ""}
+     ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="btn-list" id="recent"></div>` : ""}
+     <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
      <div class="btn-list" id="lines"></div>
      <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
      <button class="back" id="change-lang" style="margin-top:4px">English / हिंदी / मराठी</button>`,
     () => {
+      if (favorites.length) renderRouteRows(document.getElementById("favorites"), favorites, true);
+      if (recent.length) renderRouteRows(document.getElementById("recent"), recent, false);
       const box = document.getElementById("lines");
       Object.entries(t().lineLabels).forEach(([key, label]) => {
         const b = document.createElement("button");
@@ -770,16 +855,24 @@ async function showResults() {
        </div>`
     : "";
 
+  addRecent(state.from, state.to);
+  const saved = isFavorite(state.from, state.to);
+
   render(
     `<button class="back" id="back">${t().searchAgain}</button>
      <h2>${fromName} &rarr; ${toName}</h2>
      ${mainBlock}
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
      ${fareBlock}
-     <button class="btn" id="restart">${t().newSearch}</button>`,
+     <button class="btn" id="restart">${t().newSearch}</button>
+     <button class="back" id="fav-toggle" style="margin-top:4px">${saved ? t().savedRoute : t().saveRoute}</button>`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
       document.getElementById("restart").onclick = renderLinePicker;
+      document.getElementById("fav-toggle").onclick = () => {
+        toggleFavorite(state.from, state.to);
+        showResults();
+      };
     }
   );
 }
