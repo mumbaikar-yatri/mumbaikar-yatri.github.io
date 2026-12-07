@@ -359,3 +359,18 @@ h2 {
   color: var(--muted);
   font-weight: 400;
 }
+
+.alt-btn {
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.alt-btn:active {
+  background: #f3f6f4;
+}

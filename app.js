@@ -1463,7 +1463,7 @@ function renderDoorFlow() {
   );
 }
 
-async function showResults() {
+async function showResults(selectedIndex = 0) {
   const fromName = displayName(state.from, state.lang);
   const toName = displayName(state.to, state.lang);
 
@@ -1508,7 +1508,8 @@ async function showResults() {
     .map(([name, time]) => `<div class="route-row"><span class="time">${time}</span><span>${displayName(name, state.lang)}</span></div>`)
     .join("");
 
-  const best = plans[0];
+  const bestIndex = selectedIndex >= 0 && selectedIndex < plans.length ? selectedIndex : 0;
+  const best = plans[bestIndex];
   const lineNames = best.changes ? best.lines : [best.line];
   let mainBlock;
   if (best.changes === 0) {
@@ -1531,15 +1532,20 @@ async function showResults() {
     mainBlock = `<p class="sub">${best.changes} change${plural}, via ${viaText}:</p>${sections.join("")}`;
   }
 
+  // Clickable, not just informational: tapping an alternate re-runs this
+  // same screen with that plan promoted to "best" instead, so "via Dadar"
+  // vs "via Kurla" actually shows that route's own stop-by-stop detail
+  // rather than just naming it.
   const others = plans
-    .slice(1)
-    .map((p) => {
+    .map((p, i) => [p, i])
+    .filter(([, i]) => i !== bestIndex)
+    .map(([p, i]) => {
       const last = p.legs[p.legs.length - 1];
       const dep = p.legs[0].depart;
       const via = p.changes
         ? ` [via ${(p.interchanges || [p.interchange]).map((s) => displayName(s, state.lang)).join(" & ")}]`
         : "";
-      return `<div class="route-row alt"><span class="time">${dep} &rarr; ${last.arrive}</span><span>${via || `[${p.legs[0].type}]`}</span></div>`;
+      return `<button class="route-row alt alt-btn" id="alt-${i}"><span class="time">${dep} &rarr; ${last.arrive}</span><span>${via || `[${p.legs[0].type}]`}</span></button>`;
     })
     .join("");
 
@@ -1596,6 +1602,11 @@ async function showResults() {
       document.getElementById("report-link").onclick = startReportFlow;
       document.getElementById("crowd-link").onclick = startCrowdFlow;
       document.getElementById("emergency-link").onclick = renderEmergencyContacts;
+      plans.forEach((p, i) => {
+        if (i === bestIndex) return;
+        const altBtn = document.getElementById(`alt-${i}`);
+        if (altBtn) altBtn.onclick = () => { track("alt_route_selected", { index: i }); showResults(i); };
+      });
     }
   );
 }
