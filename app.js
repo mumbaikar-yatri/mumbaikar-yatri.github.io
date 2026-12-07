@@ -152,6 +152,10 @@ const UI_STRINGS = {
     gpsTooFar: (km) => `You don't seem to be near a Mumbai Suburban station (nearest is ${km} km away).`,
     gpsFoundLabel: "📍 Near You", gpsContinue: "Continue", gpsPickManually: "Pick manually instead",
     coachReportHint: "Pick each coach's type, front to back",
+    alertOnArrival: "⏰ Alert Me on Arrival", alertStop: "⏰ Stop Alert",
+    alertWatching: (station) => `Watching your location - we'll alert you near ${station}.`,
+    alertArriving: (station) => `🚨 ${station} is Approaching! Prepare to deboard.`,
+    dismissAlert: "Dismiss", alertLocationError: "Couldn't watch your location. Turned the alert off.",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -202,6 +206,10 @@ const UI_STRINGS = {
     gpsUnavailable: "आपकी लोकेशन नहीं मिल पाई। कृपया स्टेशन खुद चुनें।",
     gpsTooFar: (km) => `आप किसी मुंबई लोकल स्टेशन के पास नहीं लग रहे (नज़दीकी स्टेशन ${km} किमी दूर है)।`,
     gpsFoundLabel: "📍 आपके पास", gpsContinue: "आगे बढ़ें", gpsPickManually: "खुद चुनें",
+    alertOnArrival: "⏰ पहुंचने पर अलर्ट करें", alertStop: "⏰ अलर्ट बंद करें",
+    alertWatching: (station) => `आपकी लोकेशन देख रहे हैं - ${station} के पास अलर्ट करेंगे।`,
+    alertArriving: (station) => `🚨 ${station} आ रहा है! उतरने की तैयारी करें।`,
+    dismissAlert: "ठीक है", alertLocationError: "आपकी लोकेशन नहीं देख पाए। अलर्ट बंद कर दिया।",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -252,6 +260,10 @@ const UI_STRINGS = {
     gpsUnavailable: "तुमचं लोकेशन मिळालं नाही. कृपया स्टेशन स्वतः निवडा.",
     gpsTooFar: (km) => `तुम्ही मुंबई लोकल स्टेशनजवळ दिसत नाही (जवळचं स्टेशन ${km} किमी दूर आहे).`,
     gpsFoundLabel: "📍 तुमच्या जवळ", gpsContinue: "पुढे जा", gpsPickManually: "स्वतः निवडा",
+    alertOnArrival: "⏰ पोहोचल्यावर अलर्ट करा", alertStop: "⏰ अलर्ट बंद करा",
+    alertWatching: (station) => `तुमचं लोकेशन बघत आहोत - ${station} जवळ आल्यावर अलर्ट करू.`,
+    alertArriving: (station) => `🚨 ${station} जवळ येत आहे! उतरायची तयारी करा.`,
+    dismissAlert: "ठीक आहे", alertLocationError: "तुमचं लोकेशन बघता आलं नाही. अलर्ट बंद केला.",
   },
 };
 
@@ -876,6 +888,7 @@ function renderRouteRows(container, list, removable) {
 }
 
 function renderLinePicker() {
+  stopArrivalAlert();
   state.line = state.from = state.to = null;
   const favorites = loadRouteList(FAVORITES_KEY);
   const recent = loadRouteList(RECENT_KEY).filter(
@@ -986,6 +999,85 @@ function renderGpsResult(nearest) {
       document.getElementById("gps-manual").onclick = startAnyStationSearch;
     }
   );
+}
+
+// ---------- Arrival proximity alert ----------
+// Deliberately no audio file asset - a short Web Audio beep needs nothing to
+// source/license and works the same offline as online.
+const ARRIVAL_ALERT_METERS = 600;
+const arrivalAlert = { watchId: null, intervalId: null, station: null, alerted: false, resumeIndex: 0 };
+
+function playAlarmBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    gain.gain.value = 0.25;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+    osc.onended = () => ctx.close();
+  } catch (e) { /* Web Audio unavailable - vibration still fires */ }
+}
+
+function stopArrivalAlert() {
+  if (arrivalAlert.watchId != null) navigator.geolocation.clearWatch(arrivalAlert.watchId);
+  if (arrivalAlert.intervalId != null) clearInterval(arrivalAlert.intervalId);
+  arrivalAlert.watchId = null;
+  arrivalAlert.intervalId = null;
+  arrivalAlert.station = null;
+  arrivalAlert.alerted = false;
+}
+
+function triggerArrivalAlert() {
+  if (arrivalAlert.alerted) return;
+  arrivalAlert.alerted = true;
+  track("arrival_alert_triggered", { station: arrivalAlert.station });
+  if (navigator.vibrate) navigator.vibrate([500, 300, 500]);
+  playAlarmBeep();
+  arrivalAlert.intervalId = setInterval(() => {
+    if (navigator.vibrate) navigator.vibrate([500, 300, 500]);
+    playAlarmBeep();
+  }, 4000);
+  const resumeIndex = arrivalAlert.resumeIndex;
+  render(
+    `<div class="alert-overlay">
+       <p class="alert-overlay-text">${t().alertArriving(displayName(arrivalAlert.station, state.lang))}</p>
+       <button class="btn btn-primary" id="alert-dismiss">${t().dismissAlert}</button>
+     </div>`,
+    () => {
+      document.getElementById("alert-dismiss").onclick = () => {
+        stopArrivalAlert();
+        showResults(resumeIndex);
+      };
+    },
+    { bar: false }
+  );
+}
+
+async function startArrivalAlert(station, resumeIndex) {
+  const coordsByLine = await loadStationCoords();
+  const coords = flattenStationCoords(coordsByLine)[station];
+  if (!coords || !("geolocation" in navigator)) return false;
+  stopArrivalAlert();
+  arrivalAlert.station = station;
+  arrivalAlert.resumeIndex = resumeIndex;
+  arrivalAlert.watchId = navigator.geolocation.watchPosition(
+    (pos) => {
+      const d = haversineMeters(pos.coords.latitude, pos.coords.longitude, coords.lat, coords.lon);
+      if (d <= ARRIVAL_ALERT_METERS) triggerArrivalAlert();
+    },
+    () => {
+      stopArrivalAlert();
+      render(`<p class="sub">${t().alertLocationError}</p>`, () => {}, { bar: false });
+      setTimeout(() => showResults(resumeIndex), 1500);
+    },
+    { enableHighAccuracy: true, maximumAge: 10000 }
+  );
+  track("arrival_alert_started", { station });
+  return true;
 }
 
 async function selectLine(line) {
@@ -1877,6 +1969,9 @@ async function showResults(selectedIndex = 0) {
 
   addRecent(state.from, state.to);
   const saved = isFavorite(state.from, state.to);
+  const destCoords = flattenStationCoords(await loadStationCoords())[state.to];
+  const hasDestCoords = !!destCoords && "geolocation" in navigator;
+  const alertActive = arrivalAlert.station === state.to;
 
   render(
     `<button class="back" id="back">${t().searchAgain}</button>
@@ -1886,6 +1981,8 @@ async function showResults(selectedIndex = 0) {
      </div>
      ${saved ? `<p class="sub saved-hint">${t().savedHint}</p>` : ""}
      ${isNextDay ? `<p class="sub next-day-note">${t().nextDayNote}</p>` : ""}
+     ${hasDestCoords ? `<button class="btn ${alertActive ? "btn-primary" : ""}" id="arrival-alert-toggle">${alertActive ? t().alertStop : t().alertOnArrival}</button>
+     ${alertActive ? `<p class="sub">${t().alertWatching(toName)}</p>` : ""}` : ""}
      ${alertsBlock}
      ${mainBlock}
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
@@ -1915,6 +2012,16 @@ async function showResults(selectedIndex = 0) {
         if (altBtn) altBtn.onclick = () => { track("alt_route_selected", { index: i }); showResults(i); };
       });
       coachLines.forEach((line) => wireCoachGuide(line));
+      if (hasDestCoords) {
+        document.getElementById("arrival-alert-toggle").onclick = async () => {
+          if (arrivalAlert.station === state.to) {
+            stopArrivalAlert();
+          } else {
+            await startArrivalAlert(state.to, bestIndex);
+          }
+          showResults(bestIndex);
+        };
+      }
     }
   );
 }
