@@ -99,6 +99,44 @@ h2 {
   background: #f3e4e9;
 }
 
+.route-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.route-heading h2 {
+  margin: 12px 0 10px;
+}
+
+.star-btn {
+  flex: 0 0 auto;
+  background: none;
+  border: none;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.star-btn.starred {
+  color: var(--yellow);
+  text-shadow: 0 0 0 var(--yellow);
+}
+
+.saved-hint {
+  margin-top: -10px;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.sub.hint {
+  font-style: italic;
+  margin-top: 2px;
+}
+
 .btn {
   display: block;
   width: 100%;

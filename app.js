@@ -79,7 +79,9 @@ const UI_STRINGS = {
     stationMap: "Station Map", backWord: "Back",
     searchAnyStation: "Search any station (A to B)", orPickLine: "or pick your line:",
     yourRoutes: "Your routes", recentSearches: "Recent searches",
-    saveRoute: "☆ Save this route", savedRoute: "★ Saved", removeFavorite: "Remove",
+    saveRoute: "Save this route", savedRoute: "Saved", removeFavorite: "Remove",
+    savedHint: "★ Saved - find it on the home screen anytime.",
+    noFavoritesYet: "Tap the star above a search result to save it here for one-tap access.",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -94,7 +96,9 @@ const UI_STRINGS = {
     stationMap: "स्टेशन मैप", backWord: "पीछे",
     searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "या अपनी लाइन चुनें:",
     yourRoutes: "आपके रूट", recentSearches: "हाल की खोजें",
-    saveRoute: "☆ यह रूट सेव करें", savedRoute: "★ सेव हो गया", removeFavorite: "हटाएं",
+    saveRoute: "यह रूट सेव करें", savedRoute: "सेव हो गया", removeFavorite: "हटाएं",
+    savedHint: "★ सेव हो गया - इसे कभी भी होम स्क्रीन पर देखें।",
+    noFavoritesYet: "किसी भी सर्च रिज़ल्ट के ऊपर स्टार दबाकर उसे यहाँ सेव करें - एक टैप में एक्सेस।",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -109,7 +113,9 @@ const UI_STRINGS = {
     stationMap: "स्टेशन मॅप", backWord: "मागे",
     searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "किंवा तुमची लाईन निवडा:",
     yourRoutes: "तुमचे मार्ग", recentSearches: "अलीकडील शोध",
-    saveRoute: "☆ हा मार्ग सेव्ह करा", savedRoute: "★ सेव्ह झाले", removeFavorite: "काढा",
+    saveRoute: "हा मार्ग सेव्ह करा", savedRoute: "सेव्ह झाले", removeFavorite: "काढा",
+    savedHint: "★ सेव्ह झाले - होम स्क्रीनवर कधीही पहा.",
+    noFavoritesYet: "कोणत्याही निकालाच्या वरच्या स्टारवर टॅप करून तो इथे सेव्ह करा - एका टॅपमध्ये अ‍ॅक्सेस.",
   },
 };
 
@@ -465,7 +471,19 @@ function addRecent(from, to) {
   saveRouteList(RECENT_KEY, list.slice(0, MAX_RECENT));
 }
 
-function goToSavedRoute(from, to) {
+async function goToSavedRoute(from, to) {
+  // A saved/recent route can be on any line, and we don't know which until
+  // we look - so make sure every line's data is loaded first, same as the
+  // "search any station" flow does, or planJourney() finds nothing at all.
+  if (!allLinesLoaded) {
+    render(`<p class="sub">${t().nextTrain}...</p>`);
+    await Promise.all(
+      ALL_LINE_KEYS.filter((l) => !state.allTrainsByLine[l]).map(async (l) => {
+        state.allTrainsByLine[l] = await loadLine(l);
+      })
+    );
+    allLinesLoaded = true;
+  }
   state.from = from;
   state.to = to;
   showResults();
@@ -506,7 +524,8 @@ function renderLinePicker() {
      <h1>${t().appTitle}</h1>
      <p class="sub">${t().tagline}</p>
      <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
-     ${favorites.length ? `<p class="sub" style="margin-top:14px">${t().yourRoutes}</p><div class="btn-list" id="favorites"></div>` : ""}
+     <p class="sub" style="margin-top:14px">${t().yourRoutes}</p>
+     ${favorites.length ? `<div class="btn-list" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
      ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="btn-list" id="recent"></div>` : ""}
      <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
      <div class="btn-list" id="lines"></div>
@@ -860,12 +879,15 @@ async function showResults() {
 
   render(
     `<button class="back" id="back">${t().searchAgain}</button>
-     <h2>${fromName} &rarr; ${toName}</h2>
+     <div class="route-heading">
+       <h2>${fromName} &rarr; ${toName}</h2>
+       <button class="star-btn ${saved ? "starred" : ""}" id="fav-toggle" aria-label="${saved ? t().savedRoute : t().saveRoute}">${saved ? "★" : "☆"}</button>
+     </div>
+     ${saved ? `<p class="sub saved-hint">${t().savedHint}</p>` : ""}
      ${mainBlock}
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
      ${fareBlock}
-     <button class="btn" id="restart">${t().newSearch}</button>
-     <button class="back" id="fav-toggle" style="margin-top:4px">${saved ? t().savedRoute : t().saveRoute}</button>`,
+     <button class="btn" id="restart">${t().newSearch}</button>`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
       document.getElementById("restart").onclick = renderLinePicker;
