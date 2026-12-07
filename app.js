@@ -156,6 +156,9 @@ const UI_STRINGS = {
     alertWatching: (station) => `Watching your location - we'll alert you near ${station}.`,
     alertArriving: (station) => `🚨 ${station} is Approaching! Prepare to deboard.`,
     dismissAlert: "Dismiss", alertLocationError: "Couldn't watch your location. Turned the alert off.",
+    startJourney: "🚀 Start Journey Mode", stopJourney: "Stop Journey Mode", iAmHere: "I am here",
+    journeySpeed: (kmh) => `Speed: ${kmh} km/h`,
+    journeyEtaLive: (time) => `ETA (live): ${time}`, journeyEtaScheduled: (time) => `ETA (schedule): ${time}`,
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -210,6 +213,9 @@ const UI_STRINGS = {
     alertWatching: (station) => `आपकी लोकेशन देख रहे हैं - ${station} के पास अलर्ट करेंगे।`,
     alertArriving: (station) => `🚨 ${station} आ रहा है! उतरने की तैयारी करें।`,
     dismissAlert: "ठीक है", alertLocationError: "आपकी लोकेशन नहीं देख पाए। अलर्ट बंद कर दिया।",
+    startJourney: "🚀 यात्रा शुरू करें", stopJourney: "यात्रा मोड बंद करें", iAmHere: "मैं यहाँ हूँ",
+    journeySpeed: (kmh) => `रफ़्तार: ${kmh} किमी/घं`,
+    journeyEtaLive: (time) => `ETA (लाइव): ${time}`, journeyEtaScheduled: (time) => `ETA (शेड्यूल): ${time}`,
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -264,6 +270,9 @@ const UI_STRINGS = {
     alertWatching: (station) => `तुमचं लोकेशन बघत आहोत - ${station} जवळ आल्यावर अलर्ट करू.`,
     alertArriving: (station) => `🚨 ${station} जवळ येत आहे! उतरायची तयारी करा.`,
     dismissAlert: "ठीक आहे", alertLocationError: "तुमचं लोकेशन बघता आलं नाही. अलर्ट बंद केला.",
+    startJourney: "🚀 प्रवास सुरू करा", stopJourney: "प्रवास मोड बंद करा", iAmHere: "मी इथे आहे",
+    journeySpeed: (kmh) => `वेग: ${kmh} किमी/ता`,
+    journeyEtaLive: (time) => `ETA (लाइव्ह): ${time}`, journeyEtaScheduled: (time) => `ETA (वेळापत्रक): ${time}`,
   },
 };
 
@@ -889,6 +898,7 @@ function renderRouteRows(container, list, removable) {
 
 function renderLinePicker() {
   stopArrivalAlert();
+  stopLiveJourney();
   state.line = state.from = state.to = null;
   const favorites = loadRouteList(FAVORITES_KEY);
   const recent = loadRouteList(RECENT_KEY).filter(
@@ -1078,6 +1088,132 @@ async function startArrivalAlert(station, resumeIndex) {
   );
   track("arrival_alert_started", { station });
   return true;
+}
+
+// ---------- Live Journey mode ----------
+// Marks stations "passed" by nearest-GPS-fix among just this route's own stops
+// (never the full ~130-station list) so a fix taken near a parallel line's
+// station can't jump the marker onto the wrong route. The index only ever
+// moves forward on its own; "I am here" is the deliberate exception, for a
+// tunnel/signal gap where GPS hasn't caught up with where the commuter knows
+// they actually are.
+const liveJourney = { watchId: null, stations: [], currentIndex: -1, lastFix: null, speedKmh: null, resumeIndex: 0 };
+
+function buildJourneyStations(best, coordsMap) {
+  const seen = new Set();
+  const stations = [];
+  best.legs.forEach((leg) => {
+    leg.route.forEach(([name, time]) => {
+      if (seen.has(name)) return;
+      seen.add(name);
+      const c = coordsMap[name];
+      stations.push({ name, time, lat: c ? c.lat : null, lon: c ? c.lon : null });
+    });
+  });
+  return stations;
+}
+
+function journeyRemainingKm(fromIndex) {
+  let km = 0;
+  for (let i = fromIndex; i < liveJourney.stations.length - 1; i++) {
+    const a = liveJourney.stations[i], b = liveJourney.stations[i + 1];
+    if (a.lat == null || b.lat == null) continue;
+    km += haversineMeters(a.lat, a.lon, b.lat, b.lon) / 1000;
+  }
+  return km;
+}
+
+function stopLiveJourney() {
+  if (liveJourney.watchId != null) navigator.geolocation.clearWatch(liveJourney.watchId);
+  liveJourney.watchId = null;
+  liveJourney.stations = [];
+  liveJourney.currentIndex = -1;
+  liveJourney.lastFix = null;
+  liveJourney.speedKmh = null;
+}
+
+function renderLiveJourney() {
+  const rows = liveJourney.stations.map((s, i) => {
+    const status = i < liveJourney.currentIndex ? "passed" : i === liveJourney.currentIndex ? "current" : "upcoming";
+    return `<div class="journey-row journey-${status}">
+      <span class="journey-time">${s.time}</span>
+      <span class="journey-name">${displayName(s.name, state.lang)}</span>
+      <button class="journey-here" id="journey-here-${i}">${t().iAmHere}</button>
+    </div>`;
+  }).join("");
+
+  const remainingKm = journeyRemainingKm(Math.max(liveJourney.currentIndex, 0));
+  let etaLine = "";
+  if (liveJourney.speedKmh && liveJourney.speedKmh > 3) {
+    const minutes = Math.round((remainingKm / liveJourney.speedKmh) * 60);
+    etaLine = t().journeyEtaLive(addMinutes(nowHHMM(), minutes));
+  } else {
+    const lastStation = liveJourney.stations[liveJourney.stations.length - 1];
+    etaLine = t().journeyEtaScheduled(lastStation.time);
+  }
+
+  render(
+    `<h2>🚀 ${displayName(state.from, state.lang)} &rarr; ${displayName(state.to, state.lang)}</h2>
+     <p class="sub">${liveJourney.speedKmh != null ? t().journeySpeed(liveJourney.speedKmh.toFixed(0)) : ""} &middot; ${etaLine}</p>
+     <div class="journey-track">${rows}</div>
+     <button class="btn" id="journey-stop">${t().stopJourney}</button>`,
+    () => {
+      liveJourney.stations.forEach((s, i) => {
+        document.getElementById(`journey-here-${i}`).onclick = () => {
+          liveJourney.currentIndex = i;
+          renderLiveJourney();
+        };
+      });
+      document.getElementById("journey-stop").onclick = () => {
+        const resumeIndex = liveJourney.resumeIndex;
+        stopLiveJourney();
+        showResults(resumeIndex);
+      };
+    },
+    { bar: false }
+  );
+}
+
+function handleJourneyFix(pos) {
+  const { latitude, longitude } = pos.coords;
+  const now = Date.now();
+  if (liveJourney.lastFix) {
+    const dtSec = (now - liveJourney.lastFix.t) / 1000;
+    if (dtSec >= 3) {
+      const dM = haversineMeters(liveJourney.lastFix.lat, liveJourney.lastFix.lon, latitude, longitude);
+      const kmh = (dM / dtSec) * 3.6;
+      // A Mumbai local never does 150+ km/h - a reading that high is a GPS
+      // jump/glitch, not real speed, so drop it instead of showing it.
+      if (kmh <= 150) liveJourney.speedKmh = kmh;
+      liveJourney.lastFix = { lat: latitude, lon: longitude, t: now };
+    }
+  } else {
+    liveJourney.lastFix = { lat: latitude, lon: longitude, t: now };
+  }
+
+  let nearestIndex = -1, nearestDist = Infinity;
+  liveJourney.stations.forEach((s, i) => {
+    if (s.lat == null) return;
+    const d = haversineMeters(latitude, longitude, s.lat, s.lon);
+    if (d < nearestDist) { nearestDist = d; nearestIndex = i; }
+  });
+  if (nearestIndex > liveJourney.currentIndex) liveJourney.currentIndex = nearestIndex;
+  renderLiveJourney();
+}
+
+function startLiveJourney(best, bestIndex, coordsMap) {
+  stopArrivalAlert();
+  stopLiveJourney();
+  liveJourney.stations = buildJourneyStations(best, coordsMap);
+  liveJourney.currentIndex = 0;
+  liveJourney.resumeIndex = bestIndex;
+  track("journey_mode_started", { from: state.from, to: state.to });
+  renderLiveJourney();
+  if ("geolocation" in navigator) {
+    liveJourney.watchId = navigator.geolocation.watchPosition(handleJourneyFix, () => {}, {
+      enableHighAccuracy: true, maximumAge: 5000,
+    });
+  }
 }
 
 async function selectLine(line) {
@@ -1969,7 +2105,8 @@ async function showResults(selectedIndex = 0) {
 
   addRecent(state.from, state.to);
   const saved = isFavorite(state.from, state.to);
-  const destCoords = flattenStationCoords(await loadStationCoords())[state.to];
+  const stationCoordsMap = flattenStationCoords(await loadStationCoords());
+  const destCoords = stationCoordsMap[state.to];
   const hasDestCoords = !!destCoords && "geolocation" in navigator;
   const alertActive = arrivalAlert.station === state.to;
 
@@ -1981,7 +2118,8 @@ async function showResults(selectedIndex = 0) {
      </div>
      ${saved ? `<p class="sub saved-hint">${t().savedHint}</p>` : ""}
      ${isNextDay ? `<p class="sub next-day-note">${t().nextDayNote}</p>` : ""}
-     ${hasDestCoords ? `<button class="btn ${alertActive ? "btn-primary" : ""}" id="arrival-alert-toggle">${alertActive ? t().alertStop : t().alertOnArrival}</button>
+     ${hasDestCoords ? `<button class="btn btn-primary journey-start-btn" id="journey-start">${t().startJourney}</button>
+     <button class="btn ${alertActive ? "btn-primary" : ""}" id="arrival-alert-toggle">${alertActive ? t().alertStop : t().alertOnArrival}</button>
      ${alertActive ? `<p class="sub">${t().alertWatching(toName)}</p>` : ""}` : ""}
      ${alertsBlock}
      ${mainBlock}
@@ -2020,6 +2158,9 @@ async function showResults(selectedIndex = 0) {
             await startArrivalAlert(state.to, bestIndex);
           }
           showResults(bestIndex);
+        };
+        document.getElementById("journey-start").onclick = () => {
+          startLiveJourney(best, bestIndex, stationCoordsMap);
         };
       }
     }
