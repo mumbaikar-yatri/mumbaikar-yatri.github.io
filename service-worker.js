@@ -1,4 +1,4 @@
-const CACHE_NAME = "local-mitra-v5";
+const CACHE_NAME = "local-mitra-v6";
 // App-shell files change often (features ship most days right now) - these
 // go network-first so an online visitor always gets today's code, falling
 // back to cache only when the network fails. Without this, a returning
@@ -14,7 +14,7 @@ const CACHE_NAME = "local-mitra-v5";
 const SHELL_ASSETS = [
   "./", "./index.html", "./style.css", "./app.js", "./manifest.json",
   "./data/western.json", "./data/central.json", "./data/harbour.json",
-  "./data/uran.json", "./data/fares.json", "./data/alerts.json",
+  "./data/uran.json", "./data/fares.json", "./data/alerts.json", "./data/station_coords.json",
 ];
 // Icons change rarely - cache-first keeps them fast and available offline
 // without refetching on every load.

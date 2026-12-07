@@ -146,6 +146,11 @@ const UI_STRINGS = {
     coachCaption: "Reported by fellow commuters - not official. Please cross-verify with station indicators.",
     coachFromEnd: "counted from the", coachNoData: "Not reported yet for this line/car count - be the first!",
     coachReportLink: "Report this layout", coachReportTitle: "Report coach layout",
+    gpsNearMe: "📍 Use my location", gpsLocating: "Finding your nearest station...",
+    gpsDenied: "Location access denied. Turn it on in your browser/app settings, or pick a station manually.",
+    gpsUnavailable: "Could not get your location. Please pick a station manually.",
+    gpsTooFar: (km) => `You don't seem to be near a Mumbai Suburban station (nearest is ${km} km away).`,
+    gpsFoundLabel: "📍 Near You", gpsContinue: "Continue", gpsPickManually: "Pick manually instead",
     coachReportHint: "Pick each coach's type, front to back",
   },
   hi: {
@@ -192,6 +197,11 @@ const UI_STRINGS = {
     coachFromEnd: "यहाँ से गिना गया:", coachNoData: "इस लाइन/डिब्बा संख्या के लिए अभी तक रिपोर्ट नहीं हुई - सबसे पहले आप करें!",
     coachReportLink: "यह लेआउट रिपोर्ट करें", coachReportTitle: "कोच लेआउट रिपोर्ट करें",
     coachReportHint: "हर डिब्बे का प्रकार चुनें, आगे से पीछे तक",
+    gpsNearMe: "📍 मेरी लोकेशन का उपयोग करें", gpsLocating: "आपका नज़दीकी स्टेशन ढूंढ रहे हैं...",
+    gpsDenied: "लोकेशन एक्सेस बंद है। ब्राउज़र/ऐप सेटिंग में चालू करें, या स्टेशन खुद चुनें।",
+    gpsUnavailable: "आपकी लोकेशन नहीं मिल पाई। कृपया स्टेशन खुद चुनें।",
+    gpsTooFar: (km) => `आप किसी मुंबई लोकल स्टेशन के पास नहीं लग रहे (नज़दीकी स्टेशन ${km} किमी दूर है)।`,
+    gpsFoundLabel: "📍 आपके पास", gpsContinue: "आगे बढ़ें", gpsPickManually: "खुद चुनें",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -237,6 +247,11 @@ const UI_STRINGS = {
     coachFromEnd: "इथून मोजलेले:", coachNoData: "या लाईन/डबा संख्येसाठी अजून नोंद नाही - सर्वात आधी तुम्ही नोंदवा!",
     coachReportLink: "हा लेआउट नोंदवा", coachReportTitle: "कोच लेआउट नोंदवा",
     coachReportHint: "प्रत्येक डब्याचा प्रकार निवडा, पुढून मागे",
+    gpsNearMe: "📍 माझं लोकेशन वापरा", gpsLocating: "तुमचं जवळचं स्टेशन शोधत आहोत...",
+    gpsDenied: "लोकेशन अ‍ॅक्सेस बंद आहे. ब्राउझर/अ‍ॅप सेटिंग्जमध्ये चालू करा, किंवा स्टेशन स्वतः निवडा.",
+    gpsUnavailable: "तुमचं लोकेशन मिळालं नाही. कृपया स्टेशन स्वतः निवडा.",
+    gpsTooFar: (km) => `तुम्ही मुंबई लोकल स्टेशनजवळ दिसत नाही (जवळचं स्टेशन ${km} किमी दूर आहे).`,
+    gpsFoundLabel: "📍 तुमच्या जवळ", gpsContinue: "पुढे जा", gpsPickManually: "स्वतः निवडा",
   },
 };
 
@@ -398,6 +413,45 @@ async function loadLine(line) {
   const trains = await res.json();
   trainsCache[line] = trains;
   return trains;
+}
+
+// Sourced from OpenStreetMap (ODbL) - a handful of small halts (e.g. two on
+// the Uran line) aren't mapped there and are simply absent here rather than
+// guessed, so "nearest station" just won't ever suggest them.
+let stationCoordsCache = null;
+async function loadStationCoords() {
+  if (stationCoordsCache) return stationCoordsCache;
+  const res = await fetch("data/station_coords.json");
+  stationCoordsCache = await res.json();
+  return stationCoordsCache;
+}
+
+function flattenStationCoords(coordsByLine) {
+  const map = {};
+  for (const line of Object.keys(coordsByLine)) {
+    for (const [name, c] of Object.entries(coordsByLine[line])) {
+      if (!map[name]) map[name] = c;
+    }
+  }
+  return map;
+}
+
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function findNearestStation(lat, lon, coordsMap) {
+  let best = null, bestDist = Infinity;
+  for (const [name, c] of Object.entries(coordsMap)) {
+    const d = haversineMeters(lat, lon, c.lat, c.lon);
+    if (d < bestDist) { bestDist = d; best = name; }
+  }
+  return best ? { name: best, meters: bestDist } : null;
 }
 
 function allStations(trains) {
@@ -835,6 +889,7 @@ function renderLinePicker() {
      ${!isStandaloneApp && deferredInstallPrompt ? `<button class="install-banner" id="install-btn">📲 ${t().installApp}</button>` : ""}
      ${!isStandaloneApp && !deferredInstallPrompt && isIOSDevice() ? `<p class="sub install-hint">📲 ${t().iosInstallHint}</p>` : ""}
      <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
+     <button class="btn" id="gps-near-me" style="margin-bottom:8px">${t().gpsNearMe}</button>
      <p class="sub" style="margin-top:14px">${t().yourRoutes}</p>
      ${favorites.length ? `<div class="btn-list" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
      ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="btn-list" id="recent"></div>` : ""}
@@ -857,6 +912,7 @@ function renderLinePicker() {
         box.appendChild(b);
       });
       document.getElementById("any-search").onclick = startAnyStationSearch;
+      document.getElementById("gps-near-me").onclick = startGpsNearMe;
       document.getElementById("report-link").onclick = startReportFlow;
       document.getElementById("crowd-link").onclick = startCrowdFlow;
       document.getElementById("map-link").onclick = startMapFlow;
@@ -874,6 +930,62 @@ function startAnyStationSearch() {
   state.page = 0;
   state.query = "";
   renderStationPicker("from", false, true);
+}
+
+function startGpsNearMe() {
+  const btn = document.getElementById("gps-near-me");
+  if (!btn) return;
+  if (!("geolocation" in navigator)) {
+    btn.textContent = t().gpsUnavailable;
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = t().gpsLocating;
+  track("gps_near_me_clicked", {});
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const coordsByLine = await loadStationCoords();
+      const nearest = findNearestStation(pos.coords.latitude, pos.coords.longitude, flattenStationCoords(coordsByLine));
+      if (!nearest) { btn.disabled = false; btn.textContent = t().gpsNearMe; return; }
+      track("gps_near_me_found", { station: nearest.name, meters: Math.round(nearest.meters) });
+      renderGpsResult(nearest);
+    },
+    (err) => {
+      btn.disabled = false;
+      btn.textContent = t().gpsNearMe;
+      const msg = err.code === err.PERMISSION_DENIED ? t().gpsDenied : t().gpsUnavailable;
+      render(`<p class="sub">${msg}</p><button class="back" id="gps-back">${t().backWord}</button>`, () => {
+        document.getElementById("gps-back").onclick = renderLinePicker;
+      }, { bar: false });
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+// A nearest match more than this away almost certainly means a bad GPS fix
+// (or the commuter isn't near Mumbai Suburban Railway at all) - better to say
+// so plainly than to quietly hand back a station that's actually useless.
+const GPS_SANITY_KM = 15;
+
+function renderGpsResult(nearest) {
+  const km = (nearest.meters / 1000).toFixed(nearest.meters >= 10000 ? 0 : 1);
+  const tooFar = nearest.meters / 1000 > GPS_SANITY_KM;
+  render(
+    `<h2>${t().gpsFoundLabel}</h2>
+     <p class="sub">${tooFar ? t().gpsTooFar(km) : `${displayName(nearest.name, state.lang)} - ${km} km`}</p>
+     ${tooFar ? "" : `<button class="btn btn-primary" id="gps-continue">${t().gpsContinue}</button>`}
+     <button class="back" id="gps-manual">${t().gpsPickManually}</button>`,
+    () => {
+      if (!tooFar) {
+        document.getElementById("gps-continue").onclick = () => {
+          state.line = null;
+          state.from = nearest.name;
+          renderStationPicker("to", false, true);
+        };
+      }
+      document.getElementById("gps-manual").onclick = startAnyStationSearch;
+    }
+  );
 }
 
 async function selectLine(line) {
