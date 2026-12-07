@@ -3,6 +3,10 @@
 
 const PAGE_SIZE = 8;
 
+function track(eventName, params) {
+  if (typeof gtag === "function") gtag("event", eventName, params || {});
+}
+
 const WESTERN_ORDER = [
   "Churchgate", "Marine Lines", "Charni Road", "Grant Road", "Mumbai Central",
   "Mahalakshmi", "Lower Parel", "Prabhadevi", "Dadar", "Matunga Road",
@@ -466,8 +470,12 @@ function isFavorite(from, to) {
 function toggleFavorite(from, to) {
   const list = loadRouteList(FAVORITES_KEY);
   const idx = list.findIndex((r) => r.from === from && r.to === to);
-  if (idx >= 0) list.splice(idx, 1);
-  else list.unshift({ from, to });
+  if (idx >= 0) {
+    list.splice(idx, 1);
+  } else {
+    list.unshift({ from, to });
+    track("route_saved", { from, to });
+  }
   saveRouteList(FAVORITES_KEY, list.slice(0, MAX_FAVORITES));
 }
 
@@ -570,6 +578,7 @@ async function selectLine(line) {
   state.line = line;
   state.page = 0;
   state.query = "";
+  track("line_selected", { line });
   render(`<p class="sub">Loading ${t().lineLabels[line]}...</p>`);
   state.trains = await loadLine(line);
   state.allTrainsByLine[line] = state.trains;
@@ -824,6 +833,7 @@ async function showResults() {
   const fares = await loadFares();
 
   if (plans.length === 0) {
+    track("search_no_result", { from: state.from, to: state.to });
     render(
       `<p>${t().noMore(fromName, toName)}</p>
        <button class="btn" id="restart">${t().newSearch}</button>`,
@@ -831,6 +841,8 @@ async function showResults() {
     );
     return;
   }
+
+  track("search_done", { from: state.from, to: state.to, changes: plans[0].changes });
 
   const pfBadge = (pf) => (pf ? ` &middot; PF ${pf}` : "");
   const crowdBadge = (leg) => ` &middot; Crowding: ${crowdLevel(leg.direction, leg.depart)} (typical)`;
@@ -940,7 +952,8 @@ window.addEventListener("appinstalled", () => {
 async function handleInstallClick() {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
+  const choice = await deferredInstallPrompt.userChoice;
+  track("install_prompt_outcome", { outcome: choice.outcome });
   deferredInstallPrompt = null;
   if (onHomeScreen()) renderLinePicker();
 }
