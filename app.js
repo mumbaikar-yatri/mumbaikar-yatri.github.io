@@ -7,6 +7,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD_WZyQUfIXzebQqbQ13G4_ZiigSkYSEM8",
@@ -18,6 +19,14 @@ const firebaseConfig = {
   measurementId: "G-6J8NESMXXG",
 };
 const firebaseApp = initializeApp(firebaseConfig);
+// Anti-abuse: proves requests come from this real site, not a script
+// hitting Firestore directly - the open write access Train Chat/Crowding/
+// Door Position need makes this worth having. Enforcement is turned on in
+// the Firebase console only once traffic confirms tokens are flowing.
+initializeAppCheck(firebaseApp, {
+  provider: new ReCaptchaV3Provider("6LdlmUEuAAAAAAc0c1jPn1ZsALEZFzvODpNBc8QF"),
+  isTokenAutoRefreshEnabled: true,
+});
 const db = getFirestore(firebaseApp);
 
 const PAGE_SIZE = 8;
@@ -119,6 +128,7 @@ const UI_STRINGS = {
     reportBack: "Back", reportTypes: { delay: "Delay", cancelled: "Cancelled", platform_change: "Platform change", other: "Other" },
     reportCrowding: "Report crowding", crowdHow: "How crowded is it?",
     doorWhich: "Which side do the doors open on?", doorLeft: "Left", doorRight: "Right", reportDoorsFor: "Report doors",
+    onlineLabel: "Online", offlineActive: "Offline mode - showing saved data",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -150,6 +160,7 @@ const UI_STRINGS = {
     reportBack: "पीछे", reportTypes: { delay: "देरी", cancelled: "रद्द", platform_change: "प्लेटफॉर्म बदला", other: "अन्य" },
     reportCrowding: "भीड़ की जानकारी दें", crowdHow: "कितनी भीड़ है?",
     doorWhich: "दरवाजे किस तरफ खुलते हैं?", doorLeft: "बाएँ", doorRight: "दाएँ", reportDoorsFor: "दरवाजे की जानकारी दें",
+    onlineLabel: "ऑनलाइन", offlineActive: "ऑफ़लाइन मोड - सेव किया डेटा दिखा रहे हैं",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -181,6 +192,7 @@ const UI_STRINGS = {
     reportBack: "मागे", reportTypes: { delay: "विलंब", cancelled: "रद्द", platform_change: "प्लॅटफॉर्म बदलले", other: "इतर" },
     reportCrowding: "गर्दीबद्दल कळवा", crowdHow: "किती गर्दी आहे?",
     doorWhich: "दरवाजे कोणत्या बाजूला उघडतात?", doorLeft: "डावीकडे", doorRight: "उजवीकडे", reportDoorsFor: "दरवाजाची माहिती द्या",
+    onlineLabel: "ऑनलाइन", offlineActive: "ऑफलाइन मोड - सेव्ह केलेला डेटा दाखवत आहे",
   },
 };
 
@@ -460,15 +472,59 @@ let allLinesLoaded = false;
 const app = document.getElementById("app");
 const state = { line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {}, map: null, report: null, crowd: null, door: null };
 
+let hasSavedLang = false;
 try {
   const saved = localStorage.getItem("mitra_lang");
-  if (saved && UI_STRINGS[saved]) state.lang = saved;
+  if (saved && UI_STRINGS[saved]) { state.lang = saved; hasSavedLang = true; }
 } catch (e) { /* localStorage unavailable - default to English */ }
 
 function t() { return UI_STRINGS[state.lang]; }
 
-function render(html, onReady) {
-  app.innerHTML = html;
+// Reflects real connectivity, not just "the shell loaded" - a service
+// worker can serve app.js from cache even with zero signal, so this has to
+// come from navigator.onLine/the online/offline events, not from whether
+// render() ran at all.
+let isOnline = typeof navigator === "undefined" || navigator.onLine;
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => { isOnline = true; refreshTopBar(); });
+  window.addEventListener("offline", () => { isOnline = false; refreshTopBar(); });
+}
+
+function topBarHtml() {
+  const status = isOnline ? `🌐 ${t().onlineLabel}` : `🟢 ${t().offlineActive}`;
+  const langs = [["en", "ENG"], ["mr", "मराठी"], ["hi", "हिंदी"]];
+  return `<div class="top-bar">
+    <span class="status-pill">${status}</span>
+    <span class="lang-switch">
+      ${langs.map(([code, label]) => `<button data-lang="${code}" class="${state.lang === code ? "active" : ""}">${label}</button>`).join("")}
+    </span>
+  </div>`;
+}
+
+function wireTopBar() {
+  document.querySelectorAll("#app .lang-switch button").forEach((b) => {
+    b.onclick = () => {
+      const code = b.getAttribute("data-lang");
+      if (code === state.lang) return;
+      state.lang = code;
+      try { localStorage.setItem("mitra_lang", code); } catch (e) {}
+      track("language_changed", { lang: code });
+      renderLinePicker();
+    };
+  });
+}
+
+// Set by render() so a bare connectivity flip can redraw just the top bar
+// without losing whatever screen/step the user is currently on.
+let refreshTopBar = () => {};
+
+function render(html, onReady, opts) {
+  const showBar = !opts || opts.bar !== false;
+  app.innerHTML = (showBar ? topBarHtml() : "") + html;
+  if (showBar) {
+    wireTopBar();
+    refreshTopBar = () => render(html, onReady, opts);
+  }
   if (onReady) onReady();
 }
 
@@ -490,7 +546,8 @@ function renderDisclaimerGate() {
         track("disclaimer_accepted");
         renderLanguagePicker();
       };
-    }
+    },
+    { bar: false }
   );
 }
 
@@ -634,7 +691,6 @@ function renderLinePicker() {
      <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
      <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
      <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
-     <button class="back" id="change-lang" style="margin-top:4px">English / हिंदी / मराठी</button>
      <button class="back" id="disclaimer-link" style="margin-top:4px">${t().disclaimerLink}</button>`,
     () => {
       if (favorites.length) renderRouteRows(document.getElementById("favorites"), favorites, true);
@@ -651,7 +707,6 @@ function renderLinePicker() {
       document.getElementById("report-link").onclick = startReportFlow;
       document.getElementById("crowd-link").onclick = startCrowdFlow;
       document.getElementById("map-link").onclick = startMapFlow;
-      document.getElementById("change-lang").onclick = renderLanguagePicker;
       document.getElementById("disclaimer-link").onclick = () => renderDisclaimerView(renderLinePicker);
       const installBtn = document.getElementById("install-btn");
       if (installBtn) installBtn.onclick = handleInstallClick;
@@ -1436,7 +1491,12 @@ async function handleInstallClick() {
 }
 
 if (hasAcceptedDisclaimer()) {
-  renderLanguagePicker();
+  // Only ask for a language on the very first launch (or if it was never
+  // saved) - a returning visitor already has mitra_lang and the top-right
+  // switch if they ever want to change it, so re-asking every open would
+  // just be an extra tap between them and the app they already chose.
+  if (hasSavedLang) renderLinePicker();
+  else renderLanguagePicker();
 } else {
   renderDisclaimerGate();
 }
