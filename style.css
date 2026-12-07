@@ -1,5 +1,7 @@
 :root {
   --green: #0f623d;
+  --maroon: #9c1850;
+  --yellow: #f5c518;
   --bg: #f4f6f4;
   --text: #1a1a1a;
   --muted: #6b7a73;
@@ -19,7 +21,16 @@ body {
 #app {
   max-width: 480px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: 0 16px 40px;
+}
+
+.hero-banner {
+  display: block;
+  width: calc(100% + 32px);
+  margin: 0 -16px 14px;
+  max-height: 180px;
+  object-fit: cover;
+  border-bottom: 4px solid var(--yellow);
 }
 
 h1 {
@@ -80,13 +91,25 @@ h2 {
   background: #e7efe9;
 }
 
+.btn-primary {
+  background: var(--maroon);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-primary:active {
+  background: #7d1240;
+}
+
 .back {
+  display: block;
   background: none;
   border: none;
   color: var(--green);
   font-size: 15px;
   padding: 4px 0 12px;
   cursor: pointer;
+  text-align: left;
 }
 
 .nav {

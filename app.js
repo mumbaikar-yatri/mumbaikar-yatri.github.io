@@ -397,7 +397,8 @@ function render(html, onReady) {
 
 function renderLanguagePicker() {
   render(
-    `<h1>Mumbai Local Mitra</h1>
+    `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
+     <h1>Mumbaikar Yatri</h1>
      <p class="sub">Choose your language / अपनी भाषा चुनें / तुमची भाषा निवडा</p>
      <div class="btn-list" id="langs"></div>`,
     () => {
@@ -420,9 +421,10 @@ function renderLanguagePicker() {
 function renderLinePicker() {
   state.line = state.from = state.to = null;
   render(
-    `<h1>${t().appTitle}</h1>
+    `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
+     <h1>${t().appTitle}</h1>
      <p class="sub">${t().tagline}</p>
-     <button class="btn" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
+     <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
      <p class="sub">${t().orPickLine}</p>
      <div class="btn-list" id="lines"></div>
      <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
