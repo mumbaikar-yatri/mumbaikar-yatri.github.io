@@ -7,7 +7,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD_WZyQUfIXzebQqbQ13G4_ZiigSkYSEM8",
@@ -23,8 +23,13 @@ const firebaseApp = initializeApp(firebaseConfig);
 // hitting Firestore directly - the open write access Train Chat/Crowding/
 // Door Position need makes this worth having. Enforcement is turned on in
 // the Firebase console only once traffic confirms tokens are flowing.
+// Must be the Enterprise provider, not ReCaptchaV3Provider: this site key
+// was created in the reCAPTCHA Enterprise console (Google Cloud project),
+// not the legacy/classic reCAPTCHA console - confirmed by reproducing the
+// 403 directly against google.com/recaptcha/api.js (rejected: "Invalid
+// site key") vs. recaptcha/enterprise.js (accepted, issued a real token).
 initializeAppCheck(firebaseApp, {
-  provider: new ReCaptchaV3Provider("6LdlmUEuAAAAAAc0c1jPn1ZsALEZFzvODpNBc8QF"),
+  provider: new ReCaptchaEnterpriseProvider("6LdlmUEuAAAAAAc0c1jPn1ZsALEZFzvODpNBc8QF"),
   isTokenAutoRefreshEnabled: true,
 });
 const db = getFirestore(firebaseApp);
@@ -129,6 +134,14 @@ const UI_STRINGS = {
     reportCrowding: "Report crowding", crowdHow: "How crowded is it?",
     doorWhich: "Which side do the doors open on?", doorLeft: "Left", doorRight: "Right", reportDoorsFor: "Report doors",
     onlineLabel: "Online", offlineActive: "Offline mode - showing saved data",
+    nextDayNote: "No more trains today on this route - showing tomorrow's first trains instead:",
+    liveAlerts: "Live Alerts & Block News", allNormal: "✅ All trains running normally",
+    disruptionAlert: "⚠️ Train Disruptions - tap for details", lastUpdatedLabel: "Last updated",
+    refreshAlerts: "Refresh", emergencyContacts: "Emergency Contacts",
+    emergencyIntro: "Standard national helplines - not specific to any one station.",
+    grpLabel: "Railway Police (GRP)", railwayHelpline: "Railway Helpline (enquiries, security)",
+    rpfSecurity: "RPF Security", womenHelpline: "Women's Helpline", ambulanceLabel: "Ambulance",
+    allEmergency: "All India Emergency",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -161,6 +174,14 @@ const UI_STRINGS = {
     reportCrowding: "भीड़ की जानकारी दें", crowdHow: "कितनी भीड़ है?",
     doorWhich: "दरवाजे किस तरफ खुलते हैं?", doorLeft: "बाएँ", doorRight: "दाएँ", reportDoorsFor: "दरवाजे की जानकारी दें",
     onlineLabel: "ऑनलाइन", offlineActive: "ऑफ़लाइन मोड - सेव किया डेटा दिखा रहे हैं",
+    nextDayNote: "इस रूट पर आज और ट्रेन नहीं है - इसके बजाय कल की पहली ट्रेनें दिखा रहे हैं:",
+    liveAlerts: "लाइव अलर्ट और ब्लॉक समाचार", allNormal: "✅ सभी ट्रेनें सामान्य रूप से चल रही हैं",
+    disruptionAlert: "⚠️ ट्रेन में रुकावट - विवरण के लिए टैप करें", lastUpdatedLabel: "आखिरी बार अपडेट किया गया",
+    refreshAlerts: "रीफ्रेश करें", emergencyContacts: "आपातकालीन सेवाएँ",
+    emergencyIntro: "मानक राष्ट्रीय हेल्पलाइन - किसी खास स्टेशन के लिए नहीं।",
+    grpLabel: "रेलवे पुलिस (GRP)", railwayHelpline: "रेलवे हेल्पलाइन (पूछताछ, सुरक्षा)",
+    rpfSecurity: "RPF सुरक्षा", womenHelpline: "महिला हेल्पलाइन", ambulanceLabel: "एम्बुलेंस",
+    allEmergency: "अखिल भारतीय आपातकालीन नंबर",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -193,6 +214,14 @@ const UI_STRINGS = {
     reportCrowding: "गर्दीबद्दल कळवा", crowdHow: "किती गर्दी आहे?",
     doorWhich: "दरवाजे कोणत्या बाजूला उघडतात?", doorLeft: "डावीकडे", doorRight: "उजवीकडे", reportDoorsFor: "दरवाजाची माहिती द्या",
     onlineLabel: "ऑनलाइन", offlineActive: "ऑफलाइन मोड - सेव्ह केलेला डेटा दाखवत आहे",
+    nextDayNote: "या मार्गावर आज आणखी ट्रेन नाही - त्याऐवजी उद्याच्या पहिल्या ट्रेन्स दाखवत आहोत:",
+    liveAlerts: "लाइव्ह अलर्ट आणि ब्लॉक बातम्या", allNormal: "✅ सर्व गाड्या नेहमीप्रमाणे धावत आहेत",
+    disruptionAlert: "⚠️ ट्रेन अडथळा - तपशीलासाठी टॅप करा", lastUpdatedLabel: "शेवटचे अपडेट",
+    refreshAlerts: "रिफ्रेश करा", emergencyContacts: "आपत्कालीन सेवा",
+    emergencyIntro: "मानक राष्ट्रीय हेल्पलाईन - विशिष्ट स्टेशनसाठी नाहीत.",
+    grpLabel: "रेल्वे पोलीस (GRP)", railwayHelpline: "रेल्वे हेल्पलाईन (चौकशी, सुरक्षा)",
+    rpfSecurity: "RPF सुरक्षा", womenHelpline: "महिला हेल्पलाईन", ambulanceLabel: "रुग्णवाहिका",
+    allEmergency: "अखिल भारतीय आपत्कालीन क्रमांक",
   },
 };
 
@@ -218,6 +247,113 @@ async function loadFares() {
     faresCache = {};
   }
   return faresCache;
+}
+
+// ---------- Live Alerts & Block News ----------
+// Hand-edited data, not scraped - there's no live mega-block/disruption
+// feed to pull from (checked). data/alerts.json's shape, for whoever edits
+// it: { "lastUpdated": "<ISO timestamp>", "alerts": [ { "line": "western"
+// | "central" | "harbour" | "uran", "message": { "en": "...", "hi": "...",
+// "mr": "..." }, "active": true|false } ] }. Only "active": true entries
+// show; flip to false (or delete) once a block is over instead of leaving
+// stale alerts live. "en" is required in each message; hi/mr fall back to
+// it if missing.
+let lastAlertsData = null;
+
+async function fetchAlertsData() {
+  try {
+    const res = await fetch("data/alerts.json");
+    lastAlertsData = await res.json();
+  } catch (e) { /* keep whatever was last loaded (or null on a first-ever offline load) */ }
+  return lastAlertsData;
+}
+
+function activeAlerts(data) {
+  return ((data && data.alerts) || []).filter((a) => a.active);
+}
+
+async function paintAlertsSlot() {
+  const slot = document.getElementById("alerts-slot");
+  if (!slot) return;
+  await fetchAlertsData();
+  const slotNow = document.getElementById("alerts-slot");
+  if (!slotNow) return; // user navigated away while this was in flight
+  const active = activeAlerts(lastAlertsData);
+  if (active.length === 0) {
+    slotNow.innerHTML = `<p class="sub all-normal">${t().allNormal}</p>`;
+  } else {
+    slotNow.innerHTML = `<button class="alert-banner" id="alert-banner-btn">${t().disruptionAlert}</button>`;
+    const btn = document.getElementById("alert-banner-btn");
+    if (btn) btn.onclick = renderAlertsDetail;
+  }
+}
+
+function formatLastUpdated() {
+  if (!lastAlertsData || !lastAlertsData.lastUpdated) return t().na;
+  try {
+    return new Date(lastAlertsData.lastUpdated).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short",
+    });
+  } catch (e) {
+    return lastAlertsData.lastUpdated;
+  }
+}
+
+function renderAlertsDetail() {
+  const active = activeAlerts(lastAlertsData);
+  const rows = active.length
+    ? active.map((a) => `<div class="route-box"><strong>${(t().lineLabels && t().lineLabels[a.line]) || a.line}</strong><p class="sub" style="margin:4px 0 0">${escapeHtml((a.message && (a.message[state.lang] || a.message.en)) || "")}</p></div>`).join("")
+    : `<p class="sub all-normal">${t().allNormal}</p>`;
+  render(
+    `<button class="back" id="back">${t().backWord}</button>
+     <h2>${t().liveAlerts}</h2>
+     ${rows}
+     <p class="sub" style="margin-top:10px">${t().lastUpdatedLabel}: ${formatLastUpdated()}</p>
+     <button class="back" id="refresh-alerts">${t().refreshAlerts}</button>`,
+    () => {
+      document.getElementById("back").onclick = renderLinePicker;
+      document.getElementById("refresh-alerts").onclick = async () => {
+        await fetchAlertsData();
+        renderAlertsDetail();
+      };
+    }
+  );
+}
+
+// ---------- Emergency Contacts ----------
+// Numbers are standard India-wide helplines, not station-specific (no
+// source has genuine per-station emergency contacts) - verified against
+// current government/official sources rather than used as first supplied,
+// since a wrong number here is worse than a wrong train time:
+// - GRP Mumbai Railway Police 1512 (Central/Western Railway's own
+//   published telephone directories list this).
+// - Rail Madad 139 (the integrated all-India railway helpline - enquiries,
+//   security, medical - replaces the older separate numbers).
+// - RPF security 182 (still active per government sources, kept as a
+//   direct security-only alternate to 139).
+// - Women's Helpline 181 (National Commission for Women's own official
+//   number) - NOT the 1090 the feature request named, which multiple
+//   sources show is Uttar Pradesh-specific, not Maharashtra/national.
+// - Ambulance 108 (national ambulance service, used in Maharashtra).
+// - 112 as the single all-India emergency fallback if unsure which to call.
+function renderEmergencyContacts() {
+  const calls = [
+    { label: t().grpLabel, number: "1512" },
+    { label: t().railwayHelpline, number: "139" },
+    { label: t().rpfSecurity, number: "182" },
+    { label: t().womenHelpline, number: "181" },
+    { label: t().ambulanceLabel, number: "108" },
+    { label: t().allEmergency, number: "112" },
+  ];
+  render(
+    `<button class="back" id="back">${t().backWord}</button>
+     <h2>${t().emergencyContacts}</h2>
+     <p class="sub">${t().emergencyIntro}</p>
+     <div class="btn-list">
+       ${calls.map((c, i) => `<a class="btn emergency-btn" href="tel:${c.number}" id="call-${i}">\u{1F4DE} ${c.label}: ${c.number}</a>`).join("")}
+     </div>`,
+    () => { document.getElementById("back").onclick = renderLinePicker; }
+  );
 }
 
 function getFare(fares, source, destination) {
@@ -680,6 +816,7 @@ function renderLinePicker() {
     `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
      <h1>${t().appTitle}</h1>
      <p class="sub">${t().tagline}</p>
+     <div id="alerts-slot" class="sub"></div>
      ${!isStandaloneApp && deferredInstallPrompt ? `<button class="install-banner" id="install-btn">📲 ${t().installApp}</button>` : ""}
      ${!isStandaloneApp && !deferredInstallPrompt && isIOSDevice() ? `<p class="sub install-hint">📲 ${t().iosInstallHint}</p>` : ""}
      <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
@@ -691,6 +828,7 @@ function renderLinePicker() {
      <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
      <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
      <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
+     <button class="back" id="emergency-link" style="margin-top:4px">${t().emergencyContacts}</button>
      <button class="back" id="disclaimer-link" style="margin-top:4px">${t().disclaimerLink}</button>`,
     () => {
       if (favorites.length) renderRouteRows(document.getElementById("favorites"), favorites, true);
@@ -707,9 +845,11 @@ function renderLinePicker() {
       document.getElementById("report-link").onclick = startReportFlow;
       document.getElementById("crowd-link").onclick = startCrowdFlow;
       document.getElementById("map-link").onclick = startMapFlow;
+      document.getElementById("emergency-link").onclick = renderEmergencyContacts;
       document.getElementById("disclaimer-link").onclick = () => renderDisclaimerView(renderLinePicker);
       const installBtn = document.getElementById("install-btn");
       if (installBtn) installBtn.onclick = handleInstallClick;
+      paintAlertsSlot();
     }
   );
 }
@@ -1337,7 +1477,15 @@ async function showResults() {
   }
 
   render(`<p class="sub">${t().nextTrain}...</p>`);
-  const plans = planJourney(state.from, state.to, state.allTrainsByLine, nowHHMM());
+  let plans = planJourney(state.from, state.to, state.allTrainsByLine, nowHHMM());
+  // The schedule is the same every day (no day-of-week data exists), so
+  // once today's trains run out, the earliest trains from a fresh "00:00"
+  // search ARE tomorrow's first trains - showing them beats a dead end.
+  let isNextDay = false;
+  if (plans.length === 0) {
+    plans = planJourney(state.from, state.to, state.allTrainsByLine, "00:00");
+    isNextDay = plans.length > 0;
+  }
   const fares = await loadFares();
 
   if (plans.length === 0) {
@@ -1350,7 +1498,7 @@ async function showResults() {
     return;
   }
 
-  track("search_done", { from: state.from, to: state.to, changes: plans[0].changes });
+  track(isNextDay ? "search_done_next_day" : "search_done", { from: state.from, to: state.to, changes: plans[0].changes });
 
   const pfBadge = (pf) => (pf ? ` &middot; PF ${pf}` : "");
   const arriveLine = (name, pf) => pf
@@ -1425,6 +1573,7 @@ async function showResults() {
        <button class="star-btn ${saved ? "starred" : ""}" id="fav-toggle" aria-label="${saved ? t().savedRoute : t().saveRoute}">${saved ? "★" : "☆"}</button>
      </div>
      ${saved ? `<p class="sub saved-hint">${t().savedHint}</p>` : ""}
+     ${isNextDay ? `<p class="sub next-day-note">${t().nextDayNote}</p>` : ""}
      ${alertsBlock}
      ${mainBlock}
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
@@ -1432,7 +1581,8 @@ async function showResults() {
      <button class="btn" id="restart">${t().newSearch}</button>
      <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
      <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
-     ${doorButtonsHtml}`,
+     ${doorButtonsHtml}
+     <button class="back" id="emergency-link" style="margin-top:4px">\u{1F198} ${t().emergencyContacts}</button>`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
       best.legs.forEach((leg, i) => {
@@ -1445,6 +1595,7 @@ async function showResults() {
       };
       document.getElementById("report-link").onclick = startReportFlow;
       document.getElementById("crowd-link").onclick = startCrowdFlow;
+      document.getElementById("emergency-link").onclick = renderEmergencyContacts;
     }
   );
 }

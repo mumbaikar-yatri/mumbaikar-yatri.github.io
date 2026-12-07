@@ -1,4 +1,4 @@
-const CACHE_NAME = "local-mitra-v3";
+const CACHE_NAME = "local-mitra-v5";
 // App-shell files change often (features ship most days right now) - these
 // go network-first so an online visitor always gets today's code, falling
 // back to cache only when the network fails. Without this, a returning
@@ -14,7 +14,7 @@ const CACHE_NAME = "local-mitra-v3";
 const SHELL_ASSETS = [
   "./", "./index.html", "./style.css", "./app.js", "./manifest.json",
   "./data/western.json", "./data/central.json", "./data/harbour.json",
-  "./data/uran.json", "./data/fares.json",
+  "./data/uran.json", "./data/fares.json", "./data/alerts.json",
 ];
 // Icons change rarely - cache-first keeps them fast and available offline
 // without refetching on every load.
@@ -46,7 +46,14 @@ self.addEventListener("fetch", (event) => {
 
   if (isShellRequest(url)) {
     event.respondWith(
-      fetch(event.request)
+      // "reload" forces an actual network round-trip instead of letting the
+      // browser's own HTTP cache quietly answer this fetch() - found while
+      // testing a data file edit that kept showing the old content even
+      // though this handler is "network-first": a plain fetch() here can be
+      // satisfied from the browser's heuristic HTTP cache without ever
+      // reaching the network, which defeated the whole point of this
+      // branch (always-fresh-when-online) for every shell/data file.
+      fetch(event.request, { cache: "reload" })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
