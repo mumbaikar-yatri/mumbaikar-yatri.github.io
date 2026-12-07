@@ -77,6 +77,7 @@ const UI_STRINGS = {
     lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line", uran: "Uran Line" },
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     stationMap: "Station Map", backWord: "Back",
+    searchAnyStation: "Search any station (A to B)", orPickLine: "or pick your line:",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -89,6 +90,7 @@ const UI_STRINGS = {
     lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन", uran: "उरण लाइन" },
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     stationMap: "स्टेशन मैप", backWord: "पीछे",
+    searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "या अपनी लाइन चुनें:",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -101,6 +103,7 @@ const UI_STRINGS = {
     lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन", uran: "उरण लाईन" },
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     stationMap: "स्टेशन मॅप", backWord: "मागे",
+    searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "किंवा तुमची लाईन निवडा:",
   },
 };
 
@@ -374,6 +377,8 @@ function renderLinePicker() {
   render(
     `<h1>${t().appTitle}</h1>
      <p class="sub">${t().tagline}</p>
+     <button class="btn" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
+     <p class="sub">${t().orPickLine}</p>
      <div class="btn-list" id="lines"></div>
      <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
      <button class="back" id="change-lang" style="margin-top:4px">English / हिंदी / मराठी</button>`,
@@ -386,10 +391,18 @@ function renderLinePicker() {
         b.onclick = () => selectLine(key);
         box.appendChild(b);
       });
+      document.getElementById("any-search").onclick = startAnyStationSearch;
       document.getElementById("map-link").onclick = startMapFlow;
       document.getElementById("change-lang").onclick = renderLanguagePicker;
     }
   );
+}
+
+function startAnyStationSearch() {
+  state.line = null;
+  state.page = 0;
+  state.query = "";
+  renderStationPicker("from", false, true);
 }
 
 async function selectLine(line) {
@@ -410,8 +423,8 @@ function allStationsAnyLine() {
   return [...names].sort();
 }
 
-async function renderStationPicker(step, focusSearch) {
-  if (step === "to" && !allLinesLoaded) {
+async function renderStationPicker(step, focusSearch, anyLine) {
+  if ((step === "to" || anyLine) && !allLinesLoaded) {
     render(`<p class="sub">Loading all lines (for cross-line routes)...</p>`);
     await Promise.all(
       ALL_LINE_KEYS.filter((l) => !state.allTrainsByLine[l]).map(async (l) => {
@@ -421,9 +434,10 @@ async function renderStationPicker(step, focusSearch) {
     allLinesLoaded = true;
   }
 
-  const stations = step === "to" ? allStationsAnyLine() : orderedStations(state.line, state.trains);
+  const stations = (step === "to" || anyLine) ? allStationsAnyLine() : orderedStations(state.line, state.trains);
   const query = state.query || "";
   const label = step === "from" ? t().whereNow : t().whereTo;
+  const backLabel = anyLine ? t().appTitle : t().lineLabels[state.line];
 
   let visible, showNav = false, start = 0, totalPages = 1;
   if (query) {
@@ -436,7 +450,7 @@ async function renderStationPicker(step, focusSearch) {
   }
 
   render(
-    `<button class="back" id="back">&larr; ${t().lineLabels[state.line]}</button>
+    `<button class="back" id="back">&larr; ${backLabel}</button>
      <h2>${label}</h2>
      <input type="text" id="station-search" class="search-box" placeholder="${t().searchPlaceholder}"
             autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
@@ -454,7 +468,7 @@ async function renderStationPicker(step, focusSearch) {
           const b = document.createElement("button");
           b.className = "btn";
           b.textContent = displayName(name, state.lang);
-          b.onclick = () => selectStation(step, name);
+          b.onclick = () => selectStation(step, name, anyLine);
           return b;
         })
       );
@@ -462,26 +476,26 @@ async function renderStationPicker(step, focusSearch) {
       searchBox.oninput = (e) => {
         state.query = e.target.value;
         state.page = 0;
-        renderStationPicker(step, true);
+        renderStationPicker(step, true, anyLine);
       };
       if (focusSearch) {
         searchBox.focus();
         searchBox.setSelectionRange(searchBox.value.length, searchBox.value.length);
       }
       if (showNav) {
-        document.getElementById("prev").onclick = () => { state.page--; renderStationPicker(step); };
-        document.getElementById("next").onclick = () => { state.page++; renderStationPicker(step); };
+        document.getElementById("prev").onclick = () => { state.page--; renderStationPicker(step, false, anyLine); };
+        document.getElementById("next").onclick = () => { state.page++; renderStationPicker(step, false, anyLine); };
       }
     }
   );
 }
 
-function selectStation(step, name) {
+function selectStation(step, name, anyLine) {
   state.page = 0;
   state.query = "";
   if (step === "from") {
     state.from = name;
-    renderStationPicker("to");
+    renderStationPicker("to", false, anyLine);
   } else {
     state.to = name;
     showResults();
