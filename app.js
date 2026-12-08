@@ -190,6 +190,7 @@ const UI_STRINGS = {
     interchangeCheckBoard: "Platform numbers can change with ongoing construction - always check the station's live display board.",
     interchangeDadarNote: "Western Railway platforms are numbered 1-7. Central Railway platforms were renumbered 8-14 in Dec 2023 (previously 1-6) - look for the new number on the board.",
     branchJunctionNote: "Trains split here for the Kasara/Karjat side vs the CSMT side - which platform depends on direction and service pattern, and sources disagree on exact numbers. Use the Up/Down filter on Station Map, or check the live board.",
+    thaneFastSlowNote: "Based on this app's own timetable data: Fast trains usually use PF6 (towards CSMT) or PF5 (towards Kalyan). Slow trains usually use PF4 (towards CSMT) or PF2 (towards Kalyan), but vary more. Trans-Harbour line platforms aren't in this app's data yet - check the live board for that line.",
     testAlert: "🔔 Test Alert",
     notificationApproaching: (station) => `Approaching ${station}! Prepare to deboard.`,
   },
@@ -280,6 +281,7 @@ const UI_STRINGS = {
     interchangeCheckBoard: "निर्माण कार्य के चलते प्लेटफॉर्म नंबर बदल सकते हैं - हमेशा स्टेशन के लाइव डिस्प्ले बोर्ड पर देखें।",
     interchangeDadarNote: "वेस्टर्न रेलवे के प्लेटफॉर्म 1-7 हैं। सेंट्रल रेलवे के प्लेटफॉर्म दिसंबर 2023 में बदलकर 8-14 हो गए हैं (पहले 1-6 थे) - बोर्ड पर नया नंबर देखें।",
     branchJunctionNote: "यहां ट्रेनें कसारा/कर्जत साइड और CSMT साइड के लिए अलग होती हैं - कौन सा प्लेटफॉर्म मिलेगा यह दिशा और ट्रेन पैटर्न पर निर्भर करता है, और सटीक नंबर पर जानकारी स्रोत आपस में सहमत नहीं हैं। Station Map पर अप/डाउन फ़िल्टर इस्तेमाल करें, या लाइव बोर्ड देखें।",
+    thaneFastSlowNote: "इस ऐप के अपने टाइमटेबल डेटा के अनुसार: फास्ट ट्रेनें आमतौर पर PF6 (CSMT की ओर) या PF5 (कल्याण की ओर) इस्तेमाल करती हैं। स्लो ट्रेनें आमतौर पर PF4 (CSMT की ओर) या PF2 (कल्याण की ओर) इस्तेमाल करती हैं, पर इनमें बदलाव ज्यादा होता है। ट्रांस-हार्बर लाइन के प्लेटफॉर्म अभी इस ऐप के डेटा में नहीं हैं - उस लाइन के लिए लाइव बोर्ड देखें।",
     testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} आने वाला है! उतरने की तैयारी करें।`,
   },
@@ -370,6 +372,7 @@ const UI_STRINGS = {
     interchangeCheckBoard: "बांधकामामुळे प्लॅटफॉर्म क्रमांक बदलू शकतात - नेहमी स्टेशनच्या लाइव्ह डिस्प्ले बोर्डवर पाहा.",
     interchangeDadarNote: "वेस्टर्न रेल्वेचे प्लॅटफॉर्म 1-7 आहेत. सेंट्रल रेल्वेचे प्लॅटफॉर्म डिसेंबर 2023 मध्ये बदलून 8-14 झाले (आधी 1-6 होते) - बोर्डवर नवा क्रमांक पाहा.",
     branchJunctionNote: "इथे गाड्या कसारा/कर्जत बाजूसाठी आणि CSMT बाजूसाठी वेगळ्या होतात - कोणता प्लॅटफॉर्म मिळेल हे दिशा आणि गाडीच्या प्रकारावर अवलंबून असते, आणि नेमक्या क्रमांकाबाबत स्रोत एकमत नाहीत. Station Map वरील अप/डाउन फिल्टर वापरा, किंवा लाइव्ह बोर्ड पाहा.",
+    thaneFastSlowNote: "या अॅपच्या स्वतःच्या टाइमटेबल डेटावरून: फास्ट गाड्या सहसा PF6 (CSMT कडे) किंवा PF5 (कल्याणकडे) वापरतात. स्लो गाड्या सहसा PF4 (CSMT कडे) किंवा PF2 (कल्याणकडे) वापरतात, पण त्यात जास्त बदल होतो. ट्रान्स-हार्बर लाइनचे प्लॅटफॉर्म अजून या अॅपच्या डेटात नाहीत - त्या लाइनसाठी लाइव्ह बोर्ड पाहा.",
     testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} जवळ येत आहे! उतरण्याची तयारी करा.`,
   },
@@ -2083,6 +2086,15 @@ function interchangeGroupsForStation(station) {
 // real timetable data instead of a guess.
 const BRANCH_JUNCTIONS = new Set(["Kalyan"]);
 
+// Thane is a branch junction too, but unlike Kalyan its platform split is
+// genuinely stable and computable: Fast trains use PF6 (up/CSMT-bound)
+// and PF5 (down/Kalyan-bound) over 90% of the time in this app's own
+// timetable data (892 Central-line trains), and even Slow trains clear
+// this app's own "usually" confidence bar (>=60%) at PF2 down / PF4 up -
+// see stationPlatformGuide()'s threshold. That's real data, not a guess,
+// so it's stated as fact here unlike Kalyan. The Trans-Harbour line isn't
+// in this app's dataset at all, so no platform number is given for it.
+
 // No blanket "same platform" claim here even for the Western/Harbour group,
 // which shares a corridor - this app's own crowdsourced platform guide
 // (stationPlatformGuide) shows different typical platforms for Harbour vs
@@ -2098,6 +2110,9 @@ function interchangeGuideHtml(station) {
   });
   if (BRANCH_JUNCTIONS.has(station)) {
     rows.push(`<div class="route-row"><span>${t().lineLabels.central} - Kasara/Karjat ⇄ CSMT</span></div><p class="sub" style="margin-top:-6px">${t().branchJunctionNote}</p>`);
+  }
+  if (station === "Thane") {
+    rows.push(`<div class="route-row"><span>${t().lineLabels.central} - Fast ⚡ ⇄ Slow 🐢</span></div><p class="sub" style="margin-top:-6px">${t().thaneFastSlowNote}</p>`);
   }
   if (!rows.length) return "";
   return `<h2>${t().interchangeGuideTitle}</h2><div class="route-box">${rows.join("")}</div>`;
