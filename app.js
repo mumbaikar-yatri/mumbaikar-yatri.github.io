@@ -8,6 +8,7 @@ import {
   getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, query, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import * as Native from "./native-bridge.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD_WZyQUfIXzebQqbQ13G4_ZiigSkYSEM8",
@@ -193,6 +194,11 @@ const UI_STRINGS = {
     thaneFastSlowNote: "Based on this app's own timetable data: Fast trains usually use PF6 (towards CSMT) or PF5 (towards Kalyan). Slow trains usually use PF4 (towards CSMT) or PF2 (towards Kalyan), but vary more. Trans-Harbour line platforms aren't in this app's data yet - check the live board for that line.",
     testAlert: "🔔 Test Alert",
     notificationApproaching: (station) => `Approaching ${station}! Prepare to deboard.`,
+    exitPressAgain: "Press back again to exit",
+    qrScanButton: "📷 Scan ATVM QR code",
+    qrScanPermissionDenied: "Camera permission denied - enable it in phone Settings to scan.",
+    qrScanFailed: "Couldn't scan that - try again or book directly in the RailONE app.",
+    qrScanResult: (value) => `Scanned: ${value}`,
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -284,6 +290,11 @@ const UI_STRINGS = {
     thaneFastSlowNote: "इस ऐप के अपने टाइमटेबल डेटा के अनुसार: फास्ट ट्रेनें आमतौर पर PF6 (CSMT की ओर) या PF5 (कल्याण की ओर) इस्तेमाल करती हैं। स्लो ट्रेनें आमतौर पर PF4 (CSMT की ओर) या PF2 (कल्याण की ओर) इस्तेमाल करती हैं, पर इनमें बदलाव ज्यादा होता है। ट्रांस-हार्बर लाइन के प्लेटफॉर्म अभी इस ऐप के डेटा में नहीं हैं - उस लाइन के लिए लाइव बोर्ड देखें।",
     testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} आने वाला है! उतरने की तैयारी करें।`,
+    exitPressAgain: "बाहर जाने के लिए फिर से बैक दबाएं",
+    qrScanButton: "📷 ATVM QR कोड स्कैन करें",
+    qrScanPermissionDenied: "कैमरा परमिशन नहीं है - स्कैन करने के लिए फोन की सेटिंग्स में इसे चालू करें।",
+    qrScanFailed: "स्कैन नहीं हो पाया - फिर कोशिश करें या सीधे RailONE ऐप में बुक करें।",
+    qrScanResult: (value) => `स्कैन हुआ: ${value}`,
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -375,6 +386,11 @@ const UI_STRINGS = {
     thaneFastSlowNote: "या अॅपच्या स्वतःच्या टाइमटेबल डेटावरून: फास्ट गाड्या सहसा PF6 (CSMT कडे) किंवा PF5 (कल्याणकडे) वापरतात. स्लो गाड्या सहसा PF4 (CSMT कडे) किंवा PF2 (कल्याणकडे) वापरतात, पण त्यात जास्त बदल होतो. ट्रान्स-हार्बर लाइनचे प्लॅटफॉर्म अजून या अॅपच्या डेटात नाहीत - त्या लाइनसाठी लाइव्ह बोर्ड पाहा.",
     testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} जवळ येत आहे! उतरण्याची तयारी करा.`,
+    exitPressAgain: "बाहेर पडण्यासाठी पुन्हा बॅक दाबा",
+    qrScanButton: "📷 ATVM QR कोड स्कॅन करा",
+    qrScanPermissionDenied: "कॅमेरा परवानगी नाही - स्कॅन करण्यासाठी फोनच्या सेटिंग्जमध्ये ती सुरू करा.",
+    qrScanFailed: "स्कॅन होऊ शकले नाही - पुन्हा प्रयत्न करा किंवा थेट RailONE अॅपमध्ये बुक करा.",
+    qrScanResult: (value) => `स्कॅन झाले: ${value}`,
   },
 };
 
@@ -1137,7 +1153,7 @@ function playAlarmBeep() {
 }
 
 function stopArrivalAlert() {
-  if (arrivalAlert.watchId != null) navigator.geolocation.clearWatch(arrivalAlert.watchId);
+  if (arrivalAlert.watchId != null) Native.stopLocationWatch(arrivalAlert.watchId);
   if (arrivalAlert.intervalId != null) clearInterval(arrivalAlert.intervalId);
   arrivalAlert.watchId = null;
   arrivalAlert.intervalId = null;
@@ -1146,8 +1162,7 @@ function stopArrivalAlert() {
 }
 
 function notifyApproaching(stationLabel) {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  try { new Notification(t().notificationApproaching(stationLabel)); } catch (e) { /* ignore */ }
+  Native.notifyNative(t().notificationApproaching(stationLabel));
 }
 
 function triggerArrivalAlert() {
@@ -1155,11 +1170,11 @@ function triggerArrivalAlert() {
   arrivalAlert.alerted = true;
   track("arrival_alert_triggered", { station: arrivalAlert.station });
   const stationLabel = displayName(arrivalAlert.station, state.lang);
-  if (navigator.vibrate) navigator.vibrate([1000, 500, 1000]);
+  Native.vibratePattern([1000, 500, 1000]);
   playAlarmBeep();
   notifyApproaching(stationLabel);
   arrivalAlert.intervalId = setInterval(() => {
-    if (navigator.vibrate) navigator.vibrate([1000, 500, 1000]);
+    Native.vibratePattern([1000, 500, 1000]);
     playAlarmBeep();
   }, 4000);
   const resumeIndex = arrivalAlert.resumeIndex;
@@ -1181,11 +1196,11 @@ function triggerArrivalAlert() {
 async function startArrivalAlert(station, resumeIndex) {
   const coordsByLine = await loadStationCoords();
   const coords = flattenStationCoords(coordsByLine)[station];
-  if (!coords || !("geolocation" in navigator)) return false;
+  if (!coords || !(Native.isNative() || "geolocation" in navigator)) return false;
   stopArrivalAlert();
   arrivalAlert.station = station;
   arrivalAlert.resumeIndex = resumeIndex;
-  arrivalAlert.watchId = navigator.geolocation.watchPosition(
+  arrivalAlert.watchId = await Native.startLocationWatch(
     (pos) => {
       const d = haversineMeters(pos.coords.latitude, pos.coords.longitude, coords.lat, coords.lon);
       if (d <= ARRIVAL_ALERT_METERS) triggerArrivalAlert();
@@ -1195,7 +1210,7 @@ async function startArrivalAlert(station, resumeIndex) {
       render(`<p class="sub">${t().alertLocationError}</p>`, () => {}, { bar: false });
       setTimeout(() => showResults(resumeIndex), 1500);
     },
-    { enableHighAccuracy: true, maximumAge: 10000 }
+    { backgroundTitle: "Mumbaikar Yatri - Arrival alert running", backgroundMessage: `Watching for ${station}` }
   );
   track("arrival_alert_started", { station });
   return true;
@@ -1269,7 +1284,7 @@ function journeyRemainingKm(fromIndex) {
 }
 
 function stopLiveJourney() {
-  if (liveJourney.watchId != null) navigator.geolocation.clearWatch(liveJourney.watchId);
+  if (liveJourney.watchId != null) Native.stopLocationWatch(liveJourney.watchId);
   liveJourney.watchId = null;
   liveJourney.stations = [];
   liveJourney.currentIndex = -1;
@@ -1317,11 +1332,13 @@ async function fetchCrowdCheckins(trainId) {
 }
 
 async function submitCrowdCheckin(trainId, level) {
+  const payload = { train_id: trainId, level, created_at: Date.now() };
   try {
-    await addDoc(collection(db, "crowd_checkins"), { train_id: trainId, level, created_at: Date.now() });
+    await addDoc(collection(db, "crowd_checkins"), payload);
     return true;
   } catch (e) {
-    return false;
+    await Native.queueWrite("crowd_checkin", payload);
+    return true;
   }
 }
 
@@ -1447,7 +1464,7 @@ function handleJourneyFix(pos) {
   renderLiveJourney();
 }
 
-function startLiveJourney(best, bestIndex, coordsMap, lineNames) {
+async function startLiveJourney(best, bestIndex, coordsMap, lineNames) {
   stopArrivalAlert();
   stopLiveJourney();
   liveJourney.stations = buildJourneyStations(best, coordsMap, lineNames || (best.changes ? best.lines : [best.line]));
@@ -1457,9 +1474,10 @@ function startLiveJourney(best, bestIndex, coordsMap, lineNames) {
   track("journey_mode_started", { from: state.from, to: state.to });
   renderLiveJourney();
   requestJourneyWakeLock();
-  if ("geolocation" in navigator) {
-    liveJourney.watchId = navigator.geolocation.watchPosition(handleJourneyFix, () => {}, {
-      enableHighAccuracy: true, maximumAge: 5000,
+  if (Native.isNative() || "geolocation" in navigator) {
+    liveJourney.watchId = await Native.startLocationWatch(handleJourneyFix, () => {}, {
+      backgroundTitle: "Mumbaikar Yatri - Journey Mode running",
+      backgroundMessage: "Tracking your journey",
     });
   }
 }
@@ -2150,19 +2168,59 @@ function railOneCtaHtml() {
 
 function wireRailOneCta(onBack) {
   const link = document.getElementById("railone-cta");
-  if (link) link.onclick = () => track("railone_cta_click", {});
+  if (link) {
+    link.onclick = (e) => {
+      track("railone_cta_click", {});
+      // Android only: try launching the real installed RailONE app first
+      // (see mobile/android's RailOneLauncherPlugin.java). If it's not
+      // installed, fall through to the same market:// / Play Store link
+      // the <a href> already points at on every other platform.
+      if (Native.isNative() && Native.nativePlatform() === "android") {
+        e.preventDefault();
+        Native.tryLaunchRailOneNative().then((launched) => {
+          if (!launched) window.open(railOneLinkUrl(), "_blank");
+        });
+      }
+    };
+  }
   const guideBtn = document.getElementById("railone-guide-link");
   if (guideBtn) guideBtn.onclick = () => renderRailOneGuide(onBack);
 }
 
 function renderRailOneGuide(onBack) {
+  const showScan = Native.isNative();
   render(
     `<button class="back" id="back">&larr; ${t().backWord}</button>
      <h2>${t().railOneGuideLink}</h2>
      <p class="sub">${t().railOneGuideText}</p>
      <p class="sub">${t().railOneGuideRadius}</p>
-     <a class="btn btn-primary" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${t().railOneCta}</a>`,
-    () => { document.getElementById("back").onclick = onBack; }
+     <a class="btn btn-primary" id="railone-guide-cta" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${t().railOneCta}</a>
+     ${showScan ? `<button class="btn" id="qr-scan-btn" style="margin-top:10px">${t().qrScanButton}</button><p class="sub" id="qr-scan-result"></p>` : ""}`,
+    () => {
+      document.getElementById("back").onclick = onBack;
+      const ctaLink = document.getElementById("railone-guide-cta");
+      if (ctaLink) {
+        ctaLink.onclick = (e) => {
+          if (Native.isNative() && Native.nativePlatform() === "android") {
+            e.preventDefault();
+            Native.tryLaunchRailOneNative().then((launched) => {
+              if (!launched) window.open(railOneLinkUrl(), "_blank");
+            });
+          }
+        };
+      }
+      const scanBtn = document.getElementById("qr-scan-btn");
+      if (scanBtn) {
+        scanBtn.onclick = async () => {
+          const resultEl = document.getElementById("qr-scan-result");
+          const res = await Native.scanBarcode();
+          if (!res) return;
+          if (res.error === "permission_denied") resultEl.textContent = t().qrScanPermissionDenied;
+          else if (res.error || !res.value) resultEl.textContent = t().qrScanFailed;
+          else resultEl.textContent = t().qrScanResult(res.value);
+        };
+      }
+    }
   );
 }
 
@@ -2191,11 +2249,14 @@ async function fetchStationInfo(station) {
 }
 
 async function submitStationInfo(station, fields) {
+  const docId = stationInfoDocId(station);
+  const data = { station, ...fields, updated_at: Date.now() };
   try {
-    await setDoc(doc(db, "station_exits", stationInfoDocId(station)), { station, ...fields, updated_at: Date.now() });
+    await setDoc(doc(db, "station_exits", docId), data);
     return true;
   } catch (e) {
-    return false;
+    await Native.queueWrite("station_exit", { docId, data });
+    return true;
   }
 }
 
@@ -2829,6 +2890,7 @@ async function showResults(selectedIndex = 0) {
             if ("Notification" in window && Notification.permission === "default") {
               try { await Notification.requestPermission(); } catch (e) { /* ignore */ }
             }
+            if (Native.isNative()) { try { await Native.requestNotificationPermission(); } catch (e) {} }
             await startArrivalAlert(state.to, bestIndex);
           }
           showResults(bestIndex);
@@ -2901,3 +2963,60 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("service-worker.js").catch(() => {});
   });
 }
+
+// ---------- Native app shell (no-op on the plain web build) ----------
+// Every screen here renders its own "back" control as a button with
+// id="back" (checked across the whole file), and the one full-screen
+// overlay that isn't a normal screen - the arrival alert - uses
+// id="alert-dismiss" instead. So the Android hardware back button can
+// reuse whatever control is already on screen rather than needing every
+// render* function to register a handler individually.
+let lastBackPressAt = 0;
+
+function showExitToast() {
+  const el = document.createElement("div");
+  el.className = "exit-toast";
+  el.textContent = t().exitPressAgain;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+
+function handleHardwareBackButton() {
+  const backBtn = document.getElementById("back");
+  if (backBtn) { backBtn.click(); return; }
+  const dismissBtn = document.getElementById("alert-dismiss");
+  if (dismissBtn) { dismissBtn.click(); return; }
+  if (onHomeScreen()) {
+    const now = Date.now();
+    if (now - lastBackPressAt < 2000) {
+      Native.exitApp();
+    } else {
+      lastBackPressAt = now;
+      showExitToast();
+    }
+  }
+  // Else: a screen with no back control and not the home screen (disclaimer
+  // gate / language picker) - nothing sensible to do, so do nothing rather
+  // than exit the app unexpectedly from a first-launch screen.
+}
+
+Native.nativeBootstrap(handleHardwareBackButton).then(() => {
+  if (Native.nativeBootstrap.hideSplash) Native.nativeBootstrap.hideSplash();
+});
+
+// Retries any crowd check-in / exit-report write that failed earlier
+// (offline, or Firestore/App Check rejecting the request) - see
+// queueWrite() calls in submitCrowdCheckin()/submitStationInfo().
+async function drainNativeWriteQueue() {
+  await Native.drainQueue(async (kind, payload) => {
+    if (kind === "crowd_checkin") {
+      return addDoc(collection(db, "crowd_checkins"), payload).then(() => true).catch(() => false);
+    }
+    if (kind === "station_exit") {
+      return setDoc(doc(db, "station_exits", payload.docId), payload.data).then(() => true).catch(() => false);
+    }
+    return true;
+  });
+}
+drainNativeWriteQueue();
+window.addEventListener("online", drainNativeWriteQueue);
