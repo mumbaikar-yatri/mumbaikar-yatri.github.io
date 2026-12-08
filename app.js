@@ -189,6 +189,7 @@ const UI_STRINGS = {
     interchangeGuideTitle: "🔀 Line Interchange Guide",
     interchangeCheckBoard: "Platform numbers can change with ongoing construction - always check the station's live display board.",
     interchangeDadarNote: "Western Railway platforms are numbered 1-7. Central Railway platforms were renumbered 8-14 in Dec 2023 (previously 1-6) - look for the new number on the board.",
+    branchJunctionNote: "Trains split here for the Kasara/Karjat side vs the CSMT side - which platform depends on direction and service pattern, and sources disagree on exact numbers. Use the Up/Down filter on Station Map, or check the live board.",
     testAlert: "🔔 Test Alert",
     notificationApproaching: (station) => `Approaching ${station}! Prepare to deboard.`,
   },
@@ -278,6 +279,7 @@ const UI_STRINGS = {
     interchangeGuideTitle: "🔀 लाइन इंटरचेंज गाइड",
     interchangeCheckBoard: "निर्माण कार्य के चलते प्लेटफॉर्म नंबर बदल सकते हैं - हमेशा स्टेशन के लाइव डिस्प्ले बोर्ड पर देखें।",
     interchangeDadarNote: "वेस्टर्न रेलवे के प्लेटफॉर्म 1-7 हैं। सेंट्रल रेलवे के प्लेटफॉर्म दिसंबर 2023 में बदलकर 8-14 हो गए हैं (पहले 1-6 थे) - बोर्ड पर नया नंबर देखें।",
+    branchJunctionNote: "यहां ट्रेनें कसारा/कर्जत साइड और CSMT साइड के लिए अलग होती हैं - कौन सा प्लेटफॉर्म मिलेगा यह दिशा और ट्रेन पैटर्न पर निर्भर करता है, और सटीक नंबर पर जानकारी स्रोत आपस में सहमत नहीं हैं। Station Map पर अप/डाउन फ़िल्टर इस्तेमाल करें, या लाइव बोर्ड देखें।",
     testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} आने वाला है! उतरने की तैयारी करें।`,
   },
@@ -367,6 +369,7 @@ const UI_STRINGS = {
     interchangeGuideTitle: "🔀 लाइन इंटरचेंज गाइड",
     interchangeCheckBoard: "बांधकामामुळे प्लॅटफॉर्म क्रमांक बदलू शकतात - नेहमी स्टेशनच्या लाइव्ह डिस्प्ले बोर्डवर पाहा.",
     interchangeDadarNote: "वेस्टर्न रेल्वेचे प्लॅटफॉर्म 1-7 आहेत. सेंट्रल रेल्वेचे प्लॅटफॉर्म डिसेंबर 2023 मध्ये बदलून 8-14 झाले (आधी 1-6 होते) - बोर्डवर नवा क्रमांक पाहा.",
+    branchJunctionNote: "इथे गाड्या कसारा/कर्जत बाजूसाठी आणि CSMT बाजूसाठी वेगळ्या होतात - कोणता प्लॅटफॉर्म मिळेल हे दिशा आणि गाडीच्या प्रकारावर अवलंबून असते, आणि नेमक्या क्रमांकाबाबत स्रोत एकमत नाहीत. Station Map वरील अप/डाउन फिल्टर वापरा, किंवा लाइव्ह बोर्ड पाहा.",
     testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} जवळ येत आहे! उतरण्याची तयारी करा.`,
   },
@@ -2070,6 +2073,16 @@ function interchangeGroupsForStation(station) {
   return INTERCHANGE_GROUPS.filter((g) => g.stations.includes(station));
 }
 
+// Kalyan isn't a cross-line interchange in this app's data model - Kasara,
+// Karjat and Khopoli are all part of the single "central" line dataset, so
+// no line-switch ever happens there. It's a branch junction instead: which
+// platform you need depends on direction, not line. WebSearch turned up
+// rail-info sites and live departure boards actively contradicting each
+// other on which platform serves which branch, so no number is stated here
+// either - just a pointer to this app's own Up/Down filter, which reads the
+// real timetable data instead of a guess.
+const BRANCH_JUNCTIONS = new Set(["Kalyan"]);
+
 // No blanket "same platform" claim here even for the Western/Harbour group,
 // which shares a corridor - this app's own crowdsourced platform guide
 // (stationPlatformGuide) shows different typical platforms for Harbour vs
@@ -2078,13 +2091,16 @@ function interchangeGroupsForStation(station) {
 // renumbering is stated as fact; everything else points at the live board.
 function interchangeGuideHtml(station) {
   const groups = interchangeGroupsForStation(station);
-  if (!groups.length) return "";
   const rows = groups.map((g) => {
     const lineText = g.lines.map((l) => t().lineLabels[l] || l).join(" ⇄ ");
     const extra = station === "Dadar" ? t().interchangeDadarNote : t().interchangeCheckBoard;
     return `<div class="route-row"><span>${lineText}</span></div><p class="sub" style="margin-top:-6px">${extra}</p>`;
-  }).join("");
-  return `<h2>${t().interchangeGuideTitle}</h2><div class="route-box">${rows}</div>`;
+  });
+  if (BRANCH_JUNCTIONS.has(station)) {
+    rows.push(`<div class="route-row"><span>${t().lineLabels.central} - Kasara/Karjat ⇄ CSMT</span></div><p class="sub" style="margin-top:-6px">${t().branchJunctionNote}</p>`);
+  }
+  if (!rows.length) return "";
+  return `<h2>${t().interchangeGuideTitle}</h2><div class="route-box">${rows.join("")}</div>`;
 }
 
 // ---------- RailONE ticket booking ----------
@@ -2151,7 +2167,7 @@ function stationInfoDocId(station) {
 
 async function fetchStationInfo(station) {
   try {
-    const snap = await getDoc(doc(db, "station_info", stationInfoDocId(station)));
+    const snap = await getDoc(doc(db, "station_exits", stationInfoDocId(station)));
     if (!snap.exists()) return null;
     return snap.data();
   } catch (e) {
@@ -2161,7 +2177,7 @@ async function fetchStationInfo(station) {
 
 async function submitStationInfo(station, fields) {
   try {
-    await setDoc(doc(db, "station_info", stationInfoDocId(station)), { station, ...fields, updated_at: Date.now() });
+    await setDoc(doc(db, "station_exits", stationInfoDocId(station)), { station, ...fields, updated_at: Date.now() });
     return true;
   } catch (e) {
     return false;
