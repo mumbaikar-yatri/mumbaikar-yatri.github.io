@@ -159,6 +159,22 @@ const UI_STRINGS = {
     startJourney: "🚀 Start Journey Mode", stopJourney: "Stop Journey Mode", iAmHere: "I am here",
     journeySpeed: (kmh) => `Speed: ${kmh} km/h`,
     journeyEtaLive: (time) => `ETA (live): ${time}`, journeyEtaScheduled: (time) => `ETA (schedule): ${time}`,
+    railOneCta: "🎟️ Book Ticket via RailONE App (टिकट बुक करें)",
+    railOneNote: "Book unreserved tickets, passes & platform tickets directly on RailONE - it has replaced the old UTS app.",
+    railOneGuideLink: "ATVM QR & RailONE Guide",
+    railOneGuideText: "Show the QR ticket from the RailONE app at the station's ATVM/gate scanner, or at an ATVM counter, to travel paperless - no need to queue at the ticket window.",
+    stationInfoLink: "🚉 Station Info & Tickets",
+    narrowPlatformWarning: "⚠️ Narrow platform - take extra care, especially during peak hours.",
+    exitGuideTitle: "Exit & Bridge Guide", westExitLabel: "West Exit", eastExitLabel: "East Exit", fobLabel: "FOB / Bridges",
+    exitGuideEmpty: "Not reported yet for this station - be the first!",
+    exitGuideReportLink: "Report exit/bridge info", exitGuideReportTitle: "Report exit & bridge info",
+    exitGuideWestPlaceholder: "Roads, markets, auto/taxi stand near the West exit",
+    exitGuideEastPlaceholder: "Roads, landmarks near the East exit",
+    exitGuideFobPlaceholder: "Which FOB has a lift/escalator, which platforms it connects",
+    swapStations: "🔄 Swap", interchangeSwitchTo: (line) => `Switch to ${line}`,
+    crowdCheckinTitle: "How crowded is your train right now?",
+    crowdSeated: "🟢 Seated / Easy", crowdStanding: "🟡 Standing / Moderate", crowdPacked: "🔴 Jam-Packed",
+    crowdCheckinUpdated: (level, mins, count) => `🚆 Live Crowd: ${level} (updated ${mins} min ago by ${count} passenger${count === 1 ? "" : "s"})`,
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -216,6 +232,22 @@ const UI_STRINGS = {
     startJourney: "🚀 यात्रा शुरू करें", stopJourney: "यात्रा मोड बंद करें", iAmHere: "मैं यहाँ हूँ",
     journeySpeed: (kmh) => `रफ़्तार: ${kmh} किमी/घं`,
     journeyEtaLive: (time) => `ETA (लाइव): ${time}`, journeyEtaScheduled: (time) => `ETA (शेड्यूल): ${time}`,
+    railOneCta: "🎟️ RailONE ऐप से टिकट बुक करें (टिकट बुक करें)",
+    railOneNote: "अनरिज़र्व्ड टिकट, पास और प्लेटफॉर्म टिकट सीधे RailONE पर बुक करें - इसने पुराने UTS ऐप की जगह ले ली है।",
+    railOneGuideLink: "ATVM QR और RailONE गाइड",
+    railOneGuideText: "स्टेशन के ATVM/गेट स्कैनर पर या ATVM काउंटर पर RailONE ऐप का QR टिकट दिखाएं और बिना कागज़ के सफर करें - टिकट खिड़की पर लाइन लगाने की ज़रूरत नहीं।",
+    stationInfoLink: "🚉 स्टेशन जानकारी और टिकट",
+    narrowPlatformWarning: "⚠️ संकरा प्लेटफॉर्म - खासकर पीक आवर्स में सावधानी बरतें।",
+    exitGuideTitle: "निकास और पुल गाइड", westExitLabel: "वेस्ट एग्जिट", eastExitLabel: "ईस्ट एग्जिट", fobLabel: "FOB / पुल",
+    exitGuideEmpty: "इस स्टेशन के लिए अभी जानकारी नहीं मिली - सबसे पहले आप बताएं!",
+    exitGuideReportLink: "एग्जिट/पुल जानकारी भेजें", exitGuideReportTitle: "एग्जिट और पुल जानकारी भेजें",
+    exitGuideWestPlaceholder: "वेस्ट एग्जिट के पास रोड, मार्केट, ऑटो/टैक्सी स्टैंड",
+    exitGuideEastPlaceholder: "ईस्ट एग्जिट के पास रोड, लैंडमार्क",
+    exitGuideFobPlaceholder: "किस FOB पर लिफ्ट/एस्केलेटर है, वह किन प्लेटफॉर्म को जोड़ता है",
+    swapStations: "🔄 अदला-बदली", interchangeSwitchTo: (line) => `${line} पर बदलें`,
+    crowdCheckinTitle: "अभी आपकी ट्रेन में कितनी भीड़ है?",
+    crowdSeated: "🟢 बैठने की जगह / आराम से", crowdStanding: "🟡 खड़े होकर / मध्यम", crowdPacked: "🔴 पूरी तरह भरी हुई",
+    crowdCheckinUpdated: (level, mins, count) => `🚆 लाइव भीड़: ${level} (${mins} मिनट पहले ${count} यात्रियों ने बताया)`,
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -273,6 +305,22 @@ const UI_STRINGS = {
     startJourney: "🚀 प्रवास सुरू करा", stopJourney: "प्रवास मोड बंद करा", iAmHere: "मी इथे आहे",
     journeySpeed: (kmh) => `वेग: ${kmh} किमी/ता`,
     journeyEtaLive: (time) => `ETA (लाइव्ह): ${time}`, journeyEtaScheduled: (time) => `ETA (वेळापत्रक): ${time}`,
+    railOneCta: "🎟️ RailONE अ‍ॅपवरून तिकीट बुक करा (टिकट बुक करें)",
+    railOneNote: "अनरिझर्व्ह्ड तिकीट, पास आणि प्लॅटफॉर्म तिकीट थेट RailONE वर बुक करा - याने जुन्या UTS अ‍ॅपची जागा घेतली आहे.",
+    railOneGuideLink: "ATVM QR आणि RailONE गाइड",
+    railOneGuideText: "स्टेशनच्या ATVM/गेट स्कॅनरवर किंवा ATVM काउंटरवर RailONE अ‍ॅपचा QR तिकीट दाखवा आणि विनाकागद प्रवास करा - तिकीट खिडकीवर रांगेची गरज नाही.",
+    stationInfoLink: "🚉 स्टेशन माहिती आणि तिकीट",
+    narrowPlatformWarning: "⚠️ अरुंद प्लॅटफॉर्म - विशेषतः गर्दीच्या वेळी काळजी घ्या.",
+    exitGuideTitle: "एक्झिट आणि पूल गाइड", westExitLabel: "वेस्ट एक्झिट", eastExitLabel: "ईस्ट एक्झिट", fobLabel: "FOB / पूल",
+    exitGuideEmpty: "या स्टेशनसाठी अजून माहिती नाही - सर्वप्रथम तुम्ही सांगा!",
+    exitGuideReportLink: "एक्झिट/पूल माहिती पाठवा", exitGuideReportTitle: "एक्झिट आणि पूल माहिती पाठवा",
+    exitGuideWestPlaceholder: "वेस्ट एक्झिटजवळ रस्ते, मार्केट, ऑटो/टॅक्सी स्टँड",
+    exitGuideEastPlaceholder: "ईस्ट एक्झिटजवळ रस्ते, लँडमार्क",
+    exitGuideFobPlaceholder: "कोणत्या FOB वर लिफ्ट/एस्केलेटर आहे, तो कोणते प्लॅटफॉर्म जोडतो",
+    swapStations: "🔄 अदलाबदल", interchangeSwitchTo: (line) => `${line} वर बदला`,
+    crowdCheckinTitle: "सध्या तुमच्या ट्रेनमध्ये किती गर्दी आहे?",
+    crowdSeated: "🟢 बसायला जागा / सोपे", crowdStanding: "🟡 उभे राहून / मध्यम", crowdPacked: "🔴 पूर्ण भरलेली",
+    crowdCheckinUpdated: (level, mins, count) => `🚆 लाइव्ह गर्दी: ${level} (${mins} मिनिटांपूर्वी ${count} प्रवाशांनी सांगितले)`,
   },
 };
 
@@ -815,7 +863,7 @@ function renderLanguagePicker() {
 // (starred from a results screen); recent is automatic, capped at 5.
 const FAVORITES_KEY = "mitra_favorites";
 const RECENT_KEY = "mitra_recent";
-const MAX_RECENT = 5;
+const MAX_RECENT = 3;
 const MAX_FAVORITES = 10;
 
 function loadRouteList(key) {
@@ -918,6 +966,7 @@ function renderLinePicker() {
      ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="btn-list" id="recent"></div>` : ""}
      <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
      <div class="btn-list" id="lines"></div>
+     <button class="back" id="station-info-link" style="margin-top:4px">${t().stationInfoLink}</button>
      <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
      <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
      <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
@@ -936,6 +985,7 @@ function renderLinePicker() {
       });
       document.getElementById("any-search").onclick = startAnyStationSearch;
       document.getElementById("gps-near-me").onclick = startGpsNearMe;
+      document.getElementById("station-info-link").onclick = startStationInfoFlow;
       document.getElementById("report-link").onclick = startReportFlow;
       document.getElementById("crowd-link").onclick = startCrowdFlow;
       document.getElementById("map-link").onclick = startMapFlow;
@@ -1097,7 +1147,7 @@ async function startArrivalAlert(station, resumeIndex) {
 // moves forward on its own; "I am here" is the deliberate exception, for a
 // tunnel/signal gap where GPS hasn't caught up with where the commuter knows
 // they actually are.
-const liveJourney = { watchId: null, stations: [], currentIndex: -1, lastFix: null, speedKmh: null, resumeIndex: 0 };
+const liveJourney = { watchId: null, stations: [], currentIndex: -1, lastFix: null, speedKmh: null, resumeIndex: 0, trainId: null, crowdCache: null, crowdCacheAt: 0 };
 
 function buildJourneyStations(best, coordsMap) {
   const seen = new Set();
@@ -1130,9 +1180,61 @@ function stopLiveJourney() {
   liveJourney.currentIndex = -1;
   liveJourney.lastFix = null;
   liveJourney.speedKmh = null;
+  liveJourney.trainId = null;
+  liveJourney.crowdCache = null;
+  liveJourney.crowdCacheAt = 0;
 }
 
-function renderLiveJourney() {
+const CROWD_CHECKIN_WINDOW_MS = 20 * 60 * 1000;
+const CROWD_CHECKIN_REFETCH_MS = 30 * 1000;
+
+// GPS fixes can arrive every few seconds while Journey Mode is running -
+// without this cache every single fix would re-query Firestore just to
+// repaint a number that only changes when someone actually checks in.
+async function fetchCrowdCheckinsCached(trainId) {
+  const now = Date.now();
+  if (liveJourney.crowdCache && now - liveJourney.crowdCacheAt < CROWD_CHECKIN_REFETCH_MS) {
+    return liveJourney.crowdCache;
+  }
+  const docs = await fetchCrowdCheckins(trainId);
+  liveJourney.crowdCache = docs;
+  liveJourney.crowdCacheAt = now;
+  return docs;
+}
+
+async function fetchCrowdCheckins(trainId) {
+  try {
+    const snap = await getDocs(query(collection(db, "crowd_checkins"), where("train_id", "==", trainId)));
+    const now = Date.now();
+    const docs = [];
+    snap.forEach((d) => {
+      const data = d.data();
+      if (now - data.created_at <= CROWD_CHECKIN_WINDOW_MS) docs.push(data);
+    });
+    docs.sort((a, b) => b.created_at - a.created_at);
+    return docs;
+  } catch (e) {
+    return [];
+  }
+}
+
+async function submitCrowdCheckin(trainId, level) {
+  try {
+    await addDoc(collection(db, "crowd_checkins"), { train_id: trainId, level, created_at: Date.now() });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function crowdCheckinLevelLabel(level) {
+  if (level === "seated") return t().crowdSeated;
+  if (level === "standing") return t().crowdStanding;
+  if (level === "packed") return t().crowdPacked;
+  return level;
+}
+
+async function renderLiveJourney() {
   const rows = liveJourney.stations.map((s, i) => {
     const status = i < liveJourney.currentIndex ? "passed" : i === liveJourney.currentIndex ? "current" : "upcoming";
     return `<div class="journey-row journey-${status}">
@@ -1152,9 +1254,22 @@ function renderLiveJourney() {
     etaLine = t().journeyEtaScheduled(lastStation.time);
   }
 
+  const checkins = liveJourney.trainId ? await fetchCrowdCheckinsCached(liveJourney.trainId) : [];
+  const latest = checkins[0];
+  const crowdSummary = latest
+    ? t().crowdCheckinUpdated(crowdCheckinLevelLabel(latest.level), Math.max(0, Math.round((Date.now() - latest.created_at) / 60000)), checkins.length)
+    : "";
+
   render(
     `<h2>🚀 ${displayName(state.from, state.lang)} &rarr; ${displayName(state.to, state.lang)}</h2>
      <p class="sub">${liveJourney.speedKmh != null ? t().journeySpeed(liveJourney.speedKmh.toFixed(0)) : ""} &middot; ${etaLine}</p>
+     ${crowdSummary ? `<p class="sub">${crowdSummary}</p>` : ""}
+     ${liveJourney.trainId ? `<p class="sub" style="margin-bottom:6px">${t().crowdCheckinTitle}</p>
+     <div class="route-pair">
+       <button class="btn" id="checkin-seated">${t().crowdSeated}</button>
+       <button class="btn" id="checkin-standing">${t().crowdStanding}</button>
+       <button class="btn" id="checkin-packed">${t().crowdPacked}</button>
+     </div>` : ""}
      <div class="journey-track">${rows}</div>
      <button class="btn" id="journey-stop">${t().stopJourney}</button>`,
     () => {
@@ -1169,6 +1284,18 @@ function renderLiveJourney() {
         stopLiveJourney();
         showResults(resumeIndex);
       };
+      if (liveJourney.trainId) {
+        ["seated", "standing", "packed"].forEach((level) => {
+          document.getElementById(`checkin-${level}`).onclick = async () => {
+            const trainId = liveJourney.trainId;
+            if (!trainId) return;
+            await submitCrowdCheckin(trainId, level);
+            track("crowd_checkin_submitted", { level });
+            liveJourney.crowdCacheAt = 0;
+            renderLiveJourney();
+          };
+        });
+      }
     },
     { bar: false }
   );
@@ -1207,6 +1334,7 @@ function startLiveJourney(best, bestIndex, coordsMap) {
   liveJourney.stations = buildJourneyStations(best, coordsMap);
   liveJourney.currentIndex = 0;
   liveJourney.resumeIndex = bestIndex;
+  liveJourney.trainId = best.legs[0].train_id;
   track("journey_mode_started", { from: state.from, to: state.to });
   renderLiveJourney();
   if ("geolocation" in navigator) {
@@ -1750,6 +1878,193 @@ function changeLabel(line) {
   return (t().lineLabels[line] || line).replace(/\s*(Line|लाइन|लाईन)\s*$/i, "");
 }
 
+// ---------- RailONE ticket booking ----------
+// RailONE (org.cris.aikyam / App Store id6473384334, both verified live on
+// Google Play / the App Store) replaced UTS on Mobile - these are the real
+// store links, not guessed ones. No "3% R-Wallet bonus" claim is shown: that
+// promo's own terms ran only Jan-Jul 2026 and have since expired, so stating
+// it now would just be a false claim to a real commuter.
+const RAILONE_ANDROID_URL = "https://play.google.com/store/apps/details?id=org.cris.aikyam";
+const RAILONE_IOS_URL = "https://apps.apple.com/in/app/railone/id6473384334";
+
+function railOneLinkUrl() {
+  const ua = navigator.userAgent || "";
+  if (/iphone|ipad|ipod/i.test(ua) && !window.MSStream) return RAILONE_IOS_URL;
+  return RAILONE_ANDROID_URL;
+}
+
+function railOneCtaHtml() {
+  const ua = navigator.userAgent || "";
+  const isAndroid = /android/i.test(ua);
+  const isiOS = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
+  const showBoth = !isAndroid && !isiOS;
+  return `<a class="btn btn-primary" id="railone-cta" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${t().railOneCta}</a>
+  ${showBoth ? `<p class="sub" style="margin-top:-10px">
+     <a href="${RAILONE_ANDROID_URL}" target="_blank" rel="noopener">Android</a> &middot;
+     <a href="${RAILONE_IOS_URL}" target="_blank" rel="noopener">iOS</a>
+   </p>` : ""}
+  <p class="sub">${t().railOneNote}</p>
+  <button class="back" id="railone-guide-link" style="margin-top:-6px">${t().railOneGuideLink}</button>`;
+}
+
+function wireRailOneCta(onBack) {
+  const link = document.getElementById("railone-cta");
+  if (link) link.onclick = () => track("railone_cta_click", {});
+  const guideBtn = document.getElementById("railone-guide-link");
+  if (guideBtn) guideBtn.onclick = () => renderRailOneGuide(onBack);
+}
+
+function renderRailOneGuide(onBack) {
+  render(
+    `<button class="back" id="back">&larr; ${t().backWord}</button>
+     <h2>${t().railOneGuideLink}</h2>
+     <p class="sub">${t().railOneGuideText}</p>
+     <a class="btn btn-primary" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${t().railOneCta}</a>`,
+    () => { document.getElementById("back").onclick = onBack; }
+  );
+}
+
+// ---------- Station Info: Exit & Bridge Guide ----------
+// Same reasoning as Door Position/Coach Guide: no public, verified per-
+// station exit/landmark/FOB dataset exists, so this starts empty and only
+// grows from commuter reports (single fact per station, create-only - same
+// policy as door_positions/coach_layouts). Narrow-platform warnings are the
+// one exception that ships as fact from day one, limited to exactly the 3
+// stations with documented narrow-platform safety coverage (Currey Road,
+// Chinchpokli, Sandhurst Road) - not a guessed/blanket list.
+const NARROW_PLATFORM_STATIONS = new Set(["Currey Road", "Chinchpokli", "Sandhurst Road"]);
+
+function stationInfoDocId(station) {
+  return station.replace(/[^A-Za-z0-9_\-.~:@+]/g, "_");
+}
+
+async function fetchStationInfo(station) {
+  try {
+    const snap = await getDoc(doc(db, "station_info", stationInfoDocId(station)));
+    if (!snap.exists()) return null;
+    return snap.data();
+  } catch (e) {
+    return null;
+  }
+}
+
+async function submitStationInfo(station, fields) {
+  try {
+    await setDoc(doc(db, "station_info", stationInfoDocId(station)), { station, ...fields, updated_at: Date.now() });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function startStationInfoFlow() {
+  state.stationInfo = { query: "", page: 0, station: null, reporting: false };
+  renderStationInfoFlow();
+}
+
+async function renderStationInfoFlow() {
+  const si = state.stationInfo;
+  const exitToLines = () => { state.stationInfo = null; renderLinePicker(); };
+
+  if (!allLinesLoaded) {
+    render(`<p class="sub">${t().nextTrain}...</p>`);
+    await Promise.all(
+      ALL_LINE_KEYS.filter((l) => !state.allTrainsByLine[l]).map(async (l) => {
+        state.allTrainsByLine[l] = await loadLine(l);
+      })
+    );
+    allLinesLoaded = true;
+  }
+
+  if (si.station && si.reporting) {
+    render(
+      `<button class="back" id="back">&larr; ${t().reportBack}</button>
+       <h2>${t().exitGuideReportTitle}</h2>
+       <p class="sub">${displayName(si.station, state.lang)}</p>
+       <input type="text" id="west-input" class="search-box" placeholder="${t().exitGuideWestPlaceholder}" autocomplete="off" />
+       <input type="text" id="east-input" class="search-box" placeholder="${t().exitGuideEastPlaceholder}" autocomplete="off" />
+       <input type="text" id="fob-input" class="search-box" placeholder="${t().exitGuideFobPlaceholder}" autocomplete="off" />
+       <button class="btn" id="submit">${t().reportNext}</button>`,
+      () => {
+        document.getElementById("back").onclick = () => { si.reporting = false; renderStationInfoFlow(); };
+        document.getElementById("submit").onclick = async () => {
+          const west = document.getElementById("west-input").value.trim();
+          const east = document.getElementById("east-input").value.trim();
+          const fob = document.getElementById("fob-input").value.trim();
+          if (!west && !east && !fob) return;
+          render(`<p class="sub">...</p>`);
+          const fields = {};
+          if (west) fields.west_exit = west;
+          if (east) fields.east_exit = east;
+          if (fob) fields.fob_notes = fob;
+          const ok = await submitStationInfo(si.station, fields);
+          track("station_info_submitted", { station: si.station, ok });
+          render(
+            `<p>${ok ? t().reportThanks : t().reportFailed}</p>
+             <button class="btn" id="done">${t().reportBack}</button>`,
+            () => { document.getElementById("done").onclick = () => { si.reporting = false; renderStationInfoFlow(); }; }
+          );
+        };
+      }
+    );
+    return;
+  }
+
+  if (si.station) {
+    render(`<p class="sub">${t().nextTrain}...</p>`);
+    const info = await fetchStationInfo(si.station);
+    const narrow = NARROW_PLATFORM_STATIONS.has(si.station);
+    render(
+      `<button class="back" id="back">&larr; ${t().backWord}</button>
+       <h2>${displayName(si.station, state.lang)}</h2>
+       ${narrow ? `<p class="alert-banner" style="animation:none;cursor:default">${t().narrowPlatformWarning}</p>` : ""}
+       ${railOneCtaHtml()}
+       <h2>${t().exitGuideTitle}</h2>
+       ${info ? `<div class="route-box">
+           ${info.west_exit ? `<div class="route-row"><span>${t().westExitLabel}</span><span>${escapeHtml(info.west_exit)}</span></div>` : ""}
+           ${info.east_exit ? `<div class="route-row"><span>${t().eastExitLabel}</span><span>${escapeHtml(info.east_exit)}</span></div>` : ""}
+           ${info.fob_notes ? `<div class="route-row"><span>${t().fobLabel}</span><span>${escapeHtml(info.fob_notes)}</span></div>` : ""}
+         </div>` : `<p class="sub hint">${t().exitGuideEmpty}</p>`}
+       ${!info ? `<button class="back" id="report-exit-link" style="margin-top:4px">${t().exitGuideReportLink}</button>` : ""}
+       <button class="btn" id="restart">${t().newSearch}</button>`,
+      () => {
+        document.getElementById("back").onclick = () => { si.station = null; renderStationInfoFlow(); };
+        document.getElementById("restart").onclick = exitToLines;
+        const reportBtn = document.getElementById("report-exit-link");
+        if (reportBtn) reportBtn.onclick = () => { si.reporting = true; renderStationInfoFlow(); };
+        wireRailOneCta(() => renderStationInfoFlow());
+      }
+    );
+    return;
+  }
+
+  const stations = allStationsAnyLine();
+  const query = si.query || "";
+  const visible = query
+    ? stations.filter((n) => matchesQuery(n, query))
+    : stations.slice(si.page * PAGE_SIZE, si.page * PAGE_SIZE + PAGE_SIZE);
+  render(
+    `<button class="back" id="back">&larr; ${t().backWord}</button>
+     <h2>${t().stationInfoLink}</h2>
+     <input type="text" id="si-search" class="search-box" placeholder="${t().searchPlaceholder}"
+            autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
+     <div class="btn-list" id="stations"></div>`,
+    () => {
+      document.getElementById("back").onclick = exitToLines;
+      document.getElementById("stations").append(
+        ...visible.map((name) => {
+          const b = document.createElement("button");
+          b.className = "btn";
+          b.textContent = displayName(name, state.lang);
+          b.onclick = () => { si.station = name; renderStationInfoFlow(); };
+          return b;
+        })
+      );
+      document.getElementById("si-search").oninput = (e) => { si.query = e.target.value; renderStationInfoFlow(); };
+    }
+  );
+}
+
 // ---------- Door Position ----------
 // Unlike every other feature here, there is truly no data to start from -
 // not official, not derivable. A train's door side is a fixed physical fact
@@ -2056,7 +2371,10 @@ async function showResults(selectedIndex = 0) {
       const leg = best.legs[i];
       const legFrom = displayName(waypoints[i], state.lang);
       const legTo = displayName(waypoints[i + 1], state.lang);
-      sections.push(`<p class="sub">${changeLabel(lineNames[i])}: ${legFrom} &rarr; ${legTo}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
+      const interchangeBanner = i > 0
+        ? `<p class="sub" style="font-weight:700">🚂 ${legFrom} - ${t().interchangeSwitchTo(t().lineLabels[lineNames[i]] || changeLabel(lineNames[i]))}</p>`
+        : "";
+      sections.push(`${interchangeBanner}<p class="sub">${changeLabel(lineNames[i])}: ${legFrom} &rarr; ${legTo}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
       <div class="route-box">${await legRows(leg, lineNames[i])}</div>
       ${arriveLine(waypoints[i + 1], leg.alight_platform)}`);
     }
@@ -2114,6 +2432,7 @@ async function showResults(selectedIndex = 0) {
     `<button class="back" id="back">${t().searchAgain}</button>
      <div class="route-heading">
        <h2>${fromName} &rarr; ${toName}</h2>
+       <button class="star-btn" id="swap-btn" aria-label="${t().swapStations}" style="font-size:20px">🔄</button>
        <button class="star-btn ${saved ? "starred" : ""}" id="fav-toggle" aria-label="${saved ? t().savedRoute : t().saveRoute}">${saved ? "★" : "☆"}</button>
      </div>
      ${saved ? `<p class="sub saved-hint">${t().savedHint}</p>` : ""}
@@ -2126,6 +2445,7 @@ async function showResults(selectedIndex = 0) {
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
      ${fareBlock}
      ${coachGuideBlock}
+     ${railOneCtaHtml()}
      <button class="btn" id="restart">${t().newSearch}</button>
      <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
      <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
@@ -2137,6 +2457,13 @@ async function showResults(selectedIndex = 0) {
         document.getElementById(`door-link-${i + 1}`).onclick = () => startDoorFlow(lineNames[i], leg.direction, leg.route[0][0]);
       });
       document.getElementById("restart").onclick = renderLinePicker;
+      document.getElementById("swap-btn").onclick = () => {
+        const tmp = state.from;
+        state.from = state.to;
+        state.to = tmp;
+        track("swap_stations", {});
+        showResults();
+      };
       document.getElementById("fav-toggle").onclick = () => {
         toggleFavorite(state.from, state.to);
         showResults();
@@ -2144,6 +2471,7 @@ async function showResults(selectedIndex = 0) {
       document.getElementById("report-link").onclick = startReportFlow;
       document.getElementById("crowd-link").onclick = startCrowdFlow;
       document.getElementById("emergency-link").onclick = renderEmergencyContacts;
+      wireRailOneCta(() => showResults(bestIndex));
       plans.forEach((p, i) => {
         if (i === bestIndex) return;
         const altBtn = document.getElementById(`alt-${i}`);

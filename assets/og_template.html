@@ -1,0 +1,158 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .card {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    background: linear-gradient(135deg, #0f623d 0%, #0a4a2d 60%, #061f12 100%);
+    overflow: hidden;
+  }
+  .banner-photo {
+    position: absolute;
+    top: 0; left: 0;
+    width: 620px;
+    height: 630px;
+    object-fit: cover;
+    object-position: center;
+    filter: saturate(1.05);
+  }
+  .photo-fade {
+    position: absolute;
+    top: 0; left: 420px;
+    width: 220px;
+    height: 630px;
+    background: linear-gradient(to right, rgba(10,74,45,0) 0%, #0a4a2d 100%);
+  }
+  .yellow-stripe {
+    position: absolute;
+    left: 0; bottom: 0;
+    width: 1200px;
+    height: 10px;
+    background: #f5c518;
+  }
+  .content {
+    position: absolute;
+    top: 0; left: 600px;
+    width: 600px;
+    height: 630px;
+    padding: 48px 48px 40px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+  .title-en {
+    font-size: 28px;
+    font-weight: 800;
+    opacity: 0.85;
+    margin-bottom: 4px;
+  }
+  .title-hi {
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .tagline {
+    font-size: 19px;
+    font-weight: 600;
+    color: #f5c518;
+    margin-bottom: 26px;
+  }
+  .features {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin-bottom: 26px;
+  }
+  .feature {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .feature .emoji { font-size: 22px; width: 30px; text-align: center; }
+  .offline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.14);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 18px;
+    font-weight: 700;
+    width: fit-content;
+    margin-top: auto;
+  }
+  .phone-mock {
+    position: absolute;
+    right: 28px;
+    bottom: 28px;
+    width: 150px;
+    height: 230px;
+    background: #111;
+    border-radius: 20px;
+    border: 4px solid #333;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    padding: 10px 8px;
+  }
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: #f4f6f4;
+    border-radius: 10px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .phone-row {
+    background: #fff;
+    border-radius: 5px;
+    height: 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    font-size: 8px;
+    font-weight: 700;
+    color: #0f623d;
+  }
+  .phone-row.hero { background: #0f623d; color: #fff; height: 26px; font-size: 9px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="banner-photo" src="../icons/banner.jpg" />
+    <div class="photo-fade"></div>
+    <div class="yellow-stripe"></div>
+    <div class="content">
+      <div class="title-en">MUMBAIKAR YATRI</div>
+      <div class="title-hi">मंबईकर यात्री 🚆</div>
+      <div class="tagline">मुंबई लोकल ट्रेन का सच्चा साथी</div>
+      <div class="features">
+        <div class="feature"><span class="emoji">📍</span><span>Live GPS Track</span></div>
+        <div class="feature"><span class="emoji">🚪</span><span>Platform Side · 🚊 Coach Guide</span></div>
+        <div class="feature"><span class="emoji">🚫</span><span>Mega-Block Alerts</span></div>
+        <div class="feature"><span class="emoji">🎟️</span><span>RailONE Ticket Booking</span></div>
+      </div>
+      <div class="offline-badge">🌐 100% Offline Mode</div>
+    </div>
+    <div class="phone-mock">
+      <div class="phone-screen">
+        <div class="phone-row hero">🚆 मुंबईकर यात्री</div>
+        <div class="phone-row">Andheri → Bandra</div>
+        <div class="phone-row">00:18 → 00:32</div>
+        <div class="phone-row">⬅️ Left Side</div>
+        <div class="phone-row">🎟️ RailONE</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
