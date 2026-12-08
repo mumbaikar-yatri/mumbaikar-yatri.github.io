@@ -165,7 +165,7 @@ const UI_STRINGS = {
     railOneGuideText: "Show the QR ticket from the RailONE app at the station's ATVM/gate scanner, or at an ATVM counter, to travel paperless - no need to queue at the ticket window.",
     stationInfoLink: "🚉 Station Info & Tickets",
     narrowPlatformWarning: "⚠️ Narrow platform - take extra care, especially during peak hours.",
-    exitGuideTitle: "Exit & Bridge Guide", westExitLabel: "West Exit", eastExitLabel: "East Exit", fobLabel: "FOB / Bridges",
+    exitGuideTitle: "Exit & Bridge Guide", westExitLabel: "West Exit (पश्चिम)", eastExitLabel: "East Exit (पूर्व)", fobLabel: "FOB / Bridges",
     exitGuideEmpty: "Not reported yet for this station - be the first!",
     exitGuideReportLink: "Report exit/bridge info", exitGuideReportTitle: "Report exit & bridge info",
     exitGuideWestPlaceholder: "Roads, markets, auto/taxi stand near the West exit",
@@ -175,6 +175,22 @@ const UI_STRINGS = {
     crowdCheckinTitle: "How crowded is your train right now?",
     crowdSeated: "🟢 Seated / Easy", crowdStanding: "🟡 Standing / Moderate", crowdPacked: "🔴 Jam-Packed",
     crowdCheckinUpdated: (level, mins, count) => `🚆 Live Crowd: ${level} (updated ${mins} min ago by ${count} passenger${count === 1 ? "" : "s"})`,
+    doorOrientationNote: "Platform side is given facing the direction the train is travelling (ट्रेन चलने की दिशा में मुंह होने पर) 🚆",
+    hudEngine: "Engine / आगे ⬆️", hudBack: "Back / पीछे ⬇️",
+    compassEnable: "📱 Use my compass", compassFacingForward: (side) => `You're facing the engine - platform is on your ${side}.`,
+    compassFacingBack: (side) => `You're facing away from the engine - platform is on your ${side}.`,
+    compassUnavailable: "Compass not available on this device/browser - showing the standard reference below instead.",
+    left: "LEFT", right: "RIGHT",
+    fastBadge: "⚡ Fast", slowBadge: "🐢 Slow",
+    slowOnlyAlert: (station, stop) => `⚠️ SLOW TRAIN REQUIRED: ${station} is a slow-only station - fast trains skip it! Board a Slow local, or interchange at ${stop}.`,
+    upDirection: "⬆️ UP (towards CSMT / Churchgate)", downDirection: "⬇️ DOWN (towards the suburbs)",
+    allDirections: "All",
+    railOneGuideRadius: "You can generally book an unreserved ticket on RailONE within about 5 km of a station and travel paperless using the in-app QR code at the ATVM/gate scanner.",
+    interchangeGuideTitle: "🔀 Line Interchange Guide",
+    interchangeCheckBoard: "Platform numbers can change with ongoing construction - always check the station's live display board.",
+    interchangeDadarNote: "Western Railway platforms are numbered 1-7. Central Railway platforms were renumbered 8-14 in Dec 2023 (previously 1-6) - look for the new number on the board.",
+    testAlert: "🔔 Test Alert",
+    notificationApproaching: (station) => `Approaching ${station}! Prepare to deboard.`,
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -238,7 +254,7 @@ const UI_STRINGS = {
     railOneGuideText: "स्टेशन के ATVM/गेट स्कैनर पर या ATVM काउंटर पर RailONE ऐप का QR टिकट दिखाएं और बिना कागज़ के सफर करें - टिकट खिड़की पर लाइन लगाने की ज़रूरत नहीं।",
     stationInfoLink: "🚉 स्टेशन जानकारी और टिकट",
     narrowPlatformWarning: "⚠️ संकरा प्लेटफॉर्म - खासकर पीक आवर्स में सावधानी बरतें।",
-    exitGuideTitle: "निकास और पुल गाइड", westExitLabel: "वेस्ट एग्जिट", eastExitLabel: "ईस्ट एग्जिट", fobLabel: "FOB / पुल",
+    exitGuideTitle: "निकास और पुल गाइड", westExitLabel: "वेस्ट एग्जिट (पश्चिम)", eastExitLabel: "ईस्ट एग्जिट (पूर्व)", fobLabel: "FOB / पुल",
     exitGuideEmpty: "इस स्टेशन के लिए अभी जानकारी नहीं मिली - सबसे पहले आप बताएं!",
     exitGuideReportLink: "एग्जिट/पुल जानकारी भेजें", exitGuideReportTitle: "एग्जिट और पुल जानकारी भेजें",
     exitGuideWestPlaceholder: "वेस्ट एग्जिट के पास रोड, मार्केट, ऑटो/टैक्सी स्टैंड",
@@ -248,6 +264,22 @@ const UI_STRINGS = {
     crowdCheckinTitle: "अभी आपकी ट्रेन में कितनी भीड़ है?",
     crowdSeated: "🟢 बैठने की जगह / आराम से", crowdStanding: "🟡 खड़े होकर / मध्यम", crowdPacked: "🔴 पूरी तरह भरी हुई",
     crowdCheckinUpdated: (level, mins, count) => `🚆 लाइव भीड़: ${level} (${mins} मिनट पहले ${count} यात्रियों ने बताया)`,
+    doorOrientationNote: "प्लेटफॉर्म की साइड ट्रेन चलने की दिशा में मुंह होने पर बताई गई है 🚆",
+    hudEngine: "आगे ⬆️ (इंजन)", hudBack: "पीछे ⬇️",
+    compassEnable: "📱 मेरा कम्पास इस्तेमाल करें", compassFacingForward: (side) => `आपका मुंह इंजन की तरफ है - प्लेटफॉर्म आपकी ${side} तरफ है।`,
+    compassFacingBack: (side) => `आपका मुंह इंजन से उलटा है - प्लेटफॉर्म आपकी ${side} तरफ है।`,
+    compassUnavailable: "इस डिवाइस/ब्राउज़र पर कम्पास उपलब्ध नहीं है - नीचे दिया सामान्य संदर्भ देखें।",
+    left: "बायीं", right: "दायीं",
+    fastBadge: "⚡ फास्ट", slowBadge: "🐢 स्लो",
+    slowOnlyAlert: (station, stop) => `⚠️ स्लो ट्रेन ज़रूरी है: ${station} स्लो-ओनली स्टेशन है - फास्ट ट्रेनें यहां नहीं रुकतीं! स्लो लोकल पकड़ें, या ${stop} पर बदलें।`,
+    upDirection: "⬆️ अप (CSMT / चर्चगेट की तरफ)", downDirection: "⬇️ डाउन (उपनगरों की तरफ)",
+    allDirections: "सभी",
+    railOneGuideRadius: "आमतौर पर आप RailONE पर स्टेशन से लगभग 5 किमी के दायरे में अनरिज़र्व्ड टिकट बुक कर सकते हैं और ATVM/गेट स्कैनर पर ऐप के QR कोड से बिना कागज़ के सफर कर सकते हैं।",
+    interchangeGuideTitle: "🔀 लाइन इंटरचेंज गाइड",
+    interchangeCheckBoard: "निर्माण कार्य के चलते प्लेटफॉर्म नंबर बदल सकते हैं - हमेशा स्टेशन के लाइव डिस्प्ले बोर्ड पर देखें।",
+    interchangeDadarNote: "वेस्टर्न रेलवे के प्लेटफॉर्म 1-7 हैं। सेंट्रल रेलवे के प्लेटफॉर्म दिसंबर 2023 में बदलकर 8-14 हो गए हैं (पहले 1-6 थे) - बोर्ड पर नया नंबर देखें।",
+    testAlert: "🔔 टेस्ट अलर्ट",
+    notificationApproaching: (station) => `${station} आने वाला है! उतरने की तैयारी करें।`,
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -311,7 +343,7 @@ const UI_STRINGS = {
     railOneGuideText: "स्टेशनच्या ATVM/गेट स्कॅनरवर किंवा ATVM काउंटरवर RailONE अ‍ॅपचा QR तिकीट दाखवा आणि विनाकागद प्रवास करा - तिकीट खिडकीवर रांगेची गरज नाही.",
     stationInfoLink: "🚉 स्टेशन माहिती आणि तिकीट",
     narrowPlatformWarning: "⚠️ अरुंद प्लॅटफॉर्म - विशेषतः गर्दीच्या वेळी काळजी घ्या.",
-    exitGuideTitle: "एक्झिट आणि पूल गाइड", westExitLabel: "वेस्ट एक्झिट", eastExitLabel: "ईस्ट एक्झिट", fobLabel: "FOB / पूल",
+    exitGuideTitle: "एक्झिट आणि पूल गाइड", westExitLabel: "वेस्ट एक्झिट (पश्चिम)", eastExitLabel: "ईस्ट एक्झिट (पूर्व)", fobLabel: "FOB / पूल",
     exitGuideEmpty: "या स्टेशनसाठी अजून माहिती नाही - सर्वप्रथम तुम्ही सांगा!",
     exitGuideReportLink: "एक्झिट/पूल माहिती पाठवा", exitGuideReportTitle: "एक्झिट आणि पूल माहिती पाठवा",
     exitGuideWestPlaceholder: "वेस्ट एक्झिटजवळ रस्ते, मार्केट, ऑटो/टॅक्सी स्टँड",
@@ -321,6 +353,22 @@ const UI_STRINGS = {
     crowdCheckinTitle: "सध्या तुमच्या ट्रेनमध्ये किती गर्दी आहे?",
     crowdSeated: "🟢 बसायला जागा / सोपे", crowdStanding: "🟡 उभे राहून / मध्यम", crowdPacked: "🔴 पूर्ण भरलेली",
     crowdCheckinUpdated: (level, mins, count) => `🚆 लाइव्ह गर्दी: ${level} (${mins} मिनिटांपूर्वी ${count} प्रवाशांनी सांगितले)`,
+    doorOrientationNote: "प्लॅटफॉर्मची बाजू ट्रेन चालण्याच्या दिशेने तोंड केल्यावर दिली आहे 🚆",
+    hudEngine: "पुढे ⬆️ (इंजिन)", hudBack: "मागे ⬇️",
+    compassEnable: "📱 माझा कंपास वापरा", compassFacingForward: (side) => `तुमचे तोंड इंजिनकडे आहे - प्लॅटफॉर्म तुमच्या ${side} बाजूला आहे.`,
+    compassFacingBack: (side) => `तुमचे तोंड इंजिनच्या उलट आहे - प्लॅटफॉर्म तुमच्या ${side} बाजूला आहे.`,
+    compassUnavailable: "या डिव्हाइस/ब्राउझरवर कंपास उपलब्ध नाही - खाली दिलेला नेहमीचा संदर्भ पाहा.",
+    left: "डावी", right: "उजवी",
+    fastBadge: "⚡ फास्ट", slowBadge: "🐢 स्लो",
+    slowOnlyAlert: (station, stop) => `⚠️ स्लो ट्रेन आवश्यक: ${station} हे स्लो-ओन्ली स्टेशन आहे - फास्ट ट्रेन इथे थांबत नाहीत! स्लो लोकल पकडा, किंवा ${stop} येथे बदला.`,
+    upDirection: "⬆️ अप (CSMT / चर्चगेटकडे)", downDirection: "⬇️ डाउन (उपनगराकडे)",
+    allDirections: "सर्व",
+    railOneGuideRadius: "साधारणपणे तुम्ही RailONE वर स्टेशनपासून सुमारे 5 किमीच्या परिसरात अनरिझर्व्ह्ड तिकीट बुक करू शकता आणि ATVM/गेट स्कॅनरवर अ‍ॅपच्या QR कोडने विनाकागद प्रवास करू शकता.",
+    interchangeGuideTitle: "🔀 लाइन इंटरचेंज गाइड",
+    interchangeCheckBoard: "बांधकामामुळे प्लॅटफॉर्म क्रमांक बदलू शकतात - नेहमी स्टेशनच्या लाइव्ह डिस्प्ले बोर्डवर पाहा.",
+    interchangeDadarNote: "वेस्टर्न रेल्वेचे प्लॅटफॉर्म 1-7 आहेत. सेंट्रल रेल्वेचे प्लॅटफॉर्म डिसेंबर 2023 मध्ये बदलून 8-14 झाले (आधी 1-6 होते) - बोर्डवर नवा क्रमांक पाहा.",
+    testAlert: "🔔 टेस्ट अलर्ट",
+    notificationApproaching: (station) => `${station} जवळ येत आहे! उतरण्याची तयारी करा.`,
   },
 };
 
@@ -1091,14 +1139,21 @@ function stopArrivalAlert() {
   arrivalAlert.alerted = false;
 }
 
+function notifyApproaching(stationLabel) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try { new Notification(t().notificationApproaching(stationLabel)); } catch (e) { /* ignore */ }
+}
+
 function triggerArrivalAlert() {
   if (arrivalAlert.alerted) return;
   arrivalAlert.alerted = true;
   track("arrival_alert_triggered", { station: arrivalAlert.station });
-  if (navigator.vibrate) navigator.vibrate([500, 300, 500]);
+  const stationLabel = displayName(arrivalAlert.station, state.lang);
+  if (navigator.vibrate) navigator.vibrate([1000, 500, 1000]);
   playAlarmBeep();
+  notifyApproaching(stationLabel);
   arrivalAlert.intervalId = setInterval(() => {
-    if (navigator.vibrate) navigator.vibrate([500, 300, 500]);
+    if (navigator.vibrate) navigator.vibrate([1000, 500, 1000]);
     playAlarmBeep();
   }, 4000);
   const resumeIndex = arrivalAlert.resumeIndex;
@@ -1140,6 +1195,17 @@ async function startArrivalAlert(station, resumeIndex) {
   return true;
 }
 
+// One-shot preview for a commuter to check beep/vibration/notification work
+// on their device before trusting the real GPS-triggered version - doesn't
+// start a geolocation watch at all, so dismissing it is a plain stopArrivalAlert().
+function testArrivalAlert(station, resumeIndex) {
+  stopArrivalAlert();
+  arrivalAlert.station = station;
+  arrivalAlert.resumeIndex = resumeIndex;
+  track("arrival_alert_test", { station });
+  triggerArrivalAlert();
+}
+
 // ---------- Live Journey mode ----------
 // Marks stations "passed" by nearest-GPS-fix among just this route's own stops
 // (never the full ~130-station list) so a fix taken near a parallel line's
@@ -1147,17 +1213,40 @@ async function startArrivalAlert(station, resumeIndex) {
 // moves forward on its own; "I am here" is the deliberate exception, for a
 // tunnel/signal gap where GPS hasn't caught up with where the commuter knows
 // they actually are.
-const liveJourney = { watchId: null, stations: [], currentIndex: -1, lastFix: null, speedKmh: null, resumeIndex: 0, trainId: null, crowdCache: null, crowdCacheAt: 0 };
+const liveJourney = { watchId: null, stations: [], currentIndex: -1, lastFix: null, speedKmh: null, resumeIndex: 0, trainId: null, crowdCache: null, crowdCacheAt: 0, wakeLock: null, compassText: null };
 
-function buildJourneyStations(best, coordsMap) {
+// Keeps the screen on while Journey Mode runs, so GPS tracking doesn't pause
+// when the phone auto-locks - browsers release the lock whenever the tab
+// goes hidden regardless, so this re-acquires it on visibilitychange too.
+async function requestJourneyWakeLock() {
+  if (!("wakeLock" in navigator)) return;
+  try {
+    liveJourney.wakeLock = await navigator.wakeLock.request("screen");
+  } catch (e) { /* not available right now (e.g. low battery mode) - journey still works, screen just may sleep */ }
+}
+
+async function releaseJourneyWakeLock() {
+  if (liveJourney.wakeLock) {
+    try { await liveJourney.wakeLock.release(); } catch (e) { /* ignore */ }
+    liveJourney.wakeLock = null;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && liveJourney.watchId != null && !liveJourney.wakeLock) {
+    requestJourneyWakeLock();
+  }
+});
+
+function buildJourneyStations(best, coordsMap, lineNames) {
   const seen = new Set();
   const stations = [];
-  best.legs.forEach((leg) => {
+  best.legs.forEach((leg, i) => {
     leg.route.forEach(([name, time]) => {
       if (seen.has(name)) return;
       seen.add(name);
       const c = coordsMap[name];
-      stations.push({ name, time, lat: c ? c.lat : null, lon: c ? c.lon : null });
+      stations.push({ name, time, lat: c ? c.lat : null, lon: c ? c.lon : null, line: lineNames[i], direction: leg.direction });
     });
   });
   return stations;
@@ -1183,6 +1272,9 @@ function stopLiveJourney() {
   liveJourney.trainId = null;
   liveJourney.crowdCache = null;
   liveJourney.crowdCacheAt = 0;
+  liveJourney.compassText = null;
+  stopCompassWatch();
+  releaseJourneyWakeLock();
 }
 
 const CROWD_CHECKIN_WINDOW_MS = 20 * 60 * 1000;
@@ -1260,9 +1352,18 @@ async function renderLiveJourney() {
     ? t().crowdCheckinUpdated(crowdCheckinLevelLabel(latest.level), Math.max(0, Math.round((Date.now() - latest.created_at) / 60000)), checkins.length)
     : "";
 
+  const upcoming = liveJourney.stations[Math.max(liveJourney.currentIndex, 0) + 1] || liveJourney.stations[liveJourney.currentIndex];
+  const upcomingSide = upcoming && upcoming.line ? await fetchDoorSide(upcoming.line, upcoming.direction, upcoming.name) : null;
+  const hudBlock = upcomingSide
+    ? `${trainDirectionHudHtml(upcomingSide)}<p class="sub">${t().doorOrientationNote}</p>
+       <button class="back" id="compass-enable" style="margin-top:-6px">${t().compassEnable}</button>
+       ${liveJourney.compassText ? `<p class="compass-note">${liveJourney.compassText}</p>` : ""}`
+    : "";
+
   render(
     `<h2>🚀 ${displayName(state.from, state.lang)} &rarr; ${displayName(state.to, state.lang)}</h2>
      <p class="sub">${liveJourney.speedKmh != null ? t().journeySpeed(liveJourney.speedKmh.toFixed(0)) : ""} &middot; ${etaLine}</p>
+     ${hudBlock}
      ${crowdSummary ? `<p class="sub">${crowdSummary}</p>` : ""}
      ${liveJourney.trainId ? `<p class="sub" style="margin-bottom:6px">${t().crowdCheckinTitle}</p>
      <div class="route-pair">
@@ -1296,6 +1397,18 @@ async function renderLiveJourney() {
           };
         });
       }
+      const compassBtn = document.getElementById("compass-enable");
+      if (compassBtn && upcoming && upcomingSide) {
+        compassBtn.onclick = () => {
+          const next = liveJourney.stations[(liveJourney.currentIndex < 0 ? 0 : liveJourney.currentIndex) + 1];
+          if (!next || next.lat == null || !liveJourney.lastFix) { liveJourney.compassText = t().compassUnavailable; renderLiveJourney(); return; }
+          const bearing = bearingDeg(liveJourney.lastFix.lat, liveJourney.lastFix.lon, next.lat, next.lon);
+          startCompassWatch(bearing, upcomingSide, (text) => {
+            liveJourney.compassText = text || t().compassUnavailable;
+            renderLiveJourney();
+          });
+        };
+      }
     },
     { bar: false }
   );
@@ -1328,15 +1441,16 @@ function handleJourneyFix(pos) {
   renderLiveJourney();
 }
 
-function startLiveJourney(best, bestIndex, coordsMap) {
+function startLiveJourney(best, bestIndex, coordsMap, lineNames) {
   stopArrivalAlert();
   stopLiveJourney();
-  liveJourney.stations = buildJourneyStations(best, coordsMap);
+  liveJourney.stations = buildJourneyStations(best, coordsMap, lineNames || (best.changes ? best.lines : [best.line]));
   liveJourney.currentIndex = 0;
   liveJourney.resumeIndex = bestIndex;
   liveJourney.trainId = best.legs[0].train_id;
   track("journey_mode_started", { from: state.from, to: state.to });
   renderLiveJourney();
+  requestJourneyWakeLock();
   if ("geolocation" in navigator) {
     liveJourney.watchId = navigator.geolocation.watchPosition(handleJourneyFix, () => {}, {
       enableHighAccuracy: true, maximumAge: 5000,
@@ -1810,7 +1924,7 @@ function platformGuidePhrase(r) {
 }
 
 function startMapFlow() {
-  state.map = { query: "", page: 0 };
+  state.map = { query: "", page: 0, dirFilter: null };
   renderMapFlow();
 }
 
@@ -1829,19 +1943,30 @@ async function renderMapFlow() {
   }
 
   if (mp.station) {
-    const guide = stationPlatformGuide(mp.station);
+    const fullGuide = stationPlatformGuide(mp.station);
+    const guide = mp.dirFilter ? fullGuide.filter((r) => r.direction === mp.dirFilter) : fullGuide;
     const rows = guide.length
       ? guide.map((r) => `<div class="route-row"><span>${changeLabel(r.line)} ${directionLabel(r.line, r.direction)}</span><span>${platformGuidePhrase(r)}</span></div>`).join("")
       : `<div class="route-row">No platform data available for ${displayName(mp.station, state.lang)} yet.</div>`;
+    const dirBtn = (dir, label) => `<button class="coach-toggle-btn ${mp.dirFilter === dir ? "active" : ""}" id="dir-${dir || "all"}">${label}</button>`;
     render(
       `<button class="back" id="back">&larr; ${t().backWord}</button>
        <h2>${displayName(mp.station, state.lang)}</h2>
+       ${interchangeGuideHtml(mp.station)}
+       <div class="coach-toggle">
+         ${dirBtn(null, t().allDirections)}
+         ${dirBtn("up", t().upDirection)}
+         ${dirBtn("down", t().downDirection)}
+       </div>
        <div class="route-box">${rows}</div>
        <p class="sub">Based on how often each platform shows up in the timetable data - not an official diagram, and can change day to day.</p>
        <button class="btn" id="restart">${t().newSearch}</button>`,
       () => {
         document.getElementById("back").onclick = () => { mp.station = null; renderMapFlow(); };
         document.getElementById("restart").onclick = exitToLines;
+        [null, "up", "down"].forEach((dir) => {
+          document.getElementById(`dir-${dir || "all"}`).onclick = () => { mp.dirFilter = dir; renderMapFlow(); };
+        });
       }
     );
     return;
@@ -1878,6 +2003,90 @@ function changeLabel(line) {
   return (t().lineLabels[line] || line).replace(/\s*(Line|लाइन|लाईन)\s*$/i, "");
 }
 
+// ---------- Fast/Slow station classification ----------
+// Derived straight from each line's own timetable data (which stations a
+// "Fast"-type train's stops actually include) rather than a hand-typed
+// list - Harbour/Uran run no Fast service at all, and a few Central Fast
+// trains go all-stops past Thane, so a manual station list would have
+// drifted from what the schedule data actually says on day one.
+let lineStationTypeCache = {};
+
+function lineStationTypeSets(line) {
+  if (lineStationTypeCache[line]) return lineStationTypeCache[line];
+  const trains = (state.allTrainsByLine || {})[line];
+  if (!trains) return { fastStations: new Set(), slowOnly: new Set() };
+  const fastStations = new Set();
+  const allStations = new Set();
+  trains.forEach((tr) => {
+    Object.keys(tr.stops).forEach((name) => {
+      allStations.add(name);
+      if (tr.type === "Fast") fastStations.add(name);
+    });
+  });
+  const slowOnly = new Set([...allStations].filter((n) => !fastStations.has(n)));
+  const result = { fastStations, slowOnly };
+  lineStationTypeCache[line] = result;
+  return result;
+}
+
+function nearestFastStopBefore(routeNames, fastStations) {
+  for (let i = routeNames.length - 1; i >= 0; i--) {
+    if (fastStations.has(routeNames[i])) return routeNames[i];
+  }
+  return null;
+}
+
+function slowOnlyAlertHtml(lastLine, lastLegRoute, destination) {
+  const { fastStations, slowOnly } = lineStationTypeSets(lastLine);
+  if (fastStations.size === 0 || !slowOnly.has(destination)) return "";
+  const routeNames = lastLegRoute.map(([name]) => name);
+  const nearestFast = nearestFastStopBefore(routeNames, fastStations);
+  if (!nearestFast) return "";
+  return `<div class="alert-banner" style="cursor:default">${t().slowOnlyAlert(displayName(destination, state.lang), displayName(nearestFast, state.lang))}</div>`;
+}
+
+function trainTypeBadgeHtml(type) {
+  if (type === "Fast") return ` <span class="type-badge type-fast">${t().fastBadge}</span>`;
+  if (type === "Slow") return ` <span class="type-badge type-slow">${t().slowBadge}</span>`;
+  return "";
+}
+
+// ---------- Interchange line/platform guide ----------
+// Grouped from the app's own line data (two stations share a group only if
+// both line files actually list that station), not a hand-picked list -
+// WebSearch while building this turned up that Dadar's Central platforms
+// were renumbered 8-14 in Dec 2023 (the obvious "1-6" guess would already
+// have been wrong), and Kurla's platforms 7/8 are literally being
+// demolished for new line construction right now, so no other station gets
+// a specific platform number here - only the stable, documented facts.
+const INTERCHANGE_GROUPS = [
+  { key: "western_harbour", lines: ["western", "harbour"], stations: ["Andheri", "Bandra", "Goregaon", "Jogeshwari", "Khar Road", "Mahim Junction", "Ram Mandir", "Santacruz", "Vile Parle"] },
+  { key: "central_harbour", lines: ["central", "harbour"], stations: ["Chhatrapati Shivaji Maharaj Terminus", "Kurla", "Masjid", "Sandhurst Road"] },
+  { key: "central_western", lines: ["central", "western"], stations: ["Dadar"] },
+  { key: "harbour_uran", lines: ["harbour", "uran"], stations: ["CBD Belapur", "Nerul", "Seawoods Darave"] },
+];
+
+function interchangeGroupsForStation(station) {
+  return INTERCHANGE_GROUPS.filter((g) => g.stations.includes(station));
+}
+
+// No blanket "same platform" claim here even for the Western/Harbour group,
+// which shares a corridor - this app's own crowdsourced platform guide
+// (stationPlatformGuide) shows different typical platforms for Harbour vs
+// Western at a station like Andheri, so stating "no walk needed" as fact
+// would contradict the app's own data. Only Dadar's documented Dec 2023
+// renumbering is stated as fact; everything else points at the live board.
+function interchangeGuideHtml(station) {
+  const groups = interchangeGroupsForStation(station);
+  if (!groups.length) return "";
+  const rows = groups.map((g) => {
+    const lineText = g.lines.map((l) => t().lineLabels[l] || l).join(" ⇄ ");
+    const extra = station === "Dadar" ? t().interchangeDadarNote : t().interchangeCheckBoard;
+    return `<div class="route-row"><span>${lineText}</span></div><p class="sub" style="margin-top:-6px">${extra}</p>`;
+  }).join("");
+  return `<h2>${t().interchangeGuideTitle}</h2><div class="route-box">${rows}</div>`;
+}
+
 // ---------- RailONE ticket booking ----------
 // RailONE (org.cris.aikyam / App Store id6473384334, both verified live on
 // Google Play / the App Store) replaced UTS on Mobile - these are the real
@@ -1887,22 +2096,23 @@ function changeLabel(line) {
 const RAILONE_ANDROID_URL = "https://play.google.com/store/apps/details?id=org.cris.aikyam";
 const RAILONE_IOS_URL = "https://apps.apple.com/in/app/railone/id6473384334";
 
+// market:// opens the Play Store app directly on a real Android device, but
+// has no web fallback if it fails to resolve (unlike an intent:// URI) - so
+// the plain https Play Store link is always shown too, not just on desktop,
+// as a link that's guaranteed to work everywhere.
 function railOneLinkUrl() {
   const ua = navigator.userAgent || "";
+  if (/android/i.test(ua)) return "market://details?id=org.cris.aikyam";
   if (/iphone|ipad|ipod/i.test(ua) && !window.MSStream) return RAILONE_IOS_URL;
   return RAILONE_ANDROID_URL;
 }
 
 function railOneCtaHtml() {
-  const ua = navigator.userAgent || "";
-  const isAndroid = /android/i.test(ua);
-  const isiOS = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
-  const showBoth = !isAndroid && !isiOS;
   return `<a class="btn btn-primary" id="railone-cta" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${t().railOneCta}</a>
-  ${showBoth ? `<p class="sub" style="margin-top:-10px">
+  <p class="sub" style="margin-top:-10px">
      <a href="${RAILONE_ANDROID_URL}" target="_blank" rel="noopener">Android</a> &middot;
      <a href="${RAILONE_IOS_URL}" target="_blank" rel="noopener">iOS</a>
-   </p>` : ""}
+   </p>
   <p class="sub">${t().railOneNote}</p>
   <button class="back" id="railone-guide-link" style="margin-top:-6px">${t().railOneGuideLink}</button>`;
 }
@@ -1919,6 +2129,7 @@ function renderRailOneGuide(onBack) {
     `<button class="back" id="back">&larr; ${t().backWord}</button>
      <h2>${t().railOneGuideLink}</h2>
      <p class="sub">${t().railOneGuideText}</p>
+     <p class="sub">${t().railOneGuideRadius}</p>
      <a class="btn btn-primary" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${t().railOneCta}</a>`,
     () => { document.getElementById("back").onclick = onBack; }
   );
@@ -2019,6 +2230,7 @@ async function renderStationInfoFlow() {
        <h2>${displayName(si.station, state.lang)}</h2>
        ${narrow ? `<p class="alert-banner" style="animation:none;cursor:default">${t().narrowPlatformWarning}</p>` : ""}
        ${railOneCtaHtml()}
+       ${interchangeGuideHtml(si.station)}
        <h2>${t().exitGuideTitle}</h2>
        ${info ? `<div class="route-box">
            ${info.west_exit ? `<div class="route-row"><span>${t().westExitLabel}</span><span>${escapeHtml(info.west_exit)}</span></div>` : ""}
@@ -2129,6 +2341,90 @@ async function doorBadge(line, leg) {
   const side = await fetchDoorSide(line, leg.direction, source);
   if (!side) return "";
   return ` &middot; Doors: ${doorSideLabel(side)}`;
+}
+
+// ---------- Train-direction HUD ----------
+// A reported door side only means something once you know which way is
+// "forward" - this schematic plus doorOrientationNote spell that out instead
+// of leaving "Left/Right" to be read against wherever the passenger happens
+// to be sitting.
+function trainDirectionHudHtml(side) {
+  const leftActive = side === "left" || side === "both";
+  const rightActive = side === "right" || side === "both";
+  return `<div class="train-hud">
+    <div class="train-hud-top">${t().hudEngine}</div>
+    <div class="train-hud-row">
+      <span class="train-hud-side ${leftActive ? "active" : ""}">⬅️</span>
+      <span class="train-hud-car">🚃🚃🚃</span>
+      <span class="train-hud-side ${rightActive ? "active" : ""}">➡️</span>
+    </div>
+    <div class="train-hud-bottom">${t().hudBack}</div>
+  </div>`;
+}
+
+// ---------- Device compass vs. train heading ----------
+// Best-effort only: deviceorientation heading is frequently unavailable or
+// unreliable (needs a user-gesture permission prompt on iOS, needs HTTPS,
+// and gives no usable reading at all indoors on many Android phones), so
+// this always keeps the static doorOrientationNote/HUD visible and only
+// adds the dynamic line on top of it when a real reading comes through -
+// it never replaces the fallback.
+function bearingDeg(lat1, lon1, lat2, lon2) {
+  const toRad = (d) => (d * Math.PI) / 180;
+  const y = Math.sin(toRad(lon2 - lon1)) * Math.cos(toRad(lat2));
+  const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+    Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lon2 - lon1));
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
+function flipSide(side) {
+  if (side === "left") return "right";
+  if (side === "right") return "left";
+  return side;
+}
+
+const compassWatch = { handler: null, lastResult: null };
+
+function stopCompassWatch() {
+  if (compassWatch.handler) window.removeEventListener("deviceorientation", compassWatch.handler);
+  compassWatch.handler = null;
+  compassWatch.lastResult = null;
+}
+
+// trainBearing: degrees, the train's current direction of travel.
+// knownSide: the door side as reported facing the engine (the documented reference).
+// onUpdate(text|null): called whenever the live reading changes.
+function startCompassWatch(trainBearing, knownSide, onUpdate) {
+  stopCompassWatch();
+  if (trainBearing == null || !knownSide || typeof DeviceOrientationEvent === "undefined") {
+    onUpdate(null);
+    return;
+  }
+  const requestPerm = typeof DeviceOrientationEvent.requestPermission === "function"
+    ? DeviceOrientationEvent.requestPermission()
+    : Promise.resolve("granted");
+  requestPerm.then((perm) => {
+    if (perm !== "granted") { onUpdate(null); return; }
+    compassWatch.handler = (e) => {
+      const heading = e.webkitCompassHeading != null ? e.webkitCompassHeading
+        : e.absolute && e.alpha != null ? (360 - e.alpha) % 360
+        : null;
+      if (heading == null) { onUpdate(null); return; }
+      // Angular distance between where the phone faces and the train's own
+      // bearing: near 0 = facing the same way the train is moving (facing
+      // the engine), near 180 = facing the back.
+      const rawDiff = ((heading - trainBearing) % 360 + 360) % 360;
+      const diff = rawDiff > 180 ? 360 - rawDiff : rawDiff;
+      const facingForward = diff < 90;
+      const side = facingForward ? knownSide : flipSide(knownSide);
+      const sideLabel = side === "left" ? t().left : side === "right" ? t().right : "";
+      if (!sideLabel) { onUpdate(null); return; }
+      const text = facingForward ? t().compassFacingForward(sideLabel) : t().compassFacingBack(sideLabel);
+      compassWatch.lastResult = text;
+      onUpdate(text);
+    };
+    window.addEventListener("deviceorientation", compassWatch.handler);
+  }).catch(() => onUpdate(null));
 }
 
 function startDoorFlow(line, direction, station) {
@@ -2357,10 +2653,17 @@ async function showResults(selectedIndex = 0) {
   const bestIndex = selectedIndex >= 0 && selectedIndex < plans.length ? selectedIndex : 0;
   const best = plans[bestIndex];
   const lineNames = best.changes ? best.lines : [best.line];
+  let anyDoorKnown = false;
+  const legHud = async (line, leg) => {
+    const side = await fetchDoorSide(line, leg.direction, leg.route[0][0]);
+    if (!side) return "";
+    anyDoorKnown = true;
+    return trainDirectionHudHtml(side);
+  };
   let mainBlock;
   if (best.changes === 0) {
     const leg = best.legs[0];
-    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p><div class="route-box">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
+    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}${trainTypeBadgeHtml(leg.type)}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p>${await legHud(lineNames[0], leg)}<div class="route-box">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
   } else {
     const interchanges = best.interchanges || [best.interchange];
     const waypoints = [state.from, ...interchanges, state.to];
@@ -2374,12 +2677,15 @@ async function showResults(selectedIndex = 0) {
       const interchangeBanner = i > 0
         ? `<p class="sub" style="font-weight:700">🚂 ${legFrom} - ${t().interchangeSwitchTo(t().lineLabels[lineNames[i]] || changeLabel(lineNames[i]))}</p>`
         : "";
-      sections.push(`${interchangeBanner}<p class="sub">${changeLabel(lineNames[i])}: ${legFrom} &rarr; ${legTo}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
-      <div class="route-box">${await legRows(leg, lineNames[i])}</div>
+      sections.push(`${interchangeBanner}<p class="sub">${changeLabel(lineNames[i])}: ${legFrom} &rarr; ${legTo}${trainTypeBadgeHtml(leg.type)}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
+      ${await legHud(lineNames[i], leg)}<div class="route-box">${await legRows(leg, lineNames[i])}</div>
       ${arriveLine(waypoints[i + 1], leg.alight_platform)}`);
     }
     mainBlock = `<p class="sub">${best.changes} change${plural}, via ${viaText}:</p>${sections.join("")}`;
   }
+  const doorOrientationBlock = anyDoorKnown ? `<p class="sub">${t().doorOrientationNote}</p>` : "";
+  const lastLeg = best.legs[best.legs.length - 1];
+  const slowOnlyBanner = slowOnlyAlertHtml(lineNames[lineNames.length - 1], lastLeg.route, state.to);
 
   // Clickable, not just informational: tapping an alternate re-runs this
   // same screen with that plan promoted to "best" instead, so "via Dadar"
@@ -2439,9 +2745,12 @@ async function showResults(selectedIndex = 0) {
      ${isNextDay ? `<p class="sub next-day-note">${t().nextDayNote}</p>` : ""}
      ${hasDestCoords ? `<button class="btn btn-primary journey-start-btn" id="journey-start">${t().startJourney}</button>
      <button class="btn ${alertActive ? "btn-primary" : ""}" id="arrival-alert-toggle">${alertActive ? t().alertStop : t().alertOnArrival}</button>
+     <button class="back" id="test-alert-link" style="margin-top:-4px">${t().testAlert}</button>
      ${alertActive ? `<p class="sub">${t().alertWatching(toName)}</p>` : ""}` : ""}
      ${alertsBlock}
+     ${slowOnlyBanner}
      ${mainBlock}
+     ${doorOrientationBlock}
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
      ${fareBlock}
      ${coachGuideBlock}
@@ -2483,12 +2792,21 @@ async function showResults(selectedIndex = 0) {
           if (arrivalAlert.station === state.to) {
             stopArrivalAlert();
           } else {
+            // Request Notification permission here, inside a real click -
+            // asking for it later from a geolocation callback (no user
+            // gesture) gets silently ignored by some browsers.
+            if ("Notification" in window && Notification.permission === "default") {
+              try { await Notification.requestPermission(); } catch (e) { /* ignore */ }
+            }
             await startArrivalAlert(state.to, bestIndex);
           }
           showResults(bestIndex);
         };
+        document.getElementById("test-alert-link").onclick = () => {
+          testArrivalAlert(state.to, bestIndex);
+        };
         document.getElementById("journey-start").onclick = () => {
-          startLiveJourney(best, bestIndex, stationCoordsMap);
+          startLiveJourney(best, bestIndex, stationCoordsMap, lineNames);
         };
       }
     }
