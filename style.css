@@ -6,6 +6,47 @@
   --text: #1a1a1a;
   --muted: #6b7a73;
   --card: #ffffff;
+  --card-border: #e2e8f0;
+
+  /* Official-ish rail corridor colors, used to color-code a leg's line at a
+     glance (route-box left accent, line badges) without touching the app's
+     own green/maroon brand palette used for primary actions. */
+  --wr: #dc2626; --wr-tint: #fee2e2;
+  --cr: #2563eb; --cr-tint: #dbeafe;
+  --hr: #059669; --hr-tint: #d1fae5;
+  --ur: #d97706; --ur-tint: #fef3c7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --text: #e8edf3;
+    --muted: #94a3b8;
+    --card: #1b2638;
+    --card-border: #2c3a52;
+    --wr-tint: #3f1d1d; --cr-tint: #1c2d4d; --hr-tint: #123a2d; --ur-tint: #402c0c;
+  }
+}
+
+.line-western { --line: var(--wr); --line-tint: var(--wr-tint); }
+.line-central { --line: var(--cr); --line-tint: var(--cr-tint); }
+.line-harbour { --line: var(--hr); --line-tint: var(--hr-tint); }
+.line-uran { --line: var(--ur); --line-tint: var(--ur-tint); }
+
+.line-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  vertical-align: middle;
+  background: var(--line-tint);
+  color: var(--line);
+}
+
+.route-box.line-western, .route-box.line-central, .route-box.line-harbour, .route-box.line-uran {
+  border-left: 4px solid var(--line);
 }
 
 * { box-sizing: border-box; }
@@ -100,7 +141,7 @@ h2 {
   padding: 14px 16px;
   font-size: 16px;
   border: 2px solid var(--green);
-  border-radius: 10px;
+  border-radius: 14px;
   margin-bottom: 14px;
   background: var(--card);
   color: var(--text);
@@ -132,12 +173,12 @@ h2 {
   width: 48px;
   min-height: 48px;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--card);
   color: var(--muted);
   font-size: 18px;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .remove-btn:active {
@@ -201,7 +242,7 @@ h2 {
   color: #7a1a00;
   background: #ffe3cc;
   border: 2px solid #e65100;
-  border-radius: 10px;
+  border-radius: 14px;
   cursor: pointer;
   animation: alert-pulse 1.6s ease-in-out infinite;
 }
@@ -241,7 +282,7 @@ h2 {
   min-height: 48px;
   background: #fffbea;
   border: 2px dashed var(--yellow);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 14px 16px;
   margin-bottom: 12px;
   font-size: 15px;
@@ -267,11 +308,11 @@ h2 {
   padding: 15px 16px;
   font-size: 16px;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--card);
   color: var(--text);
   text-align: left;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   cursor: pointer;
 }
 
@@ -320,7 +361,7 @@ h2 {
   border: none;
   border-radius: 8px;
   background: var(--card);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   cursor: pointer;
 }
 
@@ -331,10 +372,10 @@ h2 {
 
 .route-box {
   background: var(--card);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 10px 14px;
   margin-bottom: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .route-row {
@@ -378,10 +419,10 @@ h2 {
 
 .coach-guide {
   background: var(--card);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 10px 14px;
   margin: 10px 0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
 .coach-guide summary {
@@ -602,10 +643,10 @@ h2 {
   align-items: center;
   gap: 2px;
   background: var(--card);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 8px 10px;
   margin: 6px 0 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   font-size: 12px;
   color: var(--muted);
   max-width: 220px;
@@ -650,6 +691,8 @@ h2 {
 
 .type-fast { background: #fde6cc; color: #8a4b00; }
 .type-slow { background: #dcebff; color: #0b4f9c; }
+.type-ac { background: #cffafe; color: #155e75; }
+.type-local { background: #e2e8f0; color: #475569; }
 
 .exit-toast {
   position: fixed;

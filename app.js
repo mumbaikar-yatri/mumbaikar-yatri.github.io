@@ -184,7 +184,7 @@ const UI_STRINGS = {
     compassFacingBack: (side) => `You're facing away from the engine - platform is on your ${side}.`,
     compassUnavailable: "Compass not available on this device/browser - showing the standard reference below instead.",
     left: "LEFT", right: "RIGHT",
-    fastBadge: "⚡ Fast", slowBadge: "🐢 Slow",
+    fastBadge: "⚡ Fast", slowBadge: "🐢 Slow", acBadge: "❄️ AC", localBadge: "Local",
     slowOnlyAlert: (station, stop) => `⚠️ SLOW TRAIN REQUIRED: ${station} is a slow-only station - fast trains skip it! Board a Slow local, or interchange at ${stop}.`,
     upDirection: "⬆️ UP (towards CSMT / Churchgate)", downDirection: "⬇️ DOWN (towards the suburbs)",
     allDirections: "All",
@@ -282,7 +282,7 @@ const UI_STRINGS = {
     compassFacingBack: (side) => `आपका मुंह इंजन से उलटा है - प्लेटफॉर्म आपकी ${side} तरफ है।`,
     compassUnavailable: "इस डिवाइस/ब्राउज़र पर कम्पास उपलब्ध नहीं है - नीचे दिया सामान्य संदर्भ देखें।",
     left: "बायीं", right: "दायीं",
-    fastBadge: "⚡ फास्ट", slowBadge: "🐢 स्लो",
+    fastBadge: "⚡ फास्ट", slowBadge: "🐢 स्लो", acBadge: "❄️ AC", localBadge: "लोकल",
     slowOnlyAlert: (station, stop) => `⚠️ स्लो ट्रेन ज़रूरी है: ${station} स्लो-ओनली स्टेशन है - फास्ट ट्रेनें यहां नहीं रुकतीं! स्लो लोकल पकड़ें, या ${stop} पर बदलें।`,
     upDirection: "⬆️ अप (CSMT / चर्चगेट की तरफ)", downDirection: "⬇️ डाउन (उपनगरों की तरफ)",
     allDirections: "सभी",
@@ -380,7 +380,7 @@ const UI_STRINGS = {
     compassFacingBack: (side) => `तुमचे तोंड इंजिनच्या उलट आहे - प्लॅटफॉर्म तुमच्या ${side} बाजूला आहे.`,
     compassUnavailable: "या डिव्हाइस/ब्राउझरवर कंपास उपलब्ध नाही - खाली दिलेला नेहमीचा संदर्भ पाहा.",
     left: "डावी", right: "उजवी",
-    fastBadge: "⚡ फास्ट", slowBadge: "🐢 स्लो",
+    fastBadge: "⚡ फास्ट", slowBadge: "🐢 स्लो", acBadge: "❄️ AC", localBadge: "लोकल",
     slowOnlyAlert: (station, stop) => `⚠️ स्लो ट्रेन आवश्यक: ${station} हे स्लो-ओन्ली स्टेशन आहे - फास्ट ट्रेन इथे थांबत नाहीत! स्लो लोकल पकडा, किंवा ${stop} येथे बदला.`,
     upDirection: "⬆️ अप (CSMT / चर्चगेटकडे)", downDirection: "⬇️ डाउन (उपनगराकडे)",
     allDirections: "सर्व",
@@ -2124,7 +2124,13 @@ function slowOnlyAlertHtml(lastLine, lastLegRoute, destination) {
 function trainTypeBadgeHtml(type) {
   if (type === "Fast") return ` <span class="type-badge type-fast">${t().fastBadge}</span>`;
   if (type === "Slow") return ` <span class="type-badge type-slow">${t().slowBadge}</span>`;
+  if (type === "AC") return ` <span class="type-badge type-ac">${t().acBadge}</span>`;
+  if (type === "Local") return ` <span class="type-badge type-local">${t().localBadge}</span>`;
   return "";
+}
+
+function lineBadgeHtml(line) {
+  return `<span class="line-badge line-${line}">${changeLabel(line)}</span>`;
 }
 
 // ---------- Interchange line/platform guide ----------
@@ -2817,7 +2823,7 @@ async function showResults(selectedIndex = 0) {
   let mainBlock;
   if (best.changes === 0) {
     const leg = best.legs[0];
-    mainBlock = `<p class="sub">${t().nextTrain} (${leg.type}${trainTypeBadgeHtml(leg.type)}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p>${await legHud(lineNames[0], leg)}<div class="route-box">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
+    mainBlock = `<p class="sub">${lineBadgeHtml(lineNames[0])} ${t().nextTrain} (${leg.type}${trainTypeBadgeHtml(leg.type)}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p>${await legHud(lineNames[0], leg)}<div class="route-box line-${lineNames[0]}">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
   } else {
     const interchanges = best.interchanges || [best.interchange];
     const waypoints = [state.from, ...interchanges, state.to];
@@ -2831,8 +2837,8 @@ async function showResults(selectedIndex = 0) {
       const interchangeBanner = i > 0
         ? `<p class="sub" style="font-weight:700">🚂 ${legFrom} - ${t().interchangeSwitchTo(t().lineLabels[lineNames[i]] || changeLabel(lineNames[i]))}</p>`
         : "";
-      sections.push(`${interchangeBanner}<p class="sub">${changeLabel(lineNames[i])}: ${legFrom} &rarr; ${legTo}${trainTypeBadgeHtml(leg.type)}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
-      ${await legHud(lineNames[i], leg)}<div class="route-box">${await legRows(leg, lineNames[i])}</div>
+      sections.push(`${interchangeBanner}<p class="sub">${lineBadgeHtml(lineNames[i])} ${legFrom} &rarr; ${legTo}${trainTypeBadgeHtml(leg.type)}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
+      ${await legHud(lineNames[i], leg)}<div class="route-box line-${lineNames[i]}">${await legRows(leg, lineNames[i])}</div>
       ${arriveLine(waypoints[i + 1], leg.alight_platform)}`);
     }
     mainBlock = `<p class="sub">${best.changes} change${plural}, via ${viaText}:</p>${sections.join("")}`;
