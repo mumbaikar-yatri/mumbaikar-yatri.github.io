@@ -166,6 +166,7 @@ const UI_STRINGS = {
     railOneGuideText: "Show the QR ticket from the RailONE app at the station's ATVM/gate scanner, or at an ATVM counter, to travel paperless - no need to queue at the ticket window.",
     stationInfoLink: "🚉 Station Info & Tickets",
     stationInfoHint: "Search or tap a station below to see its exit/bridge guide, platform tips, and ticket booking link.",
+    needTicketHeading: "Need a ticket?",
     narrowPlatformWarning: "⚠️ Narrow platform - take extra care, especially during peak hours.",
     exitGuideTitle: "Exit & Bridge Guide", westExitLabel: "West Exit (पश्चिम)", eastExitLabel: "East Exit (पूर्व)", fobLabel: "FOB / Bridges",
     exitGuideEmpty: "Not reported yet for this station - be the first!",
@@ -263,6 +264,7 @@ const UI_STRINGS = {
     railOneGuideText: "स्टेशन के ATVM/गेट स्कैनर पर या ATVM काउंटर पर RailONE ऐप का QR टिकट दिखाएं और बिना कागज़ के सफर करें - टिकट खिड़की पर लाइन लगाने की ज़रूरत नहीं।",
     stationInfoLink: "🚉 स्टेशन जानकारी और टिकट",
     stationInfoHint: "नीचे किसी स्टेशन को खोजें या टैप करें - एग्ज़िट/ब्रिज गाइड, प्लेटफॉर्म टिप्स और टिकट बुकिंग लिंक यहीं मिलेगा।",
+    needTicketHeading: "टिकट चाहिए?",
     narrowPlatformWarning: "⚠️ संकरा प्लेटफॉर्म - खासकर पीक आवर्स में सावधानी बरतें।",
     exitGuideTitle: "निकास और पुल गाइड", westExitLabel: "वेस्ट एग्जिट (पश्चिम)", eastExitLabel: "ईस्ट एग्जिट (पूर्व)", fobLabel: "FOB / पुल",
     exitGuideEmpty: "इस स्टेशन के लिए अभी जानकारी नहीं मिली - सबसे पहले आप बताएं!",
@@ -360,6 +362,7 @@ const UI_STRINGS = {
     railOneGuideText: "स्टेशनच्या ATVM/गेट स्कॅनरवर किंवा ATVM काउंटरवर RailONE अ‍ॅपचा QR तिकीट दाखवा आणि विनाकागद प्रवास करा - तिकीट खिडकीवर रांगेची गरज नाही.",
     stationInfoLink: "🚉 स्टेशन माहिती आणि तिकीट",
     stationInfoHint: "खाली एखादे स्टेशन शोधा किंवा टॅप करा - एक्झिट/पूल गाइड, प्लॅटफॉर्म टिप्स आणि तिकीट बुकिंग लिंक इथे मिळेल.",
+    needTicketHeading: "तिकीट हवंय?",
     narrowPlatformWarning: "⚠️ अरुंद प्लॅटफॉर्म - विशेषतः गर्दीच्या वेळी काळजी घ्या.",
     exitGuideTitle: "एक्झिट आणि पूल गाइड", westExitLabel: "वेस्ट एक्झिट (पश्चिम)", eastExitLabel: "ईस्ट एक्झिट (पूर्व)", fobLabel: "FOB / पूल",
     exitGuideEmpty: "या स्टेशनसाठी अजून माहिती नाही - सर्वप्रथम तुम्ही सांगा!",
@@ -2403,6 +2406,7 @@ async function renderStationInfoFlow() {
      <input type="text" id="si-search" class="search-box" placeholder="${t().searchPlaceholder}"
             autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
      <div class="btn-list" id="stations"></div>
+     <h2>${t().needTicketHeading}</h2>
      ${railOneCtaHtml()}`,
     () => {
       document.getElementById("back").onclick = exitToLines;
