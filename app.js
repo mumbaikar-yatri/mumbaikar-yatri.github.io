@@ -661,52 +661,21 @@ function nowHHMM() {
   return `${h}:${m}`;
 }
 
-function nextTrains(source, destination, trains, after, limit = 4) {
-  const results = [];
-  for (const train of trains) {
-    const stops = train.stops;
-    if (!(source in stops) || !(destination in stops)) continue;
-    const names = Object.keys(stops);
-    const srcI = names.indexOf(source);
-    const dstI = names.indexOf(destination);
-    if (srcI >= dstI) continue;
-    if (stops[source] < after) continue;
-    const platforms = train.platforms || {};
-    results.push({
-      train_id: train.train_id,
-      type: train.type || "",
-      direction: train.direction || "",
-      depart: stops[source],
-      arrive: stops[destination],
-      route: names.slice(srcI, dstI + 1).map((name) => [name, stops[name]]),
-      board_platform: platforms[source] || null,
-      alight_platform: platforms[destination] || null,
-    });
-  }
-  results.sort((a, b) => (a.depart < b.depart ? -1 : 1));
-  return results.slice(0, limit);
-}
-
-// ---------- A to B interchange planner ----------
-// Mirrors lookup.py's plan_journey(): finds a direct (0-change) route if
-// source and destination share a line, otherwise searches every
-// (line_from, line_to, interchange) combination for a working 1-change
-// route, same as m-indicator's own "A to B" planner (verified against its
-// Andheri->Thane example: both found "via Dadar" among the results).
+// ---------- A to B journey planner ----------
+// Earliest-arrival search (time-expanded Dijkstra) over every train on
+// every line at once, instead of the old approach of trying only the
+// single next train on each leg and capping at 2 changes. That approach
+// could strand a commuter on a real route: e.g. Churchgate -> Andheri
+// (Western) -> Nerul (Harbour) -> Bamandongri (Uran) is a correct 2-change
+// route, but the Harbour line's Andheri branch only has a handful of
+// trains a day in this dataset with a multi-hour afternoon gap, so the old
+// code would greedily lock in that gap instead of checking whether
+// Churchgate -> Dadar (Western) -> Kurla (Central) -> Nerul (Harbour) ->
+// Bamandongri (Uran) - a 3-change route the old code never even looked
+// for - gets there sooner because Kurla's Harbour trains run every few
+// minutes all day. Dijkstra naturally finds whichever actually arrives
+// first, with however many changes that takes, on any line combination.
 const CHANGE_BUFFER_MINUTES = 3;
-
-function linesOfStation(name, allTrainsByLine) {
-  const lines = [];
-  for (const [line, trains] of Object.entries(allTrainsByLine)) {
-    if (allStations(trains).includes(name)) lines.push(line);
-  }
-  return lines;
-}
-
-function interchangeStations(trainsA, trainsB) {
-  const a = new Set(allStations(trainsA));
-  return allStations(trainsB).filter((name) => a.has(name));
-}
 
 function addMinutes(hhmm, minutes) {
   const [h, m] = hhmm.split(":").map(Number);
@@ -716,96 +685,163 @@ function addMinutes(hhmm, minutes) {
   return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
 
+function hhmmToMinutes(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+// A train's own stop times are plain clock-of-day strings with no date, so
+// a late-night train that crosses midnight has later stops whose "HH:MM"
+// is numerically SMALLER than earlier ones (e.g. boards at 23:55, next
+// stop reads 00:02) - comparing those as strings or as plain
+// minutes-since-midnight would make that next stop look earlier than the
+// boarding time. Unwrapping each train's own stops once into a
+// monotonically increasing minute count (adding 1440 every time the clock
+// goes backwards) removes that ambiguity for every Dijkstra comparison
+// below.
+function unwrappedMinutes(train, names) {
+  let acc = 0;
+  let prevRaw = null;
+  return names.map((name) => {
+    const raw = hhmmToMinutes(train.stops[name]);
+    if (prevRaw !== null && raw < prevRaw) acc += 1440;
+    prevRaw = raw;
+    return acc + raw;
+  });
+}
+
+// station name -> every {line, train} that stops there, so a settled
+// station's reachable trains are a single lookup instead of a scan of
+// every train on every line.
+function buildStationIndex(allTrainsByLine) {
+  const index = new Map();
+  for (const [line, trains] of Object.entries(allTrainsByLine)) {
+    for (const train of trains) {
+      for (const name of Object.keys(train.stops)) {
+        if (!index.has(name)) index.set(name, []);
+        index.get(name).push({ line, train });
+      }
+    }
+  }
+  return index;
+}
+
+function makeLeg(train, line, names, boardIdx, alightIdx) {
+  const stops = train.stops;
+  const platforms = train.platforms || {};
+  return {
+    line,
+    train_id: train.train_id,
+    type: train.type || "",
+    direction: train.direction || "",
+    depart: stops[names[boardIdx]],
+    arrive: stops[names[alightIdx]],
+    route: names.slice(boardIdx, alightIdx + 1).map((name) => [name, stops[name]]),
+    board_platform: platforms[names[boardIdx]] || null,
+    alight_platform: platforms[names[alightIdx]] || null,
+  };
+}
+
+// One run finds the single itinerary that reaches `destination` soonest
+// after `afterAbs`. Settling a station once (Dijkstra's usual "pop the
+// smallest tentative time") is safe here because a train's arrival time at
+// any later stop on its own route never depends on which earlier stop you
+// boarded at - so once a station is settled, nothing still unsettled can
+// ever beat it back to an improvement.
+//
+// `afterAbs` is already an absolute minute count, not a clock string -
+// planJourney() owns converting to/from clock strings so that advancing
+// past midnight across repeated calls (for the "also coming up"
+// alternates) never loses track of which calendar day it's on, the same
+// problem unwrappedMinutes() solves within a single train's own stops.
+function earliestArrival(source, destination, stationIndex, afterAbs) {
+  if (!stationIndex.has(source) || !stationIndex.has(destination)) return null;
+
+  const best = new Map();
+  best.set(source, { time: afterAbs, legs: [], firstDepartAbs: null });
+  const visited = new Set();
+
+  for (;;) {
+    let curStation = null;
+    let curInfo = null;
+    for (const [station, info] of best) {
+      if (visited.has(station)) continue;
+      if (!curInfo || info.time < curInfo.time) { curInfo = info; curStation = station; }
+    }
+    if (curStation === null) return null;
+    visited.add(curStation);
+    if (curStation === destination) return curInfo;
+
+    const minBoard = curStation === source ? curInfo.time : curInfo.time + CHANGE_BUFFER_MINUTES;
+    for (const { line, train } of stationIndex.get(curStation) || []) {
+      const names = train._stopNames || (train._stopNames = Object.keys(train.stops));
+      const unwrapped = train._unwrapped || (train._unwrapped = unwrappedMinutes(train, names));
+      const boardIdx = names.indexOf(curStation);
+      // Smallest board time, on whichever future day this train's stop at
+      // curStation is reached, that still clears minBoard - 0 extra days
+      // if today's run hasn't departed yet, +1 day if it already has, etc.
+      const boardBase = unwrapped[boardIdx];
+      const daysAhead = Math.max(0, Math.ceil((minBoard - boardBase) / 1440));
+      const boardAbs = boardBase + daysAhead * 1440;
+      const firstDepartAbs = curInfo.legs.length === 0 ? boardAbs : curInfo.firstDepartAbs;
+      for (let j = boardIdx + 1; j < names.length; j++) {
+        const arriveAbs = boardAbs + (unwrapped[j] - boardBase);
+        const stopName = names[j];
+        const existing = best.get(stopName);
+        if (existing && existing.time <= arriveAbs) continue;
+        const leg = makeLeg(train, line, names, boardIdx, j);
+        best.set(stopName, { time: arriveAbs, legs: curInfo.legs.concat([leg]), firstDepartAbs });
+      }
+    }
+  }
+}
+
+function toPlan(result) {
+  const legs = result.legs;
+  if (legs.length === 1) return { changes: 0, legs, line: legs[0].line };
+  return {
+    changes: legs.length - 1,
+    legs,
+    lines: legs.map((l) => l.line),
+    interchanges: legs.slice(1).map((l) => l.route[0][0]),
+  };
+}
+
 function planJourney(source, destination, allTrainsByLine, after, limit = 3) {
-  const sourceLines = linesOfStation(source, allTrainsByLine);
-  const destLines = linesOfStation(destination, allTrainsByLine);
-  if (!sourceLines.length || !destLines.length) return [];
+  if (source === destination) return [];
+  const stationIndex = buildStationIndex(allTrainsByLine);
 
-  const common = sourceLines.filter((l) => destLines.includes(l));
-  if (common.length) {
-    const plans = [];
-    for (const line of common) {
-      for (const leg of nextTrains(source, destination, allTrainsByLine[line], after, limit)) {
-        plans.push({ changes: 0, legs: [leg], line });
-      }
-    }
-    plans.sort((a, b) => (a.legs[0].depart < b.legs[0].depart ? -1 : 1));
-    return plans.slice(0, limit);
-  }
-
-  const candidates = [];
-  for (const lineFrom of sourceLines) {
-    for (const lineTo of destLines) {
-      if (lineFrom === lineTo) continue;
-      for (const interchange of interchangeStations(allTrainsByLine[lineFrom], allTrainsByLine[lineTo])) {
-        if (interchange === source || interchange === destination) continue;
-        const leg1List = nextTrains(source, interchange, allTrainsByLine[lineFrom], after, 1);
-        if (!leg1List.length) continue;
-        const leg1 = leg1List[0];
-        const connectAfter = addMinutes(leg1.arrive, CHANGE_BUFFER_MINUTES);
-        const leg2List = nextTrains(interchange, destination, allTrainsByLine[lineTo], connectAfter, 1);
-        if (!leg2List.length) continue;
-        const leg2 = leg2List[0];
-        candidates.push({ changes: 1, legs: [leg1, leg2], interchange, lines: [lineFrom, lineTo] });
-      }
-    }
-  }
-  candidates.sort((a, b) => (a.legs[1].arrive < b.legs[1].arrive ? -1 : 1));
-
+  const found = [];
   const seen = new Set();
-  const unique = [];
-  for (const c of candidates) {
-    const key = `${c.legs[0].depart}|${c.legs[1].arrive}|${c.lines.join(",")}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(c);
-  }
-  if (unique.length) return unique.slice(0, limit);
-
-  // Two changes: only reached when no single interchange works - e.g.
-  // Uran only shares stations with Harbour, so reaching Western or
-  // Central from Uran always lands here (Uran -> Harbour -> the rest).
-  const twoCandidates = [];
-  for (const lineFrom of sourceLines) {
-    for (const lineMid of ALL_LINE_KEYS) {
-      if (lineMid === lineFrom) continue;
-      for (const lineTo of destLines) {
-        if (lineTo === lineFrom || lineTo === lineMid) continue;
-        for (const ic1 of interchangeStations(allTrainsByLine[lineFrom], allTrainsByLine[lineMid])) {
-          if (ic1 === source || ic1 === destination) continue;
-          const leg1List = nextTrains(source, ic1, allTrainsByLine[lineFrom], after, 1);
-          if (!leg1List.length) continue;
-          const leg1 = leg1List[0];
-          const after2 = addMinutes(leg1.arrive, CHANGE_BUFFER_MINUTES);
-          for (const ic2 of interchangeStations(allTrainsByLine[lineMid], allTrainsByLine[lineTo])) {
-            if (ic2 === source || ic2 === destination || ic2 === ic1) continue;
-            const leg2List = nextTrains(ic1, ic2, allTrainsByLine[lineMid], after2, 1);
-            if (!leg2List.length) continue;
-            const leg2 = leg2List[0];
-            const after3 = addMinutes(leg2.arrive, CHANGE_BUFFER_MINUTES);
-            const leg3List = nextTrains(ic2, destination, allTrainsByLine[lineTo], after3, 1);
-            if (!leg3List.length) continue;
-            const leg3 = leg3List[0];
-            twoCandidates.push({
-              changes: 2, legs: [leg1, leg2, leg3],
-              interchanges: [ic1, ic2], lines: [lineFrom, lineMid, lineTo],
-            });
-          }
-        }
-      }
+  let searchAbs = hhmmToMinutes(after);
+  // Each run gives the best itinerary departing no earlier than
+  // searchAbs; advancing past the one just found (rather than simply
+  // asking for more results from the same run) is what surfaces genuinely
+  // different later alternatives for the "also coming up" list. Staying
+  // in absolute minutes for searchAbs itself (instead of round-tripping
+  // through a clock string every iteration) is what lets this keep
+  // advancing correctly past midnight instead of wrapping back to "early
+  // this same day" on the next iteration.
+  for (let i = 0; i < limit * 4 && found.length < limit; i++) {
+    const result = earliestArrival(source, destination, stationIndex, searchAbs);
+    if (!result || !result.legs.length) break;
+    const plan = toPlan(result);
+    const key = plan.legs.map((l) => l.train_id).join(">");
+    if (!seen.has(key)) {
+      seen.add(key);
+      found.push({ plan, departAbs: result.firstDepartAbs, arriveAbs: result.time });
     }
+    const nextAbs = result.firstDepartAbs + 1;
+    if (nextAbs <= searchAbs) break;
+    searchAbs = nextAbs;
   }
-  twoCandidates.sort((a, b) => (a.legs[2].arrive < b.legs[2].arrive ? -1 : 1));
 
-  const seen2 = new Set();
-  const unique2 = [];
-  for (const c of twoCandidates) {
-    const key = `${c.legs[0].depart}|${c.legs[2].arrive}|${c.lines.join(",")}`;
-    if (seen2.has(key)) continue;
-    seen2.add(key);
-    unique2.push(c);
-  }
-  return unique2.slice(0, limit);
+  found.sort((a, b) => {
+    if (a.arriveAbs !== b.arriveAbs) return a.arriveAbs - b.arriveAbs;
+    if (a.plan.changes !== b.plan.changes) return a.plan.changes - b.plan.changes;
+    return a.departAbs - b.departAbs;
+  });
+  return found.map((f) => f.plan);
 }
 
 // ---------- UI ----------
@@ -2708,11 +2744,17 @@ async function showResults(selectedIndex = 0) {
   }
 
   render(`<p class="sub">${t().nextTrain}...</p>`);
-  let plans = planJourney(state.from, state.to, state.allTrainsByLine, nowHHMM());
-  // The schedule is the same every day (no day-of-week data exists), so
-  // once today's trains run out, the earliest trains from a fresh "00:00"
-  // search ARE tomorrow's first trains - showing them beats a dead end.
-  let isNextDay = false;
+  const now = nowHHMM();
+  let plans = planJourney(state.from, state.to, state.allTrainsByLine, now);
+  // planJourney() itself now rolls a leg over to its next-day recurrence
+  // whenever every today's-remaining run of that train has already passed
+  // (the schedule is the same every day - no day-of-week data exists), so
+  // it very rarely returns empty. What it can't tell the UI on its own is
+  // THAT it rolled over: a first-leg departure whose clock time reads
+  // earlier than `now` can only mean "tomorrow's recurrence of this train"
+  // (searches only ever move forward from `now`), which is exactly the
+  // signal the next-day banner needs.
+  let isNextDay = plans.length > 0 && hhmmToMinutes(plans[0].legs[0].depart) < hhmmToMinutes(now);
   if (plans.length === 0) {
     plans = planJourney(state.from, state.to, state.allTrainsByLine, "00:00");
     isNextDay = plans.length > 0;
