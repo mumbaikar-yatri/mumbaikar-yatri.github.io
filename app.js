@@ -165,6 +165,7 @@ const UI_STRINGS = {
     railOneGuideLink: "ATVM QR & RailONE Guide",
     railOneGuideText: "Show the QR ticket from the RailONE app at the station's ATVM/gate scanner, or at an ATVM counter, to travel paperless - no need to queue at the ticket window.",
     stationInfoLink: "🚉 Station Info & Tickets",
+    stationInfoHint: "Search or tap a station below to see its exit/bridge guide, platform tips, and ticket booking link.",
     narrowPlatformWarning: "⚠️ Narrow platform - take extra care, especially during peak hours.",
     exitGuideTitle: "Exit & Bridge Guide", westExitLabel: "West Exit (पश्चिम)", eastExitLabel: "East Exit (पूर्व)", fobLabel: "FOB / Bridges",
     exitGuideEmpty: "Not reported yet for this station - be the first!",
@@ -261,6 +262,7 @@ const UI_STRINGS = {
     railOneGuideLink: "ATVM QR और RailONE गाइड",
     railOneGuideText: "स्टेशन के ATVM/गेट स्कैनर पर या ATVM काउंटर पर RailONE ऐप का QR टिकट दिखाएं और बिना कागज़ के सफर करें - टिकट खिड़की पर लाइन लगाने की ज़रूरत नहीं।",
     stationInfoLink: "🚉 स्टेशन जानकारी और टिकट",
+    stationInfoHint: "नीचे किसी स्टेशन को खोजें या टैप करें - एग्ज़िट/ब्रिज गाइड, प्लेटफॉर्म टिप्स और टिकट बुकिंग लिंक यहीं मिलेगा।",
     narrowPlatformWarning: "⚠️ संकरा प्लेटफॉर्म - खासकर पीक आवर्स में सावधानी बरतें।",
     exitGuideTitle: "निकास और पुल गाइड", westExitLabel: "वेस्ट एग्जिट (पश्चिम)", eastExitLabel: "ईस्ट एग्जिट (पूर्व)", fobLabel: "FOB / पुल",
     exitGuideEmpty: "इस स्टेशन के लिए अभी जानकारी नहीं मिली - सबसे पहले आप बताएं!",
@@ -357,6 +359,7 @@ const UI_STRINGS = {
     railOneGuideLink: "ATVM QR आणि RailONE गाइड",
     railOneGuideText: "स्टेशनच्या ATVM/गेट स्कॅनरवर किंवा ATVM काउंटरवर RailONE अ‍ॅपचा QR तिकीट दाखवा आणि विनाकागद प्रवास करा - तिकीट खिडकीवर रांगेची गरज नाही.",
     stationInfoLink: "🚉 स्टेशन माहिती आणि तिकीट",
+    stationInfoHint: "खाली एखादे स्टेशन शोधा किंवा टॅप करा - एक्झिट/पूल गाइड, प्लॅटफॉर्म टिप्स आणि तिकीट बुकिंग लिंक इथे मिळेल.",
     narrowPlatformWarning: "⚠️ अरुंद प्लॅटफॉर्म - विशेषतः गर्दीच्या वेळी काळजी घ्या.",
     exitGuideTitle: "एक्झिट आणि पूल गाइड", westExitLabel: "वेस्ट एक्झिट (पश्चिम)", eastExitLabel: "ईस्ट एक्झिट (पूर्व)", fobLabel: "FOB / पूल",
     exitGuideEmpty: "या स्टेशनसाठी अजून माहिती नाही - सर्वप्रथम तुम्ही सांगा!",
@@ -811,8 +814,13 @@ function planJourney(source, destination, allTrainsByLine, after, limit = 3) {
   if (source === destination) return [];
   const stationIndex = buildStationIndex(allTrainsByLine);
 
-  const found = [];
-  const seen = new Set();
+  // Keyed by arrival time: several different departing trains often funnel
+  // into the same downstream connection and land at the identical time, and
+  // showing every one of those as a separate "alternate" just reads as
+  // near-duplicate noise to a commuter - keep only the one that lets them
+  // leave latest (least waiting) for each distinct arrival time.
+  const byArrival = new Map();
+  const seenRoute = new Set();
   let searchAbs = hhmmToMinutes(after);
   // Each run gives the best itinerary departing no earlier than
   // searchAbs; advancing past the one just found (rather than simply
@@ -822,26 +830,31 @@ function planJourney(source, destination, allTrainsByLine, after, limit = 3) {
   // through a clock string every iteration) is what lets this keep
   // advancing correctly past midnight instead of wrapping back to "early
   // this same day" on the next iteration.
-  for (let i = 0; i < limit * 4 && found.length < limit; i++) {
+  for (let i = 0; i < limit * 8 && byArrival.size < limit; i++) {
     const result = earliestArrival(source, destination, stationIndex, searchAbs);
     if (!result || !result.legs.length) break;
     const plan = toPlan(result);
-    const key = plan.legs.map((l) => l.train_id).join(">");
-    if (!seen.has(key)) {
-      seen.add(key);
-      found.push({ plan, departAbs: result.firstDepartAbs, arriveAbs: result.time });
+    const routeKey = plan.legs.map((l) => l.train_id).join(">");
+    if (!seenRoute.has(routeKey)) {
+      seenRoute.add(routeKey);
+      const candidate = { plan, departAbs: result.firstDepartAbs, arriveAbs: result.time };
+      const existing = byArrival.get(result.time);
+      if (!existing || candidate.departAbs > existing.departAbs) {
+        byArrival.set(result.time, candidate);
+      }
     }
     const nextAbs = result.firstDepartAbs + 1;
     if (nextAbs <= searchAbs) break;
     searchAbs = nextAbs;
   }
 
+  const found = [...byArrival.values()];
   found.sort((a, b) => {
     if (a.arriveAbs !== b.arriveAbs) return a.arriveAbs - b.arriveAbs;
     if (a.plan.changes !== b.plan.changes) return a.plan.changes - b.plan.changes;
     return a.departAbs - b.departAbs;
   });
-  return found.map((f) => f.plan);
+  return found.slice(0, limit).map((f) => f.plan);
 }
 
 // ---------- UI ----------
@@ -2386,9 +2399,11 @@ async function renderStationInfoFlow() {
   render(
     `<button class="back" id="back">&larr; ${t().backWord}</button>
      <h2>${t().stationInfoLink}</h2>
+     <p class="sub hint">${t().stationInfoHint}</p>
      <input type="text" id="si-search" class="search-box" placeholder="${t().searchPlaceholder}"
             autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
-     <div class="btn-list" id="stations"></div>`,
+     <div class="btn-list" id="stations"></div>
+     ${railOneCtaHtml()}`,
     () => {
       document.getElementById("back").onclick = exitToLines;
       document.getElementById("stations").append(
@@ -2401,6 +2416,7 @@ async function renderStationInfoFlow() {
         })
       );
       document.getElementById("si-search").oninput = (e) => { si.query = e.target.value; renderStationInfoFlow(); };
+      wireRailOneCta(() => renderStationInfoFlow());
     }
   );
 }
