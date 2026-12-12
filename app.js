@@ -212,6 +212,9 @@ const UI_STRINGS = {
     estimatedFareNote: "Estimated fares based on distance, not a live quote - actual metered/surge fares may vary.",
     landmarkNear: (station, km) => `~${km} km from ${station}`,
     searchAnyPlaceholder: "Type a station or landmark, e.g. Dadar or Gateway of India",
+    themeLabels: { light: "Theme: Vibrant Light", dark: "Theme: AMOLED Dark", sunlight: "Theme: Outdoor Sunlight" },
+    dismiss: "Dismiss",
+    voiceSearch: "Search by voice",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -321,6 +324,9 @@ const UI_STRINGS = {
     estimatedFareNote: "दूरी के आधार पर अनुमानित किराया है, लाइव कोट नहीं - असली मीटर/सर्ज किराया अलग हो सकता है।",
     landmarkNear: (station, km) => `${station} से ~${km} किमी`,
     searchAnyPlaceholder: "स्टेशन या लैंडमार्क टाइप करें, जैसे दादर या Gateway of India",
+    themeLabels: { light: "थीम: वाइब्रेंट लाइट", dark: "थीम: AMOLED डार्क", sunlight: "थीम: आउटडोर सनलाइट" },
+    dismiss: "बंद करें",
+    voiceSearch: "आवाज़ से खोजें",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -430,6 +436,9 @@ const UI_STRINGS = {
     estimatedFareNote: "अंतरावर आधारित अंदाजित भाडे आहे, लाइव्ह कोट नाही - प्रत्यक्ष मीटर/सर्ज भाडे वेगळे असू शकते.",
     landmarkNear: (station, km) => `${station} पासून ~${km} किमी`,
     searchAnyPlaceholder: "स्टेशन किंवा लँडमार्क टाइप करा, उदा. दादर किंवा Gateway of India",
+    themeLabels: { light: "थीम: व्हायब्रंट लाइट", dark: "थीम: AMOLED डार्क", sunlight: "थीम: आउटडोअर सनलाइट" },
+    dismiss: "बंद करा",
+    voiceSearch: "आवाजाने शोधा",
   },
 };
 
@@ -488,12 +497,40 @@ async function paintAlertsSlot() {
   if (!slotNow) return; // user navigated away while this was in flight
   const active = activeAlerts(lastAlertsData);
   if (active.length === 0) {
-    slotNow.innerHTML = `<p class="sub all-normal">${t().allNormal}</p>`;
-  } else {
+    slotNow.innerHTML = `<p class="sub all-normal"><span class="pulse-dot pulse-dot-green"></span>${t().allNormal}</p>`;
+    return;
+  }
+  // Dismissal is keyed to the data's own lastUpdated timestamp, not just a
+  // flat flag - so a dismissed ticker reappears automatically the moment
+  // alerts.json is next edited (a new block/disruption), instead of
+  // staying hidden for the rest of the browser session regardless of
+  // what's actually active.
+  const dismissKey = "mitra_ticker_dismissed_" + (lastAlertsData.lastUpdated || "");
+  let dismissed = false;
+  try { dismissed = sessionStorage.getItem(dismissKey) === "1"; } catch (e) { /* storage unavailable - never dismissed */ }
+  if (dismissed) {
     slotNow.innerHTML = `<button class="alert-banner" id="alert-banner-btn">${t().disruptionAlert}</button>`;
     const btn = document.getElementById("alert-banner-btn");
     if (btn) btn.onclick = renderAlertsDetail;
+    return;
   }
+  const chips = active
+    .map((a) => {
+      const msg = (a.message && (a.message[state.lang] || a.message.en)) || "";
+      return `<span class="ticker-chip line-${a.line}">⚠️ ${escapeHtml(msg)}</span>`;
+    })
+    .join("");
+  slotNow.innerHTML = `<div class="ticker-bar" id="ticker-bar">
+    <div class="ticker-track">${chips}${chips}</div>
+    <button class="ticker-dismiss" id="ticker-dismiss" aria-label="${t().dismiss}">✕</button>
+  </div>`;
+  const bar = document.getElementById("ticker-bar");
+  bar.onclick = (e) => { if (e.target.id !== "ticker-dismiss") renderAlertsDetail(); };
+  document.getElementById("ticker-dismiss").onclick = (e) => {
+    e.stopPropagation();
+    try { sessionStorage.setItem(dismissKey, "1"); } catch (err) { /* storage unavailable - dismiss won't persist */ }
+    paintAlertsSlot();
+  };
 }
 
 function formatLastUpdated() {
@@ -1183,6 +1220,23 @@ try {
 
 function t() { return UI_STRINGS[state.lang]; }
 
+// 3-mode manual theme switcher (Vibrant Light / AMOLED Dark / Outdoor
+// Sunlight). Applied as a data-theme attribute on <html> so style.css's
+// higher-specificity [data-theme] rules always win over the plain
+// prefers-color-scheme fallback. No saved choice -> no attribute at all,
+// so a first-time visitor keeps following their OS's light/dark setting
+// exactly as before this feature existed.
+const THEME_CYCLE = ["light", "dark", "sunlight"];
+const THEME_ICONS = { light: "☀️", dark: "🌙", sunlight: "🔆" };
+let currentTheme = null;
+try {
+  const savedTheme = localStorage.getItem("mitra_theme");
+  if (THEME_CYCLE.includes(savedTheme)) currentTheme = savedTheme;
+} catch (e) { /* localStorage unavailable - follow system preference */ }
+if (currentTheme && typeof document !== "undefined") {
+  document.documentElement.setAttribute("data-theme", currentTheme);
+}
+
 // Reflects real connectivity, not just "the shell loaded" - a service
 // worker can serve app.js from cache even with zero signal, so this has to
 // come from navigator.onLine/the online/offline events, not from whether
@@ -1196,8 +1250,10 @@ if (typeof window !== "undefined") {
 function topBarHtml() {
   const status = isOnline ? `🌐 ${t().onlineLabel}` : `🟢 ${t().offlineActive}`;
   const langs = [["en", "ENG"], ["mr", "मराठी"], ["hi", "हिंदी"]];
+  const themeKey = currentTheme || "light";
   return `<div class="top-bar">
     <span class="status-pill">${status}</span>
+    <button class="theme-toggle" id="theme-toggle" aria-label="${t().themeLabels[themeKey]}">${THEME_ICONS[themeKey]}</button>
     <span class="lang-switch">
       ${langs.map(([code, label]) => `<button data-lang="${code}" class="${state.lang === code ? "active" : ""}">${label}</button>`).join("")}
     </span>
@@ -1215,6 +1271,17 @@ function wireTopBar() {
       renderLinePicker();
     };
   });
+  const themeBtn = document.getElementById("theme-toggle");
+  if (themeBtn) {
+    themeBtn.onclick = () => {
+      const curIdx = THEME_CYCLE.indexOf(currentTheme || "light");
+      currentTheme = THEME_CYCLE[(curIdx + 1) % THEME_CYCLE.length];
+      document.documentElement.setAttribute("data-theme", currentTheme);
+      try { localStorage.setItem("mitra_theme", currentTheme); } catch (e) {}
+      track("theme_changed", { theme: currentTheme });
+      refreshTopBar();
+    };
+  }
 }
 
 // Set by render() so a bare connectivity flip can redraw just the top bar
@@ -1397,8 +1464,8 @@ function renderLinePicker() {
      <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
      <button class="btn" id="gps-near-me" style="margin-bottom:8px">${t().gpsNearMe}</button>
      <p class="sub" style="margin-top:14px">${t().yourRoutes}</p>
-     ${favorites.length ? `<div class="btn-list" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
-     ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="btn-list" id="recent"></div>` : ""}
+     ${favorites.length ? `<div class="route-scroll" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
+     ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="route-scroll" id="recent"></div>` : ""}
      <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
      <div class="btn-list" id="lines"></div>
      <button class="back" id="station-info-link" style="margin-top:4px">${t().stationInfoLink}</button>
@@ -1753,7 +1820,7 @@ async function renderLiveJourney() {
     : "";
 
   render(
-    `<h2>🚀 ${displayName(state.from, state.lang)} &rarr; ${displayName(state.to, state.lang)}</h2>
+    `<h2><span class="pulse-dot pulse-dot-green"></span>🚀 ${displayName(state.from, state.lang)} &rarr; ${displayName(state.to, state.lang)}</h2>
      <p class="sub">${liveJourney.speedKmh != null ? t().journeySpeed(liveJourney.speedKmh.toFixed(0)) : ""} &middot; ${etaLine}</p>
      ${hudBlock}
      ${crowdSummary ? `<p class="sub">${crowdSummary}</p>` : ""}
@@ -1913,11 +1980,15 @@ async function renderStationPicker(step, focusSearch, anyLine) {
       .slice(0, 8);
   }
 
+  const voiceAvailable = anyLine && !!SpeechRecognitionAPI;
   render(
     `<button class="back" id="back">&larr; ${backLabel}</button>
      <h2>${label}</h2>
-     <input type="text" id="station-search" class="search-box" placeholder="${placeholder}"
-            autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
+     <div class="search-wrap">
+       <input type="text" id="station-search" class="search-box" placeholder="${placeholder}"
+              autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
+       ${voiceAvailable ? `<button class="mic-btn" id="voice-search-btn" type="button" aria-label="${t().voiceSearch}">🎙️</button>` : ""}
+     </div>
      ${landmarkMatches.length ? `<div class="btn-list" id="landmarks"></div>` : ""}
      <div class="btn-list" id="stations"></div>
      ${visible.length === 0 && landmarkMatches.length === 0 ? `<p class="sub">${t().noMatch}</p>` : ""}
@@ -1955,6 +2026,14 @@ async function renderStationPicker(step, focusSearch, anyLine) {
         state.page = 0;
         renderStationPicker(step, true, anyLine);
       };
+      if (voiceAvailable) {
+        const micBtn = document.getElementById("voice-search-btn");
+        micBtn.onclick = () => startVoiceSearch(micBtn, (transcript) => {
+          state.query = transcript;
+          state.page = 0;
+          renderStationPicker(step, true, anyLine);
+        });
+      }
       if (focusSearch) {
         searchBox.focus();
         searchBox.setSelectionRange(searchBox.value.length, searchBox.value.length);
@@ -3262,7 +3341,7 @@ async function showResults(selectedIndex = 0) {
     `<button class="back" id="back">${t().searchAgain}</button>
      <div class="route-heading">
        <h2>${fromName} &rarr; ${toName}</h2>
-       <button class="star-btn" id="swap-btn" aria-label="${t().swapStations}" style="font-size:20px">🔄</button>
+       <button class="star-btn swap-btn" id="swap-btn" aria-label="${t().swapStations}" style="font-size:20px">🔄</button>
        <button class="star-btn ${saved ? "starred" : ""}" id="fav-toggle" aria-label="${saved ? t().savedRoute : t().saveRoute}">${saved ? "★" : "☆"}</button>
      </div>
      ${whenBarHtml(anchor)}
@@ -3294,7 +3373,7 @@ async function showResults(selectedIndex = 0) {
         document.getElementById(`door-link-${i + 1}`).onclick = () => startDoorFlow(lineNames[i], leg.direction, leg.route[0][0]);
       });
       document.getElementById("restart").onclick = renderLinePicker;
-      document.getElementById("swap-btn").onclick = () => {
+      document.getElementById("swap-btn").onclick = (e) => {
         const tmp = state.from;
         state.from = state.to;
         state.to = tmp;
@@ -3305,7 +3384,11 @@ async function showResults(selectedIndex = 0) {
         state.fromLandmark = state.toLandmark;
         state.toLandmark = tmpLandmark;
         track("swap_stations", {});
-        showResults();
+        // A brief rotation before the whole screen re-renders - render()
+        // replaces #app's innerHTML outright, which would otherwise cut
+        // the animation off at frame zero.
+        e.currentTarget.classList.add("swap-spin");
+        setTimeout(() => showResults(), 220);
       };
       document.getElementById("fav-toggle").onclick = () => {
         toggleFavorite(state.from, state.to);
@@ -3358,6 +3441,31 @@ let isStandaloneApp = window.matchMedia("(display-mode: standalone)").matches ||
 
 function isIOSDevice() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+}
+
+// Voice search via the Web Speech API - real and free, but unevenly
+// supported (notably absent on iOS Safari and some Firefox builds), so
+// the mic button only ever renders when this feature-detect succeeds
+// rather than showing a control that would silently do nothing.
+const SpeechRecognitionAPI = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+const VOICE_LANG_CODES = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" };
+
+function startVoiceSearch(micBtn, onTranscript) {
+  if (!SpeechRecognitionAPI) return;
+  const recognition = new SpeechRecognitionAPI();
+  recognition.lang = VOICE_LANG_CODES[state.lang] || "en-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  micBtn.classList.add("mic-listening");
+  track("voice_search_started", { lang: recognition.lang });
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    track("voice_search_result", { chars: transcript.length });
+    onTranscript(transcript);
+  };
+  recognition.onerror = () => { micBtn.classList.remove("mic-listening"); };
+  recognition.onend = () => { micBtn.classList.remove("mic-listening"); };
+  try { recognition.start(); } catch (e) { micBtn.classList.remove("mic-listening"); }
 }
 
 function hasAcceptedDisclaimer() {

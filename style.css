@@ -28,6 +28,47 @@
   }
 }
 
+/* Manual 3-mode theme switcher (Vibrant Light / AMOLED Dark / Outdoor
+   Sunlight). An explicit [data-theme] attribute on <html> always wins over
+   the prefers-color-scheme block above (higher-specificity attribute
+   selector), but when nothing has been chosen yet the OS preference above
+   still applies - so a first-time visitor's system dark mode is respected
+   until they pick something themselves. */
+:root[data-theme="light"] {
+  --bg: #f4f6f4; --text: #1a1a1a; --muted: #6b7a73; --card: #ffffff; --card-border: #e2e8f0;
+  --wr-tint: #fee2e2; --cr-tint: #dbeafe; --hr-tint: #d1fae5; --ur-tint: #fef3c7;
+}
+
+:root[data-theme="dark"] {
+  /* True black, not navy - saves real battery on an OLED phone screen and
+     matches what "AMOLED dark" specifically promises over a generic dark mode. */
+  --bg: #000000; --text: #eef1f5; --muted: #9aa7b5; --card: #121212; --card-border: #2a2a2a;
+  --wr-tint: #3f1d1d; --cr-tint: #1c2d4d; --hr-tint: #123a2d; --ur-tint: #402c0c;
+}
+
+:root[data-theme="sunlight"] {
+  /* High-contrast mode for reading a phone screen in direct sun on a
+     platform - pure black-on-white, thick solid borders instead of soft
+     shadows (shadows all but disappear in bright daylight), more
+     saturated accents. */
+  --bg: #ffffff; --text: #000000; --muted: #333333; --card: #ffffff; --card-border: #000000;
+  --wr-tint: #ffd0d0; --cr-tint: #cfe0ff; --hr-tint: #c8f5e0; --ur-tint: #ffe9b8;
+}
+
+:root[data-theme="sunlight"] .btn,
+:root[data-theme="sunlight"] .route-box,
+:root[data-theme="sunlight"] .coach-guide,
+:root[data-theme="sunlight"] .train-hud,
+:root[data-theme="sunlight"] .remove-btn,
+:root[data-theme="sunlight"] .nav button {
+  border: 2px solid var(--card-border);
+  box-shadow: none;
+}
+
+:root[data-theme="sunlight"] .search-box {
+  border-width: 3px;
+}
+
 .line-western { --line: var(--wr); --line-tint: var(--wr-tint); }
 .line-central { --line: var(--cr); --line-tint: var(--cr-tint); }
 .line-harbour { --line: var(--hr); --line-tint: var(--hr-tint); }
@@ -87,6 +128,18 @@ body {
   display: flex;
   gap: 4px;
   flex: 0 0 auto;
+}
+
+.theme-toggle {
+  flex: 0 0 auto;
+  min-height: 48px;
+  min-width: 48px;
+  border: none;
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .lang-switch button {
@@ -152,6 +205,33 @@ h2 {
   box-shadow: 0 0 0 3px rgba(15, 98, 61, 0.2);
 }
 
+.search-wrap {
+  position: relative;
+}
+
+.search-wrap .search-box {
+  padding-right: 54px;
+}
+
+.mic-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 40px;
+  min-width: 40px;
+  border: none;
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.mic-btn.mic-listening {
+  background: var(--maroon);
+  animation: alert-pulse 1.2s ease-in-out infinite;
+}
+
 .btn-list {
   display: flex;
   flex-direction: column;
@@ -166,6 +246,33 @@ h2 {
 .route-pair .btn {
   flex: 1;
   min-width: 0;
+}
+
+/* Pinned/recent routes as a horizontally-scrollable row of cards instead
+   of a stacked vertical list - quicker to scan and to tap on a phone held
+   one-handed, and it's what the redesign prompt specifically asked for. */
+.route-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.route-scroll .route-pair {
+  flex: 0 0 auto;
+  width: 200px;
+  scroll-snap-align: start;
+}
+
+.route-scroll .route-pair .btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 64px;
+  white-space: normal;
 }
 
 .remove-btn {
@@ -212,6 +319,14 @@ h2 {
 .star-btn.starred {
   color: var(--yellow);
   text-shadow: 0 0 0 var(--yellow);
+}
+
+.swap-btn {
+  transition: transform 0.22s ease;
+}
+
+.swap-btn.swap-spin {
+  transform: rotate(180deg);
 }
 
 .saved-hint {
@@ -812,4 +927,83 @@ h2 {
   font-size: 12px;
   color: var(--muted);
   font-weight: 400;
+}
+
+/* Small pulsing dot used next to "live"/"all normal"/"on time" states -
+   a quiet, continuous signal that the app is showing something current,
+   not a stale cached screen. */
+.pulse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+  animation: pulse-dot-anim 1.8s ease-in-out infinite;
+}
+
+.pulse-dot-green { background: var(--green); }
+
+@keyframes pulse-dot-anim {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* Disruption/mega-block ticker - a color-coded, auto-scrolling marquee
+   built from the same real alerts.json data the old single-line banner
+   used, just made more visible (a quiet collapsed line was too easy to
+   miss on the home screen). */
+.ticker-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 4px 0 16px;
+  padding: 0 0 0 2px;
+  background: #ffe3cc;
+  border: 2px solid #e65100;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.ticker-track {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 28px;
+  white-space: nowrap;
+  animation: ticker-scroll 18s linear infinite;
+  padding: 10px 0;
+}
+
+.ticker-bar:active .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-chip {
+  font-size: 14px;
+  font-weight: 700;
+  color: #7a1a00;
+}
+
+.ticker-dismiss {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  border: none;
+  background: none;
+  color: #7a1a00;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; overflow-x: auto; }
+  .pulse-dot { animation: none; }
 }
