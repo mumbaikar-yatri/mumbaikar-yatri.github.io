@@ -1,4 +1,4 @@
-const CACHE_NAME = "local-mitra-v7";
+const CACHE_NAME = "local-mitra-v8";
 // App-shell files change often (features ship most days right now) - these
 // go network-first so an online visitor always gets today's code, falling
 // back to cache only when the network fails. Without this, a returning
@@ -13,6 +13,7 @@ const CACHE_NAME = "local-mitra-v7";
 // last-known copy instead of a failed fetch and a blank result screen.
 const SHELL_ASSETS = [
   "./", "./index.html", "./style.css", "./app.js", "./manifest.json",
+  "./native-bridge.js", "./suraksha-checkin.js",
   "./data/western.json", "./data/central.json", "./data/harbour.json",
   "./data/uran.json", "./data/fares.json", "./data/alerts.json", "./data/station_coords.json",
   "./data/landmarks.json",

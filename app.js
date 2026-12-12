@@ -37,7 +37,7 @@ const db = getFirestore(firebaseApp);
 
 const PAGE_SIZE = 8;
 
-function track(eventName, params) {
+export function track(eventName, params) {
   if (typeof gtag === "function") gtag("event", eventName, params || {});
 }
 
@@ -215,6 +215,8 @@ const UI_STRINGS = {
     themeLabels: { light: "Theme: Vibrant Light", dark: "Theme: AMOLED Dark", sunlight: "Theme: Outdoor Sunlight" },
     dismiss: "Dismiss",
     voiceSearch: "Search by voice",
+    surakshaLink: "🛡️ Family & Safety Check-In",
+    lastTrainBanner: (time, mins) => `🚨 Last train tonight on this route: ${time} - departs in ~${mins} mins!`,
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -327,6 +329,8 @@ const UI_STRINGS = {
     themeLabels: { light: "थीम: वाइब्रेंट लाइट", dark: "थीम: AMOLED डार्क", sunlight: "थीम: आउटडोर सनलाइट" },
     dismiss: "बंद करें",
     voiceSearch: "आवाज़ से खोजें",
+    surakshaLink: "🛡️ परिवार व सुरक्षा चेक-इन",
+    lastTrainBanner: (time, mins) => `🚨 इस रूट पर आज रात की आखिरी ट्रेन: ${time} - ${mins} मिनट में रवाना होगी!`,
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -439,10 +443,12 @@ const UI_STRINGS = {
     themeLabels: { light: "थीम: व्हायब्रंट लाइट", dark: "थीम: AMOLED डार्क", sunlight: "थीम: आउटडोअर सनलाइट" },
     dismiss: "बंद करा",
     voiceSearch: "आवाजाने शोधा",
+    surakshaLink: "🛡️ कुटुंब व सुरक्षा चेक-इन",
+    lastTrainBanner: (time, mins) => `🚨 या मार्गावर आजच्या रात्रीची शेवटची ट्रेन: ${time} - ${mins} मिनिटांत सुटेल!`,
   },
 };
 
-function displayName(englishName, lang) {
+export function displayName(englishName, lang) {
   if (lang === "en") return englishName;
   return (STATION_NAMES[englishName] && STATION_NAMES[englishName][lang]) || englishName;
 }
@@ -634,14 +640,14 @@ async function loadLine(line) {
 // the Uran line) aren't mapped there and are simply absent here rather than
 // guessed, so "nearest station" just won't ever suggest them.
 let stationCoordsCache = null;
-async function loadStationCoords() {
+export async function loadStationCoords() {
   if (stationCoordsCache) return stationCoordsCache;
   const res = await fetch("data/station_coords.json");
   stationCoordsCache = await res.json();
   return stationCoordsCache;
 }
 
-function flattenStationCoords(coordsByLine) {
+export function flattenStationCoords(coordsByLine) {
   const map = {};
   for (const line of Object.keys(coordsByLine)) {
     for (const [name, c] of Object.entries(coordsByLine[line])) {
@@ -651,7 +657,7 @@ function flattenStationCoords(coordsByLine) {
   return map;
 }
 
-function haversineMeters(lat1, lon1, lat2, lon2) {
+export function haversineMeters(lat1, lon1, lat2, lon2) {
   const R = 6371000;
   const toRad = (d) => (d * Math.PI) / 180;
   const dLat = toRad(lat2 - lat1);
@@ -660,7 +666,7 @@ function haversineMeters(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function findNearestStation(lat, lon, coordsMap) {
+export function findNearestStation(lat, lon, coordsMap) {
   let best = null, bestDist = Infinity;
   for (const [name, c] of Object.entries(coordsMap)) {
     const d = haversineMeters(lat, lon, c.lat, c.lon);
@@ -1193,6 +1199,28 @@ function planJourney(source, destination, allTrainsByLine, after, limit = 3, bas
   return found.slice(0, limit).map((f) => f.plan);
 }
 
+// Scans forward from 20:00 one departure at a time (same advance-past-what-
+// we-just-found technique planJourney uses internally) until nothing more
+// departs before midnight - the last result found is the last train of the
+// night for this exact origin/destination/day-of-week. Capped at 400
+// iterations (comfortably above any real frequency) so a corridor with no
+// evening service at all can't spin forever.
+function lastTrainTonight(source, destination, allTrainsByLine, baseDow) {
+  if (source === destination) return null;
+  const stationIndex = buildStationIndex(allTrainsByLine);
+  let searchAbs = hhmmToMinutes("20:00");
+  let last = null;
+  for (let i = 0; i < 400 && searchAbs < 1440; i++) {
+    const result = earliestArrival(source, destination, stationIndex, searchAbs, baseDow);
+    if (!result || !result.legs.length || result.firstDepartAbs >= 1440) break;
+    last = result;
+    const nextAbs = result.firstDepartAbs + 1;
+    if (nextAbs <= searchAbs) break;
+    searchAbs = nextAbs;
+  }
+  return last;
+}
+
 // ---------- UI ----------
 
 const ALL_LINE_KEYS = ["western", "central", "harbour", "uran"];
@@ -1288,7 +1316,7 @@ function wireTopBar() {
 // without losing whatever screen/step the user is currently on.
 let refreshTopBar = () => {};
 
-function render(html, onReady, opts) {
+export function render(html, onReady, opts) {
   const showBar = !opts || opts.bar !== false;
   app.innerHTML = (showBar ? topBarHtml() : "") + html;
   if (showBar) {
@@ -1446,7 +1474,7 @@ function renderRouteRows(container, list, removable) {
   });
 }
 
-function renderLinePicker() {
+export function renderLinePicker() {
   stopArrivalAlert();
   stopLiveJourney();
   state.line = state.from = state.to = null;
@@ -1463,6 +1491,7 @@ function renderLinePicker() {
      ${!isStandaloneApp && !deferredInstallPrompt && isIOSDevice() ? `<p class="sub install-hint">📲 ${t().iosInstallHint}</p>` : ""}
      <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
      <button class="btn" id="gps-near-me" style="margin-bottom:8px">${t().gpsNearMe}</button>
+     <button class="btn suraksha-btn" id="suraksha-link" style="margin-bottom:8px">${t().surakshaLink}</button>
      <p class="sub" style="margin-top:14px">${t().yourRoutes}</p>
      ${favorites.length ? `<div class="route-scroll" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
      ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="route-scroll" id="recent"></div>` : ""}
@@ -1487,6 +1516,10 @@ function renderLinePicker() {
       });
       document.getElementById("any-search").onclick = startAnyStationSearch;
       document.getElementById("gps-near-me").onclick = startGpsNearMe;
+      document.getElementById("suraksha-link").onclick = async () => {
+        const mod = await import("./suraksha-checkin.js");
+        mod.openSurakshaHome();
+      };
       document.getElementById("station-info-link").onclick = startStationInfoFlow;
       document.getElementById("report-link").onclick = startReportFlow;
       document.getElementById("crowd-link").onclick = startCrowdFlow;
@@ -2064,6 +2097,7 @@ function selectLandmark(step, landmark, anyLine) {
   state.page = 0;
   state.query = "";
   const point = { name: landmark.name, lat: landmark.lat, lon: landmark.lon, meters: landmark.nearest.meters };
+  track("multimodal_search", { landmark: landmark.name });
   if (step === "from") {
     state.from = landmark.nearest.name;
     state.fromLandmark = point;
@@ -2075,7 +2109,7 @@ function selectLandmark(step, landmark, anyLine) {
   }
 }
 
-function escapeHtml(s) {
+export function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
@@ -3214,6 +3248,22 @@ async function showResults(selectedIndex = 0) {
 
   render(`<p class="sub">${t().nextTrain}...</p>`);
   const anchor = searchAnchor();
+  // "Can I catch it?" - only meaningful for a live, real-time-of-day search
+  // (not a future date/time the user picked), and only once it's actually
+  // late enough that getting stranded is a real risk.
+  let lastTrainBanner = null;
+  if (anchor.dateMode === "today") {
+    const nowAbs = hhmmToMinutes(nowHHMM());
+    if (nowAbs >= 1320) {
+      const lastResult = lastTrainTonight(state.from, state.to, state.allTrainsByLine, anchor.baseDow);
+      if (lastResult && lastResult.firstDepartAbs > nowAbs) {
+        const remaining = lastResult.firstDepartAbs - nowAbs;
+        const depAbsClock = lastResult.firstDepartAbs % 1440;
+        const depClock = `${String(Math.floor(depAbsClock / 60)).padStart(2, "0")}:${String(depAbsClock % 60).padStart(2, "0")}`;
+        lastTrainBanner = t().lastTrainBanner(depClock, remaining);
+      }
+    }
+  }
   let plans = planJourney(state.from, state.to, state.allTrainsByLine, anchor.after, 3, anchor.baseDow);
   // planJourney() itself now rolls a leg over to its next-day recurrence
   // whenever every remaining run of that train on the selected date has
@@ -3339,6 +3389,7 @@ async function showResults(selectedIndex = 0) {
 
   render(
     `<button class="back" id="back">${t().searchAgain}</button>
+     ${lastTrainBanner ? `<div class="last-train-banner">${lastTrainBanner}</div>` : ""}
      <div class="route-heading">
        <h2>${fromName} &rarr; ${toName}</h2>
        <button class="star-btn swap-btn" id="swap-btn" aria-label="${t().swapStations}" style="font-size:20px">🔄</button>
@@ -3416,6 +3467,7 @@ async function showResults(selectedIndex = 0) {
               try { await Notification.requestPermission(); } catch (e) { /* ignore */ }
             }
             if (Native.isNative()) { try { await Native.requestNotificationPermission(); } catch (e) {} }
+            track("arrival_alarm_set", { station: state.to });
             await startArrivalAlert(state.to, bestIndex);
           }
           showResults(bestIndex);
