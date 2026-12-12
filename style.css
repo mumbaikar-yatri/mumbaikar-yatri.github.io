@@ -2,6 +2,7 @@
   --green: #0f623d;
   --maroon: #9c1850;
   --yellow: #f5c518;
+  --safety-blue: #1a5fb4;
   --bg: #f4f6f4;
   --text: #1a1a1a;
   --muted: #6b7a73;
@@ -427,6 +428,7 @@ h2 {
   background: var(--card);
   color: var(--text);
   text-align: left;
+  text-decoration: none;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   cursor: pointer;
 }
@@ -439,6 +441,23 @@ h2 {
   background: var(--maroon);
   color: #fff;
   font-weight: 600;
+}
+
+.railone-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.railone-cta-icon {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.railone-cta-label {
+  flex: 1 1 auto;
+  line-height: 1.35;
 }
 
 .btn-primary:active {
@@ -1010,13 +1029,13 @@ h2 {
 
 /* ---------- Yatri Suraksha: family check-in & safety module ---------- */
 .suraksha-btn {
-  background: var(--maroon);
+  background: var(--safety-blue);
   color: #fff;
   font-weight: 600;
 }
 
 .suraksha-btn:active {
-  background: #7d1240;
+  background: #124a91;
 }
 
 .suraksha-section-heading {

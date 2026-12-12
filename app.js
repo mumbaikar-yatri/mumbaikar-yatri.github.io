@@ -2691,8 +2691,20 @@ function railOneLinkUrl() {
   return RAILONE_ANDROID_URL;
 }
 
+// Splits the leading emoji off the translated CTA label so the icon and
+// text can sit in their own flex-laid-out spans (railone-cta CSS) - without
+// this, the emoji and a wrapped two-line label render mashed together with
+// no gap, and the underline sits under the icon as if it were part of the
+// link text.
+function railOneCtaLabelHtml() {
+  const label = t().railOneCta;
+  const spaceIdx = label.indexOf(" ");
+  if (spaceIdx === -1) return `<span class="railone-cta-label">${label}</span>`;
+  return `<span class="railone-cta-icon">${label.slice(0, spaceIdx)}</span><span class="railone-cta-label">${label.slice(spaceIdx + 1)}</span>`;
+}
+
 function railOneCtaHtml() {
-  return `<a class="btn btn-primary" id="railone-cta" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${t().railOneCta}</a>
+  return `<a class="btn btn-primary railone-cta" id="railone-cta" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${railOneCtaLabelHtml()}</a>
   <p class="sub" style="margin-top:-10px">
      <a href="${RAILONE_ANDROID_URL}" target="_blank" rel="noopener">Android</a> &middot;
      <a href="${RAILONE_IOS_URL}" target="_blank" rel="noopener">iOS</a>
@@ -2729,7 +2741,7 @@ function renderRailOneGuide(onBack) {
      <h2>${t().railOneGuideLink}</h2>
      <p class="sub">${t().railOneGuideText}</p>
      <p class="sub">${t().railOneGuideRadius}</p>
-     <a class="btn btn-primary" id="railone-guide-cta" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${t().railOneCta}</a>
+     <a class="btn btn-primary railone-cta" id="railone-guide-cta" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${railOneCtaLabelHtml()}</a>
      ${showScan ? `<button class="btn" id="qr-scan-btn" style="margin-top:10px">${t().qrScanButton}</button><p class="sub" id="qr-scan-result"></p>` : ""}`,
     () => {
       document.getElementById("back").onclick = onBack;
