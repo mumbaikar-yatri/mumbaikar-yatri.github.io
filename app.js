@@ -111,7 +111,7 @@ const UI_STRINGS = {
     prev: "« Prev", next: "Next »", nextTrain: "Next train", fullRoute: "full route",
     alsoComing: "Also coming up:", newSearch: "New search", searchAgain: "← Search again",
     sameStation: "That's the same station twice.",
-    noMore: (a, b) => `No more trains today from ${a} to ${b}. Try again tomorrow morning.`,
+    noMore: (a, b) => `No trains found from ${a} to ${b} around the selected date/time. Try a different date or time.`,
     lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line", uran: "Uran Line" },
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     stationMap: "Station Map", backWord: "Back",
@@ -135,7 +135,7 @@ const UI_STRINGS = {
     reportCrowding: "Report crowding", crowdHow: "How crowded is it?",
     doorWhich: "Which side do the doors open on?", doorLeft: "Left", doorRight: "Right", doorBoth: "Both Sides", reportDoorsFor: "Report doors",
     onlineLabel: "Online", offlineActive: "Offline mode - showing saved data",
-    nextDayNote: "No more trains today on this route - showing tomorrow's first trains instead:",
+    nextDayNote: "No more trains at/after the selected time on this date - showing the next available day's first trains instead:",
     liveAlerts: "Live Alerts & Block News", allNormal: "✅ All trains running normally",
     disruptionAlert: "⚠️ Train Disruptions - tap for details", lastUpdatedLabel: "Last updated",
     refreshAlerts: "Refresh", emergencyContacts: "Emergency Contacts",
@@ -201,6 +201,10 @@ const UI_STRINGS = {
     qrScanPermissionDenied: "Camera permission denied - enable it in phone Settings to scan.",
     qrScanFailed: "Couldn't scan that - try again or book directly in the RailONE app.",
     qrScanResult: (value) => `Scanned: ${value}`,
+    whenHeading: "When are you travelling?", whenToday: "Today", whenTomorrow: "Tomorrow", whenPickDate: "Pick date",
+    timeNow: "Now", timeAllDay: "All Day", timeEarly: "Early (4-8 AM)", timeMorningPeak: "Morning Peak (8-11 AM)",
+    timeAfternoon: "Afternoon (11 AM-5 PM)", timeEveningPeak: "Evening Peak (5-9 PM)", timeLateNight: "Late Night (9 PM-2 AM)",
+    whenChange: "🕐 Change", whenCustomTime: "Custom time",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -209,7 +213,7 @@ const UI_STRINGS = {
     prev: "« पीछे", next: "आगे »", nextTrain: "अगली ट्रेन", fullRoute: "पूरा रूट",
     alsoComing: "यह भी आ रही हैं:", newSearch: "नई खोज", searchAgain: "← फिर से खोजें",
     sameStation: "यह एक ही स्टेशन दो बार है।",
-    noMore: (a, b) => `${a} से ${b} के लिए आज और ट्रेन नहीं है। कल सुबह फिर कोशिश करें।`,
+    noMore: (a, b) => `${a} से ${b} के लिए चुनी गई तारीख/समय के आसपास कोई ट्रेन नहीं मिली। कोई और तारीख या समय आज़माएं।`,
     lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन", uran: "उरण लाइन" },
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     stationMap: "स्टेशन मैप", backWord: "पीछे",
@@ -233,7 +237,7 @@ const UI_STRINGS = {
     reportCrowding: "भीड़ की जानकारी दें", crowdHow: "कितनी भीड़ है?",
     doorWhich: "दरवाजे किस तरफ खुलते हैं?", doorLeft: "बाएँ", doorRight: "दाएँ", doorBoth: "दोनों तरफ", reportDoorsFor: "दरवाजे की जानकारी दें",
     onlineLabel: "ऑनलाइन", offlineActive: "ऑफ़लाइन मोड - सेव किया डेटा दिखा रहे हैं",
-    nextDayNote: "इस रूट पर आज और ट्रेन नहीं है - इसके बजाय कल की पहली ट्रेनें दिखा रहे हैं:",
+    nextDayNote: "इस तारीख पर चुने गए समय के बाद कोई ट्रेन नहीं है - इसके बजाय अगले उपलब्ध दिन की पहली ट्रेनें दिखा रहे हैं:",
     liveAlerts: "लाइव अलर्ट और ब्लॉक समाचार", allNormal: "✅ सभी ट्रेनें सामान्य रूप से चल रही हैं",
     disruptionAlert: "⚠️ ट्रेन में रुकावट - विवरण के लिए टैप करें", lastUpdatedLabel: "आखिरी बार अपडेट किया गया",
     refreshAlerts: "रीफ्रेश करें", emergencyContacts: "आपातकालीन सेवाएँ",
@@ -299,6 +303,10 @@ const UI_STRINGS = {
     qrScanPermissionDenied: "कैमरा परमिशन नहीं है - स्कैन करने के लिए फोन की सेटिंग्स में इसे चालू करें।",
     qrScanFailed: "स्कैन नहीं हो पाया - फिर कोशिश करें या सीधे RailONE ऐप में बुक करें।",
     qrScanResult: (value) => `स्कैन हुआ: ${value}`,
+    whenHeading: "आप कब यात्रा कर रहे हैं?", whenToday: "आज", whenTomorrow: "कल", whenPickDate: "तारीख चुनें",
+    timeNow: "अभी", timeAllDay: "पूरा दिन", timeEarly: "सुबह जल्दी (4-8 AM)", timeMorningPeak: "सुबह की भीड़ (8-11 AM)",
+    timeAfternoon: "दोपहर (11 AM-5 PM)", timeEveningPeak: "शाम की भीड़ (5-9 PM)", timeLateNight: "देर रात (9 PM-2 AM)",
+    whenChange: "🕐 बदलें", whenCustomTime: "अपना समय चुनें",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -307,7 +315,7 @@ const UI_STRINGS = {
     prev: "« मागे", next: "पुढे »", nextTrain: "पुढची ट्रेन", fullRoute: "संपूर्ण मार्ग",
     alsoComing: "या सुद्धा येत आहेत:", newSearch: "नवीन शोध", searchAgain: "← पुन्हा शोधा",
     sameStation: "हे एकच स्टेशन दोनदा आहे.",
-    noMore: (a, b) => `${a} ते ${b} साठी आज आणखी ट्रेन नाही. उद्या सकाळी पुन्हा प्रयत्न करा.`,
+    noMore: (a, b) => `${a} ते ${b} साठी निवडलेल्या तारीख/वेळेच्या आसपास कोणतीही ट्रेन सापडली नाही. वेगळी तारीख किंवा वेळ वापरून पहा.`,
     lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन", uran: "उरण लाईन" },
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     stationMap: "स्टेशन मॅप", backWord: "मागे",
@@ -331,7 +339,7 @@ const UI_STRINGS = {
     reportCrowding: "गर्दीबद्दल कळवा", crowdHow: "किती गर्दी आहे?",
     doorWhich: "दरवाजे कोणत्या बाजूला उघडतात?", doorLeft: "डावीकडे", doorRight: "उजवीकडे", doorBoth: "दोन्ही बाजूंनी", reportDoorsFor: "दरवाजाची माहिती द्या",
     onlineLabel: "ऑनलाइन", offlineActive: "ऑफलाइन मोड - सेव्ह केलेला डेटा दाखवत आहे",
-    nextDayNote: "या मार्गावर आज आणखी ट्रेन नाही - त्याऐवजी उद्याच्या पहिल्या ट्रेन्स दाखवत आहोत:",
+    nextDayNote: "या तारखेला निवडलेल्या वेळेनंतर कोणतीही ट्रेन नाही - त्याऐवजी पुढील उपलब्ध दिवसाच्या पहिल्या ट्रेन्स दाखवत आहोत:",
     liveAlerts: "लाइव्ह अलर्ट आणि ब्लॉक बातम्या", allNormal: "✅ सर्व गाड्या नेहमीप्रमाणे धावत आहेत",
     disruptionAlert: "⚠️ ट्रेन अडथळा - तपशीलासाठी टॅप करा", lastUpdatedLabel: "शेवटचे अपडेट",
     refreshAlerts: "रिफ्रेश करा", emergencyContacts: "आपत्कालीन सेवा",
@@ -397,6 +405,10 @@ const UI_STRINGS = {
     qrScanPermissionDenied: "कॅमेरा परवानगी नाही - स्कॅन करण्यासाठी फोनच्या सेटिंग्जमध्ये ती सुरू करा.",
     qrScanFailed: "स्कॅन होऊ शकले नाही - पुन्हा प्रयत्न करा किंवा थेट RailONE अॅपमध्ये बुक करा.",
     qrScanResult: (value) => `स्कॅन झाले: ${value}`,
+    whenHeading: "तुम्ही कधी प्रवास करत आहात?", whenToday: "आज", whenTomorrow: "उद्या", whenPickDate: "तारीख निवडा",
+    timeNow: "आत्ता", timeAllDay: "संपूर्ण दिवस", timeEarly: "पहाटे (4-8 AM)", timeMorningPeak: "सकाळची गर्दी (8-11 AM)",
+    timeAfternoon: "दुपार (11 AM-5 PM)", timeEveningPeak: "संध्याकाळची गर्दी (5-9 PM)", timeLateNight: "उशिरा रात्री (9 PM-2 AM)",
+    whenChange: "🕐 बदला", whenCustomTime: "स्वतःची वेळ निवडा",
   },
 };
 
@@ -667,6 +679,164 @@ function nowHHMM() {
   return `${h}:${m}`;
 }
 
+// ---------- "When are you travelling" date/time selector ----------
+// Mumbai's real timetable data already carries a per-train `days` array
+// (0=Sun..6=Sat, see schedules.json), but until now the planner never read
+// it - every train was treated as running every day of the week, so a
+// commuter could be routed onto a Mon-Sat-only train on a Sunday. Fixing
+// that requires knowing which real calendar weekday the search is for,
+// which this block computes explicitly in IST rather than trusting the
+// browser's own local time zone (a traveller checking this from outside
+// India would otherwise get the wrong day).
+function istTodayParts() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const get = (type) => +parts.find((p) => p.type === type).value;
+  return { year: get("year"), month: get("month"), day: get("day") };
+}
+
+// Calendar-date-only arithmetic (no time-of-day), done in UTC purely as a
+// neutral epoch for adding/subtracting whole days - this never represents
+// an actual UTC moment, so it can't drift against IST.
+function dowFromYMD(y, m, d) {
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+function addDaysYMD(y, m, d, delta) {
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + delta);
+  return { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, day: dt.getUTCDate() };
+}
+function ymdToDateInputValue(y, m, d) {
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+const TIME_WINDOW_PRESETS = {
+  allday: "00:00", early: "04:00", morningpeak: "08:00",
+  afternoon: "11:00", eveningpeak: "17:00", latenight: "21:00",
+};
+
+// Translates the user's Today/Tomorrow/custom-date + Now/time-window/
+// custom-time picks into what planJourney() actually needs: an absolute
+// "HH:MM" search anchor plus the anchor date's day-of-week (0=Sun..6=Sat).
+// Picking "Tomorrow" or a custom date with time mode still "now" falls
+// back to "00:00" rather than today's clock time, since "now" has no
+// meaning on a day that isn't today.
+function searchAnchor() {
+  const today = istTodayParts();
+  let { year: y, month: m, day: d } = today;
+  const dateMode = state.journeyDateMode || "today";
+  if (dateMode === "tomorrow") {
+    ({ year: y, month: m, day: d } = addDaysYMD(y, m, d, 1));
+  } else if (dateMode === "custom" && state.journeyCustomDate) {
+    const parts = state.journeyCustomDate.split("-").map(Number);
+    [y, m, d] = parts;
+  }
+  const isToday = dateMode === "today";
+  const baseDow = dowFromYMD(y, m, d);
+
+  const timeMode = state.journeyTimeMode || "now";
+  let after;
+  if (timeMode === "custom" && state.journeyCustomTime) {
+    after = state.journeyCustomTime;
+  } else if (timeMode === "now" && isToday) {
+    after = nowHHMM();
+  } else if (TIME_WINDOW_PRESETS[timeMode]) {
+    after = TIME_WINDOW_PRESETS[timeMode];
+  } else {
+    after = isToday ? nowHHMM() : "00:00";
+  }
+
+  // "Now" has no meaning once the date isn't today - for display purposes
+  // (chip highlighting, summary label) treat that combination as "All Day"
+  // instead, matching the "00:00" anchor it actually falls back to above.
+  const effectiveTimeMode = timeMode === "now" && !isToday ? "allday" : timeMode;
+
+  const dateObj = new Date(Date.UTC(y, m - 1, d));
+  const dateLabel = isToday
+    ? t().whenToday
+    : new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "short" }).format(dateObj);
+  const timeLabel = effectiveTimeMode === "custom" && state.journeyCustomTime
+    ? state.journeyCustomTime
+    : t()[TIME_WINDOW_LABEL_KEYS[effectiveTimeMode]] || t().timeNow;
+
+  return { after, baseDow, dateLabel, timeLabel, isToday, dateMode, effectiveTimeMode, y, m, d };
+}
+
+const TIME_WINDOW_LABEL_KEYS = {
+  now: "timeNow", allday: "timeAllDay", early: "timeEarly", morningpeak: "timeMorningPeak",
+  afternoon: "timeAfternoon", eveningpeak: "timeEveningPeak", latenight: "timeLateNight",
+};
+
+function whenBarHtml(anchor) {
+  const dateMode = anchor.dateMode;
+  const dateInputVal = (() => {
+    if (dateMode === "custom" && state.journeyCustomDate) return state.journeyCustomDate;
+    return ymdToDateInputValue(anchor.y, anchor.m, anchor.d);
+  })();
+  const timeInputVal = state.journeyTimeMode === "custom" && state.journeyCustomTime ? state.journeyCustomTime : anchor.after;
+  const chip = (active, id, label) => `<button type="button" class="chip${active ? " active" : ""}" id="${id}">${label}</button>`;
+  return `<div class="when-bar">
+    <button type="button" class="when-summary" id="when-toggle">🕐 ${anchor.dateLabel} &middot; ${anchor.timeLabel} <span class="when-caret">${whenPanelOpen ? "&#9652;" : "&#9662;"}</span></button>
+    <div class="when-panel" id="when-panel"${whenPanelOpen ? "" : " hidden"}>
+      <p class="sub when-label">${t().whenHeading}</p>
+      <div class="when-row">
+        ${chip(dateMode === "today", "when-date-today", t().whenToday)}
+        ${chip(dateMode === "tomorrow", "when-date-tomorrow", t().whenTomorrow)}
+        <input type="date" id="when-date-custom" class="when-date-input" value="${dateInputVal}" title="${t().whenPickDate}" />
+      </div>
+      <div class="when-row">
+        ${dateMode === "today" ? chip(anchor.effectiveTimeMode === "now", "when-time-now", t().timeNow) : ""}
+        ${chip(anchor.effectiveTimeMode === "allday", "when-time-allday", t().timeAllDay)}
+        ${chip(anchor.effectiveTimeMode === "early", "when-time-early", t().timeEarly)}
+        ${chip(anchor.effectiveTimeMode === "morningpeak", "when-time-morningpeak", t().timeMorningPeak)}
+        ${chip(anchor.effectiveTimeMode === "afternoon", "when-time-afternoon", t().timeAfternoon)}
+        ${chip(anchor.effectiveTimeMode === "eveningpeak", "when-time-eveningpeak", t().timeEveningPeak)}
+        ${chip(anchor.effectiveTimeMode === "latenight", "when-time-latenight", t().timeLateNight)}
+      </div>
+      <div class="when-row">
+        <label class="when-custom-time-label">${t().whenCustomTime}
+          <input type="time" id="when-time-custom" class="when-time-input" value="${timeInputVal}" />
+        </label>
+      </div>
+    </div>
+  </div>`;
+}
+
+function wireWhenBar(onChange) {
+  const byId = (id) => document.getElementById(id);
+  const toggle = byId("when-toggle");
+  if (toggle) toggle.onclick = () => { whenPanelOpen = !whenPanelOpen; onChange(); };
+
+  const setDate = (mode) => { state.journeyDateMode = mode; state.journeyCustomDate = null; whenPanelOpen = true; onChange(); };
+  if (byId("when-date-today")) byId("when-date-today").onclick = () => setDate("today");
+  if (byId("when-date-tomorrow")) byId("when-date-tomorrow").onclick = () => setDate("tomorrow");
+  if (byId("when-date-custom")) byId("when-date-custom").onchange = (e) => {
+    if (!e.target.value) return;
+    state.journeyDateMode = "custom";
+    state.journeyCustomDate = e.target.value;
+    whenPanelOpen = true;
+    onChange();
+  };
+
+  const setTime = (mode) => { state.journeyTimeMode = mode; state.journeyCustomTime = null; whenPanelOpen = true; onChange(); };
+  const timeChipIds = {
+    "when-time-now": "now", "when-time-allday": "allday", "when-time-early": "early",
+    "when-time-morningpeak": "morningpeak", "when-time-afternoon": "afternoon",
+    "when-time-eveningpeak": "eveningpeak", "when-time-latenight": "latenight",
+  };
+  for (const [id, mode] of Object.entries(timeChipIds)) {
+    if (byId(id)) byId(id).onclick = () => setTime(mode);
+  }
+  if (byId("when-time-custom")) byId("when-time-custom").onchange = (e) => {
+    if (!e.target.value) return;
+    state.journeyTimeMode = "custom";
+    state.journeyCustomTime = e.target.value;
+    whenPanelOpen = true;
+    onChange();
+  };
+}
+
 // ---------- A to B journey planner ----------
 // Earliest-arrival search (time-expanded Dijkstra) over every train on
 // every line at once, instead of the old approach of trying only the
@@ -760,7 +930,7 @@ function makeLeg(train, line, names, boardIdx, alightIdx) {
 // past midnight across repeated calls (for the "also coming up"
 // alternates) never loses track of which calendar day it's on, the same
 // problem unwrappedMinutes() solves within a single train's own stops.
-function earliestArrival(source, destination, stationIndex, afterAbs) {
+function earliestArrival(source, destination, stationIndex, afterAbs, baseDow) {
   if (!stationIndex.has(source) || !stationIndex.has(destination)) return null;
 
   const best = new Map();
@@ -787,8 +957,23 @@ function earliestArrival(source, destination, stationIndex, afterAbs) {
       // curStation is reached, that still clears minBoard - 0 extra days
       // if today's run hasn't departed yet, +1 day if it already has, etc.
       const boardBase = unwrapped[boardIdx];
-      const daysAhead = Math.max(0, Math.ceil((minBoard - boardBase) / 1440));
-      const boardAbs = boardBase + daysAhead * 1440;
+      let daysAhead = Math.max(0, Math.ceil((minBoard - boardBase) / 1440));
+      let boardAbs = boardBase + daysAhead * 1440;
+      // Every train carries a real `days` array (0=Sun..6=Sat) saying which
+      // calendar weekdays it actually runs - e.g. plenty of trains are
+      // Mon-Sat only. If the day this board time falls on isn't one of
+      // them, keep rolling forward a day at a time (capped at a week) until
+      // landing on a day it does run, instead of silently routing the
+      // commuter onto a train that won't be there.
+      if (Array.isArray(train.days) && train.days.length < 7 && typeof baseDow === "number") {
+        let guard = 0;
+        while (guard < 8 && !train.days.includes((baseDow + Math.floor(boardAbs / 1440)) % 7)) {
+          daysAhead++;
+          boardAbs = boardBase + daysAhead * 1440;
+          guard++;
+        }
+        if (guard >= 8) continue; // doesn't run on any day within the lookahead window
+      }
       const firstDepartAbs = curInfo.legs.length === 0 ? boardAbs : curInfo.firstDepartAbs;
       for (let j = boardIdx + 1; j < names.length; j++) {
         const arriveAbs = boardAbs + (unwrapped[j] - boardBase);
@@ -813,7 +998,7 @@ function toPlan(result) {
   };
 }
 
-function planJourney(source, destination, allTrainsByLine, after, limit = 3) {
+function planJourney(source, destination, allTrainsByLine, after, limit = 3, baseDow) {
   if (source === destination) return [];
   const stationIndex = buildStationIndex(allTrainsByLine);
 
@@ -834,7 +1019,7 @@ function planJourney(source, destination, allTrainsByLine, after, limit = 3) {
   // advancing correctly past midnight instead of wrapping back to "early
   // this same day" on the next iteration.
   for (let i = 0; i < limit * 8 && byArrival.size < limit; i++) {
-    const result = earliestArrival(source, destination, stationIndex, searchAbs);
+    const result = earliestArrival(source, destination, stationIndex, searchAbs, baseDow);
     if (!result || !result.legs.length) break;
     const plan = toPlan(result);
     const routeKey = plan.legs.map((l) => l.train_id).join(">");
@@ -866,7 +1051,13 @@ const ALL_LINE_KEYS = ["western", "central", "harbour", "uran"];
 let allLinesLoaded = false;
 
 const app = document.getElementById("app");
-const state = { line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {}, map: null, report: null, crowd: null, door: null, coachReport: null };
+const state = {
+  line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {},
+  map: null, report: null, crowd: null, door: null, coachReport: null,
+  // "When are you travelling" - defaults reproduce the old always-use-"now" behavior exactly.
+  journeyDateMode: "today", journeyCustomDate: null, journeyTimeMode: "now", journeyCustomTime: null,
+};
+let whenPanelOpen = false;
 
 let hasSavedLang = false;
 try {
@@ -2770,19 +2961,19 @@ async function showResults(selectedIndex = 0) {
   }
 
   render(`<p class="sub">${t().nextTrain}...</p>`);
-  const now = nowHHMM();
-  let plans = planJourney(state.from, state.to, state.allTrainsByLine, now);
+  const anchor = searchAnchor();
+  let plans = planJourney(state.from, state.to, state.allTrainsByLine, anchor.after, 3, anchor.baseDow);
   // planJourney() itself now rolls a leg over to its next-day recurrence
-  // whenever every today's-remaining run of that train has already passed
-  // (the schedule is the same every day - no day-of-week data exists), so
-  // it very rarely returns empty. What it can't tell the UI on its own is
-  // THAT it rolled over: a first-leg departure whose clock time reads
-  // earlier than `now` can only mean "tomorrow's recurrence of this train"
-  // (searches only ever move forward from `now`), which is exactly the
-  // signal the next-day banner needs.
-  let isNextDay = plans.length > 0 && hhmmToMinutes(plans[0].legs[0].depart) < hhmmToMinutes(now);
+  // whenever every remaining run of that train on the selected date has
+  // already passed (or doesn't operate that day of the week at all), so it
+  // very rarely returns empty. What it can't tell the UI on its own is THAT
+  // it rolled over: a first-leg departure whose clock time reads earlier
+  // than the search anchor can only mean "a later day's recurrence of this
+  // train" (searches only ever move forward from the anchor), which is
+  // exactly the signal the next-day banner needs.
+  let isNextDay = plans.length > 0 && hhmmToMinutes(plans[0].legs[0].depart) < hhmmToMinutes(anchor.after);
   if (plans.length === 0) {
-    plans = planJourney(state.from, state.to, state.allTrainsByLine, "00:00");
+    plans = planJourney(state.from, state.to, state.allTrainsByLine, "00:00", 3, anchor.baseDow);
     isNextDay = plans.length > 0;
   }
   const fares = await loadFares();
@@ -2901,6 +3092,7 @@ async function showResults(selectedIndex = 0) {
        <button class="star-btn" id="swap-btn" aria-label="${t().swapStations}" style="font-size:20px">🔄</button>
        <button class="star-btn ${saved ? "starred" : ""}" id="fav-toggle" aria-label="${saved ? t().savedRoute : t().saveRoute}">${saved ? "★" : "☆"}</button>
      </div>
+     ${whenBarHtml(anchor)}
      ${saved ? `<p class="sub saved-hint">${t().savedHint}</p>` : ""}
      ${isNextDay ? `<p class="sub next-day-note">${t().nextDayNote}</p>` : ""}
      ${hasDestCoords ? `<button class="btn btn-primary journey-start-btn" id="journey-start">${t().startJourney}</button>
@@ -2922,6 +3114,7 @@ async function showResults(selectedIndex = 0) {
      <button class="back" id="emergency-link" style="margin-top:4px">\u{1F198} ${t().emergencyContacts}</button>`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
+      wireWhenBar(() => showResults(0));
       best.legs.forEach((leg, i) => {
         document.getElementById(`door-link-${i + 1}`).onclick = () => startDoorFlow(lineNames[i], leg.direction, leg.route[0][0]);
       });
