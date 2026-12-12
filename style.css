@@ -800,3 +800,16 @@ h2 {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* Landmark search results (door-to-door Pillar 2), visually distinct from
+   a plain station button so it's clear tapping it won't go straight to a
+   train - it resolves to the nearest station first. */
+.landmark-btn {
+  border-left: 4px solid var(--ur);
+}
+
+.landmark-sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}

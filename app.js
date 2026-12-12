@@ -205,6 +205,13 @@ const UI_STRINGS = {
     timeNow: "Now", timeAllDay: "All Day", timeEarly: "Early (4-8 AM)", timeMorningPeak: "Morning Peak (8-11 AM)",
     timeAfternoon: "Afternoon (11 AM-5 PM)", timeEveningPeak: "Evening Peak (5-9 PM)", timeLateNight: "Late Night (9 PM-2 AM)",
     whenChange: "🕐 Change", whenCustomTime: "Custom time",
+    firstMileHeading: (origin, station) => `🚶 First mile: ${origin} &rarr; ${station}`,
+    lastMileHeading: (station, dest) => `🏁 Last mile: ${station} &rarr; ${dest}`,
+    modeWalk: "Walk", modeAuto: "Auto-rickshaw", modeTaxi: "Taxi (Kaali-Peeli)",
+    modeBikeTaxi: "Bike taxi (Rapido)", modeAppCab: "App cab (Ola/Uber)", minutesShort: "min",
+    estimatedFareNote: "Estimated fares based on distance, not a live quote - actual metered/surge fares may vary.",
+    landmarkNear: (station, km) => `~${km} km from ${station}`,
+    searchAnyPlaceholder: "Type a station or landmark, e.g. Dadar or Gateway of India",
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
@@ -307,6 +314,13 @@ const UI_STRINGS = {
     timeNow: "अभी", timeAllDay: "पूरा दिन", timeEarly: "सुबह जल्दी (4-8 AM)", timeMorningPeak: "सुबह की भीड़ (8-11 AM)",
     timeAfternoon: "दोपहर (11 AM-5 PM)", timeEveningPeak: "शाम की भीड़ (5-9 PM)", timeLateNight: "देर रात (9 PM-2 AM)",
     whenChange: "🕐 बदलें", whenCustomTime: "अपना समय चुनें",
+    firstMileHeading: (origin, station) => `🚶 पहला चरण: ${origin} &rarr; ${station}`,
+    lastMileHeading: (station, dest) => `🏁 आखिरी चरण: ${station} &rarr; ${dest}`,
+    modeWalk: "पैदल", modeAuto: "ऑटो-रिक्शा", modeTaxi: "टैक्सी (काली-पीली)",
+    modeBikeTaxi: "बाइक टैक्सी (Rapido)", modeAppCab: "ऐप कैब (Ola/Uber)", minutesShort: "मिनट",
+    estimatedFareNote: "दूरी के आधार पर अनुमानित किराया है, लाइव कोट नहीं - असली मीटर/सर्ज किराया अलग हो सकता है।",
+    landmarkNear: (station, km) => `${station} से ~${km} किमी`,
+    searchAnyPlaceholder: "स्टेशन या लैंडमार्क टाइप करें, जैसे दादर या Gateway of India",
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
@@ -409,6 +423,13 @@ const UI_STRINGS = {
     timeNow: "आत्ता", timeAllDay: "संपूर्ण दिवस", timeEarly: "पहाटे (4-8 AM)", timeMorningPeak: "सकाळची गर्दी (8-11 AM)",
     timeAfternoon: "दुपार (11 AM-5 PM)", timeEveningPeak: "संध्याकाळची गर्दी (5-9 PM)", timeLateNight: "उशिरा रात्री (9 PM-2 AM)",
     whenChange: "🕐 बदला", whenCustomTime: "स्वतःची वेळ निवडा",
+    firstMileHeading: (origin, station) => `🚶 पहिला टप्पा: ${origin} &rarr; ${station}`,
+    lastMileHeading: (station, dest) => `🏁 शेवटचा टप्पा: ${station} &rarr; ${dest}`,
+    modeWalk: "चालत", modeAuto: "ऑटो-रिक्षा", modeTaxi: "टॅक्सी (काळी-पिवळी)",
+    modeBikeTaxi: "बाईक टॅक्सी (Rapido)", modeAppCab: "अ‍ॅप कॅब (Ola/Uber)", minutesShort: "मिनिटे",
+    estimatedFareNote: "अंतरावर आधारित अंदाजित भाडे आहे, लाइव्ह कोट नाही - प्रत्यक्ष मीटर/सर्ज भाडे वेगळे असू शकते.",
+    landmarkNear: (station, km) => `${station} पासून ~${km} किमी`,
+    searchAnyPlaceholder: "स्टेशन किंवा लँडमार्क टाइप करा, उदा. दादर किंवा Gateway of India",
   },
 };
 
@@ -609,6 +630,96 @@ function findNearestStation(lat, lon, coordsMap) {
     if (d < bestDist) { bestDist = d; best = name; }
   }
   return best ? { name: best, meters: bestDist } : null;
+}
+
+// ---------- Door-to-door landmarks (multimodal Pillar 2) ----------
+// A deliberately small, hand-picked seed list of well-known real Mumbai/Navi
+// Mumbai landmarks with best-effort coordinates (not the 150-entry
+// OSM-backed gazetteer a full address autocomplete would need) - good
+// enough to resolve "home station -> nearest-station-to-landmark" without
+// claiming precision this app can't verify. Extend data/landmarks.json with
+// the same {name, aliases, area, lat, lon} shape to add more.
+let landmarksCache = null;
+async function loadLandmarks() {
+  if (landmarksCache) return landmarksCache;
+  const res = await fetch("data/landmarks.json");
+  landmarksCache = await res.json();
+  return landmarksCache;
+}
+
+function matchesLandmarkQuery(landmark, query) {
+  const q = query.trim().toLowerCase();
+  if (!q) return false;
+  if (landmark.name.toLowerCase().includes(q)) return true;
+  return (landmark.aliases || []).some((a) => a.toLowerCase().includes(q));
+}
+
+// First/last-mile mode estimates for the distance between a landmark/GPS
+// point and the station actually used for the rail leg. These are all
+// FORMULA-BASED ESTIMATES, not live quotes - never render one without the
+// "estimated" framing. Auto/taxi constants are the MMR tariff revision
+// effective 1 Sep 2026 (₹27/₹33 for the first 1.5 km, ₹18.22/₹21.90 per km
+// after - via news coverage, since there's no free official tariff API);
+// app-cab/bike-taxi have no published tariff at all (demand-based surge
+// pricing), so those are wide ballpark ranges only.
+const WALK_SPEED_KMH = 4.5;
+const WALK_PATH_FACTOR = 1.2; // footpaths/shortcuts vs straight-line distance
+const ROAD_DISTANCE_FACTOR = 1.35; // vehicle road distance vs straight-line distance
+const AUTO_BASE_FARE = 27, AUTO_BASE_KM = 1.5, AUTO_PER_KM = 18.22;
+const TAXI_BASE_FARE = 33, TAXI_BASE_KM = 1.5, TAXI_PER_KM = 21.90;
+
+function roadKm(meters) { return (meters * ROAD_DISTANCE_FACTOR) / 1000; }
+
+function meteredFare(km, baseFare, baseKm, perKm) {
+  return km <= baseKm ? baseFare : Math.round(baseFare + (km - baseKm) * perKm);
+}
+
+function walkEstimate(meters) {
+  const pathMeters = meters * WALK_PATH_FACTOR;
+  const minutes = Math.round((pathMeters / 1000 / WALK_SPEED_KMH) * 60);
+  return { minutes: Math.max(1, minutes), meters: Math.round(pathMeters) };
+}
+
+function autoFareEstimate(meters) {
+  const km = roadKm(meters);
+  return { fare: meteredFare(km, AUTO_BASE_FARE, AUTO_BASE_KM, AUTO_PER_KM), minutes: Math.max(2, Math.round((km / 18) * 60)) };
+}
+
+function taxiFareEstimate(meters) {
+  const km = roadKm(meters);
+  return { fare: meteredFare(km, TAXI_BASE_FARE, TAXI_BASE_KM, TAXI_PER_KM), minutes: Math.max(2, Math.round((km / 20) * 60)) };
+}
+
+function bikeTaxiFareEstimate(meters) {
+  const km = roadKm(meters);
+  return { low: Math.round(15 + km * 6), high: Math.round(25 + km * 9), minutes: Math.max(1, Math.round((km / 22) * 60)) };
+}
+
+function appCabFareEstimate(meters) {
+  const km = roadKm(meters);
+  return { low: Math.round(40 + km * 12), high: Math.round(60 + km * 18), minutes: Math.max(2, Math.round((km / 20) * 60)) };
+}
+
+function multimodalLegHtml(point, stationName, kind) {
+  if (!point) return "";
+  const walk = walkEstimate(point.meters);
+  const auto = autoFareEstimate(point.meters);
+  const taxi = taxiFareEstimate(point.meters);
+  const bike = bikeTaxiFareEstimate(point.meters);
+  const appcab = appCabFareEstimate(point.meters);
+  const stationLabel = displayName(stationName, state.lang);
+  const heading = kind === "first" ? t().firstMileHeading(point.name, stationLabel) : t().lastMileHeading(stationLabel, point.name);
+  const row = (icon, label, minutes, costText) =>
+    `<div class="route-row"><span>${icon} ${label}</span><span>${minutes} ${t().minutesShort} &middot; ${costText}</span></div>`;
+  return `<p class="sub">${heading}</p>
+     <div class="route-box">
+       ${row("🚶", t().modeWalk, walk.minutes, `${walk.meters} m`)}
+       ${row("🛺", t().modeAuto, auto.minutes, `~₹${auto.fare}`)}
+       ${row("🚕", t().modeTaxi, taxi.minutes, `~₹${taxi.fare}`)}
+       ${row("🏍️", t().modeBikeTaxi, bike.minutes, `~₹${bike.low}-${bike.high}`)}
+       ${row("🚗", t().modeAppCab, appcab.minutes, `~₹${appcab.low}-${appcab.high}`)}
+     </div>
+     <p class="sub multimodal-note">${t().estimatedFareNote}</p>`;
 }
 
 function allStations(trains) {
@@ -1056,6 +1167,11 @@ const state = {
   map: null, report: null, crowd: null, door: null, coachReport: null,
   // "When are you travelling" - defaults reproduce the old always-use-"now" behavior exactly.
   journeyDateMode: "today", journeyCustomDate: null, journeyTimeMode: "now", journeyCustomTime: null,
+  // Set only when state.from/to was resolved from a landmark or a raw GPS
+  // fix rather than picked as a station directly - drives the first/last
+  // mile cards in showResults(). { name, lat, lon, meters } - meters is the
+  // straight-line distance to the station actually used for the rail leg.
+  fromLandmark: null, toLandmark: null,
 };
 let whenPanelOpen = false;
 
@@ -1230,6 +1346,12 @@ async function goToSavedRoute(from, to) {
   }
   state.from = from;
   state.to = to;
+  // Recent/favorite routes only ever remember plain station names, never a
+  // landmark/GPS origin - clear any stale flag left over from an earlier,
+  // unrelated multimodal search, or its first/last-mile card would wrongly
+  // reappear here.
+  state.fromLandmark = null;
+  state.toLandmark = null;
   showResults();
 }
 
@@ -1334,7 +1456,7 @@ function startGpsNearMe() {
       const nearest = findNearestStation(pos.coords.latitude, pos.coords.longitude, flattenStationCoords(coordsByLine));
       if (!nearest) { btn.disabled = false; btn.textContent = t().gpsNearMe; return; }
       track("gps_near_me_found", { station: nearest.name, meters: Math.round(nearest.meters) });
-      renderGpsResult(nearest);
+      renderGpsResult(nearest, { lat: pos.coords.latitude, lon: pos.coords.longitude });
     },
     (err) => {
       btn.disabled = false;
@@ -1353,7 +1475,7 @@ function startGpsNearMe() {
 // so plainly than to quietly hand back a station that's actually useless.
 const GPS_SANITY_KM = 15;
 
-function renderGpsResult(nearest) {
+function renderGpsResult(nearest, gpsPoint) {
   const km = (nearest.meters / 1000).toFixed(nearest.meters >= 10000 ? 0 : 1);
   const tooFar = nearest.meters / 1000 > GPS_SANITY_KM;
   render(
@@ -1366,6 +1488,10 @@ function renderGpsResult(nearest) {
         document.getElementById("gps-continue").onclick = () => {
           state.line = null;
           state.from = nearest.name;
+          // Carries the commuter's exact GPS fix through as the first-mile
+          // origin (walk/auto distance to the boarding station), not just
+          // the station name - more useful than silently discarding it.
+          state.fromLandmark = gpsPoint ? { name: t().gpsFoundLabel, lat: gpsPoint.lat, lon: gpsPoint.lon, meters: nearest.meters } : null;
           renderStationPicker("to", false, true);
         };
       }
@@ -1759,6 +1885,7 @@ async function renderStationPicker(step, focusSearch, anyLine) {
   const query = state.query || "";
   const label = step === "from" ? t().whereNow : t().whereTo;
   const backLabel = anyLine ? t().appTitle : t().lineLabels[state.line];
+  const placeholder = anyLine ? t().searchAnyPlaceholder : t().searchPlaceholder;
 
   let visible, showNav = false, start = 0, totalPages = 1;
   if (query) {
@@ -1770,13 +1897,30 @@ async function renderStationPicker(step, focusSearch, anyLine) {
     showNav = true;
   }
 
+  // Landmarks are only offered from the cross-line "any station" search
+  // (a single-line picker is only ever used for a plain station schedule,
+  // where a non-rail destination makes no sense), and only once something
+  // has actually been typed - an unfiltered 23-entry landmark list would
+  // otherwise crowd out the station list on first open.
+  let landmarkMatches = [];
+  if (anyLine && query) {
+    const [landmarks, coordsByLine] = await Promise.all([loadLandmarks(), loadStationCoords()]);
+    const coordsMap = flattenStationCoords(coordsByLine);
+    landmarkMatches = landmarks
+      .filter((lm) => matchesLandmarkQuery(lm, query))
+      .map((lm) => ({ ...lm, nearest: findNearestStation(lm.lat, lm.lon, coordsMap) }))
+      .filter((lm) => lm.nearest)
+      .slice(0, 8);
+  }
+
   render(
     `<button class="back" id="back">&larr; ${backLabel}</button>
      <h2>${label}</h2>
-     <input type="text" id="station-search" class="search-box" placeholder="${t().searchPlaceholder}"
+     <input type="text" id="station-search" class="search-box" placeholder="${placeholder}"
             autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
+     ${landmarkMatches.length ? `<div class="btn-list" id="landmarks"></div>` : ""}
      <div class="btn-list" id="stations"></div>
-     ${visible.length === 0 ? `<p class="sub">${t().noMatch}</p>` : ""}
+     ${visible.length === 0 && landmarkMatches.length === 0 ? `<p class="sub">${t().noMatch}</p>` : ""}
      ${showNav ? `<div class="nav">
        <button id="prev" ${state.page === 0 ? "disabled" : ""}>${t().prev}</button>
        <span>${state.page + 1} / ${totalPages}</span>
@@ -1784,6 +1928,18 @@ async function renderStationPicker(step, focusSearch, anyLine) {
      </div>` : ""}`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
+      if (landmarkMatches.length) {
+        document.getElementById("landmarks").append(
+          ...landmarkMatches.map((lm) => {
+            const b = document.createElement("button");
+            b.className = "btn landmark-btn";
+            const km = (lm.nearest.meters / 1000).toFixed(1);
+            b.innerHTML = `📍 ${escapeHtml(lm.name)}<br><span class="landmark-sub">${t().landmarkNear(displayName(lm.nearest.name, state.lang), km)}</span>`;
+            b.onclick = () => selectLandmark(step, lm, anyLine);
+            return b;
+          })
+        );
+      }
       document.getElementById("stations").append(
         ...visible.map((name) => {
           const b = document.createElement("button");
@@ -1816,9 +1972,26 @@ function selectStation(step, name, anyLine) {
   state.query = "";
   if (step === "from") {
     state.from = name;
+    state.fromLandmark = null;
     renderStationPicker("to", false, anyLine);
   } else {
     state.to = name;
+    state.toLandmark = null;
+    showResults();
+  }
+}
+
+function selectLandmark(step, landmark, anyLine) {
+  state.page = 0;
+  state.query = "";
+  const point = { name: landmark.name, lat: landmark.lat, lon: landmark.lon, meters: landmark.nearest.meters };
+  if (step === "from") {
+    state.from = landmark.nearest.name;
+    state.fromLandmark = point;
+    renderStationPicker("to", false, anyLine);
+  } else {
+    state.to = landmark.nearest.name;
+    state.toLandmark = point;
     showResults();
   }
 }
@@ -3100,9 +3273,11 @@ async function showResults(selectedIndex = 0) {
      <button class="back" id="test-alert-link" style="margin-top:-4px">${t().testAlert}</button>
      ${alertActive ? `<p class="sub">${t().alertWatching(toName)}</p>` : ""}` : ""}
      ${alertsBlock}
+     ${multimodalLegHtml(state.fromLandmark, state.from, "first")}
      ${slowOnlyBanner}
      ${mainBlock}
      ${doorOrientationBlock}
+     ${multimodalLegHtml(state.toLandmark, state.to, "last")}
      ${others ? `<p class="sub">${t().alsoComing}</p><div class="route-box">${others}</div>` : ""}
      ${fareBlock}
      ${coachGuideBlock}
@@ -3123,6 +3298,12 @@ async function showResults(selectedIndex = 0) {
         const tmp = state.from;
         state.from = state.to;
         state.to = tmp;
+        // Swap the first/last-mile landmark flags along with the stations
+        // themselves, or a landmark origin would wrongly reappear as the
+        // destination's landmark after swapping.
+        const tmpLandmark = state.fromLandmark;
+        state.fromLandmark = state.toLandmark;
+        state.toLandmark = tmpLandmark;
         track("swap_stations", {});
         showResults();
       };
