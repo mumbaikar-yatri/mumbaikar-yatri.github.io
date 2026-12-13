@@ -107,7 +107,7 @@ const STATION_NAMES = {
 
 const UI_STRINGS = {
   en: {
-    appTitle: "Mumbaikar Yatri", tagline: "Next train, no app, no ads. Tap your line.",
+    appTitle: "Mumbaikar Yatri", tagline: "Mumbai Suburban Local Train & Door-to-Door Guide",
     findTrainsCta: "Find Trains", searchTabLabel: "Search", savedTabLabel: "Saved",
     homeFromLabel: "From", homeToLabel: "To",
     homeFromValue: "Current Location", homeFromSub: "Tap to find your nearest station",
@@ -127,7 +127,10 @@ const UI_STRINGS = {
     stationsCount: "Stations",
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     stationMap: "Station Map", backWord: "Back",
-    searchAnyStation: "Search any station (A to B)", orPickLine: "or pick your line:",
+    searchAnyStation: "Search any station (A to B)", orPickLine: "📡 Live Line Status & Route Maps",
+    fareTicketInfo: "🎫 Fare & Ticket Info", networkMapLink: "🗺️ Full Network Map",
+    reportCrowdDelay: "👥 Report Crowd / Delay", reportChooserTitle: "What would you like to report?",
+    helplineQuickTile: "🆘 Railway Helpline 139",
     yourRoutes: "Your routes", recentSearches: "Recent searches",
     saveRoute: "Save this route", savedRoute: "Saved", removeFavorite: "Remove",
     savedHint: "★ Saved - find it on the home screen anytime.",
@@ -248,7 +251,7 @@ const UI_STRINGS = {
     lastTrainBanner: (time, mins) => `🚨 Last train tonight on this route: ${time} - departs in ~${mins} mins!`,
   },
   hi: {
-    appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
+    appTitle: "मुंबईकर यात्री", tagline: "मुंबई सबअर्बन लोकल ट्रेन और डोर-टू-डोर गाइड",
     findTrainsCta: "ट्रेनें खोजें", searchTabLabel: "खोजें", savedTabLabel: "सेव्ड",
     homeFromLabel: "कहाँ से", homeToLabel: "कहाँ तक",
     homeFromValue: "वर्तमान स्थान", homeFromSub: "अपना नज़दीकी स्टेशन खोजने के लिए टैप करें",
@@ -268,7 +271,10 @@ const UI_STRINGS = {
     stationsCount: "स्टेशन",
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     stationMap: "स्टेशन मैप", backWord: "पीछे",
-    searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "या अपनी लाइन चुनें:",
+    searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "📡 लाइन स्टेटस और रूट मैप",
+    fareTicketInfo: "🎫 किराया और टिकट जानकारी", networkMapLink: "🗺️ पूरा नेटवर्क मैप",
+    reportCrowdDelay: "👥 भीड़ / देरी की रिपोर्ट करें", reportChooserTitle: "आप क्या रिपोर्ट करना चाहेंगे?",
+    helplineQuickTile: "🆘 रेलवे हेल्पलाइन 139",
     yourRoutes: "आपके रूट", recentSearches: "हाल की खोजें",
     saveRoute: "यह रूट सेव करें", savedRoute: "सेव हो गया", removeFavorite: "हटाएं",
     savedHint: "★ सेव हो गया - इसे कभी भी होम स्क्रीन पर देखें।",
@@ -389,7 +395,7 @@ const UI_STRINGS = {
     lastTrainBanner: (time, mins) => `🚨 इस रूट पर आज रात की आखिरी ट्रेन: ${time} - ${mins} मिनट में रवाना होगी!`,
   },
   mr: {
-    appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
+    appTitle: "मुंबईकर यात्री", tagline: "मुंबई सबअर्बन लोकल ट्रेन आणि डोअर-टू-डोअर मार्गदर्शक",
     findTrainsCta: "ट्रेन्स शोधा", searchTabLabel: "शोधा", savedTabLabel: "सेव्ह्ड",
     homeFromLabel: "कुठून", homeToLabel: "कुठे",
     homeFromValue: "सध्याचे ठिकाण", homeFromSub: "तुमचं जवळचं स्टेशन शोधण्यासाठी टॅप करा",
@@ -409,7 +415,10 @@ const UI_STRINGS = {
     stationsCount: "स्टेशन्स",
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     stationMap: "स्टेशन मॅप", backWord: "मागे",
-    searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "किंवा तुमची लाईन निवडा:",
+    searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "📡 लाईन स्टेटस आणि रूट नकाशे",
+    fareTicketInfo: "🎫 भाडे आणि तिकीट माहिती", networkMapLink: "🗺️ संपूर्ण नेटवर्क नकाशा",
+    reportCrowdDelay: "👥 गर्दी / उशीर कळवा", reportChooserTitle: "तुम्हाला काय कळवायचं आहे?",
+    helplineQuickTile: "🆘 रेल्वे हेल्पलाईन 139",
     yourRoutes: "तुमचे मार्ग", recentSearches: "अलीकडील शोध",
     saveRoute: "हा मार्ग सेव्ह करा", savedRoute: "सेव्ह झाले", removeFavorite: "काढा",
     savedHint: "★ सेव्ह झाले - होम स्क्रीनवर कधीही पहा.",
@@ -1458,6 +1467,9 @@ const state = {
   // honest fallback to every train if the filtered network can't reach the
   // destination at all.
   homeTypeFilter: null,
+  // Transient - reset on every reload, so a dismissed install bar can still
+  // come back after a fresh app-open rather than being hidden forever.
+  installBannerDismissed: false,
   // Set by runSmartQuery() when a free-text "Smart Ask" query resolved a
   // destination but not an origin - picked up by the GPS confirm screen so
   // it can jump straight to results instead of the manual "To" picker.
@@ -1708,19 +1720,48 @@ let lastKnownNearbyStation = null;
 
 function homeHeaderHtml() {
   const activeCount = activeAlerts(lastAlertsData).length;
-  return `<div class="app-header">
-    <div class="app-header-left">
-      <div class="app-icon-badge">🚆</div>
-      <div>
-        <div class="app-header-title">${t().appTitle}</div>
-        <div class="app-header-subtitle">${t().tagline}</div>
+  return `<div class="home-hero">
+    <div class="app-header">
+      <div class="app-header-left">
+        <div class="app-icon-badge" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36">
+            <rect width="36" height="18" fill="#f5c518"/>
+            <rect y="18" width="36" height="18" fill="#9c1850"/>
+            <rect x="6" y="9" width="24" height="12" rx="2" fill="#fff"/>
+            <rect x="9" y="12" width="6" height="6" rx="1" fill="#1a5fb4"/>
+            <rect x="21" y="12" width="6" height="6" rx="1" fill="#1a5fb4"/>
+            <circle cx="12" cy="27" r="2.4" fill="#1a1a1a"/>
+            <circle cx="24" cy="27" r="2.4" fill="#1a1a1a"/>
+          </svg>
+        </div>
+        <div>
+          <div class="app-header-title">${t().appTitle}</div>
+          <div class="app-header-subtitle">${t().tagline}</div>
+        </div>
+      </div>
+      <div class="app-header-right">
+        <span class="app-location-pill">📍 ${lastKnownNearbyStation ? displayName(lastKnownNearbyStation, state.lang) : "Mumbai"}</span>
+        <button class="app-bell-btn" id="home-bell" aria-label="${t().liveAlerts}">🔔${activeCount ? `<span class="app-bell-dot"></span>` : ""}</button>
       </div>
     </div>
-    <div class="app-header-right">
-      <span class="app-location-pill">📍 ${lastKnownNearbyStation ? displayName(lastKnownNearbyStation, state.lang) : "Mumbai"}</span>
-      <button class="app-bell-btn" id="home-bell" aria-label="${t().liveAlerts}">🔔${activeCount ? `<span class="app-bell-dot"></span>` : ""}</button>
-    </div>
+    <div id="alerts-slot" class="sub"></div>
   </div>`;
+}
+
+function renderReportChooser() {
+  render(
+    `<h2>${t().reportChooserTitle}</h2>
+     <div class="btn-list">
+       <button class="btn" id="chooser-issue">${t().reportIssue}</button>
+       <button class="btn" id="chooser-crowd">${t().reportCrowding}</button>
+     </div>
+     <button class="back" id="chooser-back" style="margin-top:12px">${t().backWord}</button>`,
+    () => {
+      document.getElementById("chooser-issue").onclick = startReportFlow;
+      document.getElementById("chooser-crowd").onclick = startCrowdFlow;
+      document.getElementById("chooser-back").onclick = renderLinePicker;
+    }
+  );
 }
 
 export function renderLinePicker() {
@@ -1733,8 +1774,11 @@ export function renderLinePicker() {
   );
   render(
     `${homeHeaderHtml()}
-     <div id="alerts-slot" class="sub"></div>
-     ${!isStandaloneApp && deferredInstallPrompt ? `<button class="install-banner" id="install-btn">📲 ${t().installApp}</button>` : ""}
+     ${!isStandaloneApp && deferredInstallPrompt && !state.installBannerDismissed ? `
+     <div class="install-bar" id="install-bar">
+       <button class="install-bar-cta" id="install-btn">📲 ${t().installApp}</button>
+       <button class="install-bar-dismiss" id="install-dismiss" aria-label="${t().dismiss}">✕</button>
+     </div>` : ""}
      ${!isStandaloneApp && !deferredInstallPrompt && isIOSDevice() ? `<p class="sub install-hint">📲 ${t().iosInstallHint}</p>` : ""}
      <div class="search-card">
        <div class="search-tabs">
@@ -1785,22 +1829,23 @@ export function renderLinePicker() {
        </div>
      </div>
      <button class="btn suraksha-btn" id="suraksha-link">${t().surakshaLink}</button>
-     <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
-     <div class="line-capsules" id="lines"></div>
-     <button class="back" id="station-info-link" style="margin-top:4px">${t().stationInfoLink}</button>
-     <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
-     <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
-     <button class="back" id="map-link" style="margin-top:4px">${t().stationMap}</button>
-     <button class="back" id="emergency-link" style="margin-top:4px">${t().emergencyContacts}</button>
-     <button class="back" id="disclaimer-link" style="margin-top:4px">${t().disclaimerLink}</button>`,
+     <p class="section-title" style="margin-top:16px">${t().orPickLine}</p>
+     <div class="line-grid" id="lines"></div>
+     <div class="quick-tools-grid" style="margin-top:16px">
+       <button class="quick-tool" id="station-info-link">${t().fareTicketInfo}</button>
+       <button class="quick-tool" id="map-link">${t().networkMapLink}</button>
+       <button class="quick-tool" id="crowd-report-link">${t().reportCrowdDelay}</button>
+       <button class="quick-tool" id="emergency-link">${t().helplineQuickTile}</button>
+     </div>
+     <button class="footer-link" id="disclaimer-link">${t().disclaimerLink}</button>`,
     () => {
       if (favorites.length) renderRouteRows(document.getElementById("favorites"), favorites, true);
       if (recent.length) renderRouteRows(document.getElementById("recent"), recent, false);
       const box = document.getElementById("lines");
       Object.entries(t().lineLabels).forEach(([key, label]) => {
         const b = document.createElement("button");
-        b.className = `line-capsule line-${key}`;
-        b.innerHTML = `<span class="line-capsule-pill">${escapeHtml(label)}</span><span class="line-capsule-count">${LINE_STATION_COUNTS[key]} ${t().stationsCount}</span>`;
+        b.className = `line-card line-${key}`;
+        b.innerHTML = `<span class="line-card-name">${escapeHtml(label)}</span><span class="line-card-count">${LINE_STATION_COUNTS[key]} ${t().stationsCount}</span>`;
         b.onclick = () => selectLine(key);
         box.appendChild(b);
       });
@@ -1859,13 +1904,20 @@ export function renderLinePicker() {
         mod.openSurakshaHome();
       };
       document.getElementById("station-info-link").onclick = startStationInfoFlow;
-      document.getElementById("report-link").onclick = startReportFlow;
-      document.getElementById("crowd-link").onclick = startCrowdFlow;
+      document.getElementById("crowd-report-link").onclick = renderReportChooser;
       document.getElementById("map-link").onclick = startMapFlow;
       document.getElementById("emergency-link").onclick = renderEmergencyContacts;
       document.getElementById("disclaimer-link").onclick = () => renderDisclaimerView(renderLinePicker);
-      const installBtn = document.getElementById("install-btn");
-      if (installBtn) installBtn.onclick = handleInstallClick;
+      const installBar = document.getElementById("install-bar");
+      if (installBar) {
+        document.body.classList.add("has-install-bar");
+        document.getElementById("install-btn").onclick = handleInstallClick;
+        document.getElementById("install-dismiss").onclick = () => {
+          state.installBannerDismissed = true;
+          document.body.classList.remove("has-install-bar");
+          installBar.remove();
+        };
+      }
       paintAlertsSlot();
     }
   );

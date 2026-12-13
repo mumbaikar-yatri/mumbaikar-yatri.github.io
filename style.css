@@ -80,11 +80,37 @@
 :root[data-theme="sunlight"] .od-rows,
 :root[data-theme="sunlight"] .app-bell-btn,
 :root[data-theme="sunlight"] .filter-pill,
-:root[data-theme="sunlight"] .line-capsule-pill,
+:root[data-theme="sunlight"] .line-card,
 :root[data-theme="sunlight"] .smart-ask-input,
-:root[data-theme="sunlight"] .smart-ask-chip {
+:root[data-theme="sunlight"] .smart-ask-chip,
+:root[data-theme="sunlight"] .quick-tool {
   border: 2px solid var(--card-border);
   box-shadow: none;
+}
+
+/* The hero banner's whole point is a saturated blue gradient brand moment,
+   which directly fights this theme's pure-black-on-white, glare-readable
+   design - so in Sunlight it drops back to the same plain high-contrast
+   treatment as everything else instead of staying a low-contrast blue box. */
+:root[data-theme="sunlight"] .home-hero {
+  background: #fff;
+  border-bottom: 2px solid #000;
+}
+:root[data-theme="sunlight"] .home-hero::after { display: none; }
+:root[data-theme="sunlight"] .home-hero .app-header-title,
+:root[data-theme="sunlight"] .home-hero .app-header-subtitle,
+:root[data-theme="sunlight"] .home-hero .all-normal {
+  color: #000;
+}
+:root[data-theme="sunlight"] .home-hero .app-location-pill {
+  color: #000;
+  background: #fff;
+  border: 2px solid #000;
+}
+:root[data-theme="sunlight"] .home-hero .app-bell-btn {
+  background: #fff;
+  border: 2px solid #000;
+  color: #000;
 }
 
 :root[data-theme="sunlight"] .search-box {
@@ -134,7 +160,7 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--safety-blue);
+  overflow: hidden;
   color: #fff;
   display: flex;
   align-items: center;
@@ -196,6 +222,59 @@
   border-radius: 50%;
   background: var(--safety-blue);
 }
+
+/* ---------- Hero banner: wraps the header + live-status line in a Mumbai
+   Suburban Railway-blue gradient, so the app reads as a train app at a
+   glance rather than a generic search card. ---------- */
+.home-hero {
+  position: relative;
+  margin: 0 -16px 14px;
+  padding: 10px 16px 14px;
+  background: linear-gradient(135deg, #0b66c2 0%, #073f78 100%);
+  overflow: hidden;
+}
+
+.home-hero::after {
+  content: "";
+  position: absolute;
+  right: -18px;
+  bottom: -22px;
+  width: 150px;
+  height: 100px;
+  opacity: 0.15;
+  background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120"><rect x="10" y="30" width="180" height="55" rx="10" fill="white"/><rect x="25" y="42" width="38" height="26" rx="3" fill="%230b66c2"/><rect x="75" y="42" width="38" height="26" rx="3" fill="%230b66c2"/><rect x="125" y="42" width="38" height="26" rx="3" fill="%230b66c2"/><rect x="10" y="88" width="180" height="8" rx="4" fill="white"/><circle cx="35" cy="100" r="9" fill="white"/><circle cx="165" cy="100" r="9" fill="white"/></svg>') no-repeat center / contain;
+  pointer-events: none;
+}
+
+.home-hero .app-header {
+  position: relative;
+  z-index: 1;
+  padding: 2px 0 6px;
+}
+
+.home-hero .app-header-title { color: #fff; }
+.home-hero .app-header-subtitle { color: rgba(255, 255, 255, 0.82); }
+
+.home-hero .app-location-pill {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.home-hero .app-bell-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #fff;
+}
+
+.home-hero #alerts-slot {
+  position: relative;
+  z-index: 1;
+  margin: 2px 0 0;
+}
+
+.home-hero .all-normal { color: #fff; }
 
 /* ---------- Home search card (segmented tabs + From/To rows + CTA) ---------- */
 .search-card {
@@ -409,45 +488,91 @@
   background: var(--bg);
 }
 
-/* ---------- Explore & Map by Line (horizontal-scroll pills) ---------- */
-.line-capsules {
-  display: flex;
-  gap: 14px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  -webkit-overflow-scrolling: touch;
+/* ---------- Section heading used above the line grid / quick tools ---------- */
+.section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 10px;
 }
 
-.line-capsule {
-  flex: 0 0 auto;
+/* ---------- Live Line Status & Route Maps (2-column grid) ---------- */
+.line-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.line-card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  border: none;
-  background: none;
+  align-items: flex-start;
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-left: 4px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
   cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
-.line-capsule-pill {
-  display: inline-block;
-  background: var(--line);
-  color: #fff;
+.line-card-name {
   font-weight: 700;
-  font-size: 12px;
-  padding: 7px 16px;
-  border-radius: 999px;
-  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text);
 }
 
-.line-capsule-count {
+.line-card-count {
   font-weight: 600;
   font-size: 11px;
   color: var(--muted);
-  white-space: nowrap;
+}
+
+/* ---------- Quick Tools (2x2 action-card grid) + footer link ---------- */
+.quick-tools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.quick-tool {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 12px 10px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.footer-link {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 0 4px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
 }
 
 * { box-sizing: border-box; }
+
+/* Android/Chrome paints a default translucent-blue rectangle over whatever
+   was tapped (often misaligned with a button's own rounded background or
+   nested text), which reads as a stray blue highlight flashing behind the
+   label. Every button/link here already has its own :active style, so the
+   browser default is redundant on top of being visually wrong. */
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
 
 body {
   margin: 0;
@@ -455,6 +580,10 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+}
+
+body.has-install-bar #app {
+  padding-bottom: 76px;
 }
 
 #app {
@@ -758,24 +887,48 @@ h2 {
   font-weight: 600;
 }
 
-.install-banner {
-  display: block;
-  width: 100%;
-  min-height: 48px;
+/* Slim, dismissible bottom bar - previously an inline banner that pushed
+   the whole search card down every time the browser offered to install. */
+.install-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 10px 10px 10px 16px;
   background: #fffbea;
-  border: 2px dashed var(--yellow);
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 12px;
-  font-size: 15px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  color: var(--text);
+  border-top: 2px solid var(--yellow);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.1);
 }
 
-.install-banner:active {
-  background: #fff3c4;
+.install-bar-cta {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.install-bar-dismiss {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
 }
 
 .install-hint {
