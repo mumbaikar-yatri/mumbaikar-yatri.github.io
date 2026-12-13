@@ -309,7 +309,11 @@ const UI_STRINGS = {
     interchangeCheckBoard: "Platform numbers can change with ongoing construction - always check the station's live display board.",
     interchangeDadarNote: "Western Railway platforms are numbered 1-7. Central Railway platforms were renumbered 8-14 in Dec 2023 (previously 1-6) - look for the new number on the board.",
     branchJunctionNote: "Trains split here for the Kasara/Karjat side vs the CSMT side - which platform depends on direction and service pattern, and sources disagree on exact numbers. Use the Up/Down filter on Station Map, or check the live board.",
-    thaneFastSlowNote: "Based on this app's own timetable data: Fast trains usually use PF6 (towards CSMT) or PF5 (towards Kalyan). Slow trains usually use PF4 (towards CSMT) or PF2 (towards Kalyan), but vary more. Trans-Harbour line platforms aren't in this app's data yet - check the live board for that line.",
+    thaneFastSlowNote: "Based on this app's own timetable data: Fast trains usually use PF6 (towards CSMT) or PF5 (towards Kalyan). Slow trains usually use PF4 (towards CSMT) or PF2 (towards Kalyan), but vary more.",
+    deboardBoardPf: (deboard, board) => `Deboard PF ${deboard} → board PF ${board}.`,
+    deboardPfAt: (pf) => `Deboard PF ${pf}.`,
+    boardPfAt: (pf) => `Board PF ${pf}.`,
+    thaneTransHarbourPf: "Trans-Harbour trains usually use PF 9/10, at the far east end of the station.",
     testAlert: "🔔 Test Alert",
     notificationApproaching: (station) => `Approaching ${station}! Prepare to deboard.`,
     exitPressAgain: "Press back again to exit",
@@ -321,12 +325,13 @@ const UI_STRINGS = {
     timeNow: "Now", timeAllDay: "All Day", timeEarly: "Early (4-8 AM)", timeMorningPeak: "Morning Peak (8-11 AM)",
     timeAfternoon: "Afternoon (11 AM-5 PM)", timeEveningPeak: "Evening Peak (5-9 PM)", timeLateNight: "Late Night (9 PM-2 AM)",
     whenChange: "🕐 Change", whenCustomTime: "Custom time",
-    firstMileHeading: (origin, station) => `🚶 First mile: ${origin} &rarr; ${station}`,
-    lastMileHeading: (station, dest) => `🏁 Last mile: ${station} &rarr; ${dest}`,
+    firstMileHeading: (origin, station, km) => `🚶 First mile: ${origin} &rarr; ${station} (${km} km)`,
+    lastMileHeading: (station, dest, km) => `🏁 Last mile: ${station} &rarr; ${dest} (${km} km)`,
     modeWalk: "Walk", modeAuto: "Auto-rickshaw", modeTaxi: "Taxi (Kaali-Peeli)",
     modeBikeTaxi: "Bike taxi (Rapido)", modeAppCab: "App cab (Ola/Uber)", minutesShort: "min",
     estimatedFareNote: "Estimated fares based on distance, not a live quote - actual metered/surge fares may vary.",
     noAutoZoneNote: "Auto-rickshaws aren't allowed in this part of South Mumbai - showing other options instead.",
+    noTaxiZoneNote: "Kaali-Peeli taxis don't operate this far outside Mumbai city - try an auto-rickshaw or app cab instead.",
     landmarkNear: (station, km) => `~${km} km from ${station}`,
     chooseStationHeading: (landmark) => `Which station is easier from ${landmark}?`,
     smartAskLabel: "✨ Or just ask",
@@ -457,7 +462,11 @@ const UI_STRINGS = {
     interchangeCheckBoard: "निर्माण कार्य के चलते प्लेटफॉर्म नंबर बदल सकते हैं - हमेशा स्टेशन के लाइव डिस्प्ले बोर्ड पर देखें।",
     interchangeDadarNote: "वेस्टर्न रेलवे के प्लेटफॉर्म 1-7 हैं। सेंट्रल रेलवे के प्लेटफॉर्म दिसंबर 2023 में बदलकर 8-14 हो गए हैं (पहले 1-6 थे) - बोर्ड पर नया नंबर देखें।",
     branchJunctionNote: "यहां ट्रेनें कसारा/कर्जत साइड और CSMT साइड के लिए अलग होती हैं - कौन सा प्लेटफॉर्म मिलेगा यह दिशा और ट्रेन पैटर्न पर निर्भर करता है, और सटीक नंबर पर जानकारी स्रोत आपस में सहमत नहीं हैं। Station Map पर अप/डाउन फ़िल्टर इस्तेमाल करें, या लाइव बोर्ड देखें।",
-    thaneFastSlowNote: "इस ऐप के अपने टाइमटेबल डेटा के अनुसार: फास्ट ट्रेनें आमतौर पर PF6 (CSMT की ओर) या PF5 (कल्याण की ओर) इस्तेमाल करती हैं। स्लो ट्रेनें आमतौर पर PF4 (CSMT की ओर) या PF2 (कल्याण की ओर) इस्तेमाल करती हैं, पर इनमें बदलाव ज्यादा होता है। ट्रांस-हार्बर लाइन के प्लेटफॉर्म अभी इस ऐप के डेटा में नहीं हैं - उस लाइन के लिए लाइव बोर्ड देखें।",
+    thaneFastSlowNote: "इस ऐप के अपने टाइमटेबल डेटा के अनुसार: फास्ट ट्रेनें आमतौर पर PF6 (CSMT की ओर) या PF5 (कल्याण की ओर) इस्तेमाल करती हैं। स्लो ट्रेनें आमतौर पर PF4 (CSMT की ओर) या PF2 (कल्याण की ओर) इस्तेमाल करती हैं, पर इनमें बदलाव ज्यादा होता है।",
+    deboardBoardPf: (deboard, board) => `PF ${deboard} पर उतरें → PF ${board} पर चढ़ें।`,
+    deboardPfAt: (pf) => `PF ${pf} पर उतरें।`,
+    boardPfAt: (pf) => `PF ${pf} पर चढ़ें।`,
+    thaneTransHarbourPf: "ट्रांस-हार्बर ट्रेनें आमतौर पर PF 9/10 इस्तेमाल करती हैं, जो स्टेशन के पूर्वी छोर पर है।",
     testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} आने वाला है! उतरने की तैयारी करें।`,
     exitPressAgain: "बाहर जाने के लिए फिर से बैक दबाएं",
@@ -469,12 +478,13 @@ const UI_STRINGS = {
     timeNow: "अभी", timeAllDay: "पूरा दिन", timeEarly: "सुबह जल्दी (4-8 AM)", timeMorningPeak: "सुबह की भीड़ (8-11 AM)",
     timeAfternoon: "दोपहर (11 AM-5 PM)", timeEveningPeak: "शाम की भीड़ (5-9 PM)", timeLateNight: "देर रात (9 PM-2 AM)",
     whenChange: "🕐 बदलें", whenCustomTime: "अपना समय चुनें",
-    firstMileHeading: (origin, station) => `🚶 पहला चरण: ${origin} &rarr; ${station}`,
-    lastMileHeading: (station, dest) => `🏁 आखिरी चरण: ${station} &rarr; ${dest}`,
+    firstMileHeading: (origin, station, km) => `🚶 पहला चरण: ${origin} &rarr; ${station} (${km} किमी)`,
+    lastMileHeading: (station, dest, km) => `🏁 आखिरी चरण: ${station} &rarr; ${dest} (${km} किमी)`,
     modeWalk: "पैदल", modeAuto: "ऑटो-रिक्शा", modeTaxi: "टैक्सी (काली-पीली)",
     modeBikeTaxi: "बाइक टैक्सी (Rapido)", modeAppCab: "ऐप कैब (Ola/Uber)", minutesShort: "मिनट",
     estimatedFareNote: "दूरी के आधार पर अनुमानित किराया है, लाइव कोट नहीं - असली मीटर/सर्ज किराया अलग हो सकता है।",
     noAutoZoneNote: "दक्षिण मुंबई के इस हिस्से में ऑटो-रिक्शा की अनुमति नहीं है - बाकी विकल्प दिखाए जा रहे हैं।",
+    noTaxiZoneNote: "काली-पीली टैक्सी मुंबई शहर से इतनी दूर नहीं चलती - इसके बजाय ऑटो-रिक्शा या ऐप कैब आज़माएं।",
     landmarkNear: (station, km) => `${station} से ~${km} किमी`,
     chooseStationHeading: (landmark) => `${landmark} से कौन सा स्टेशन आसान है?`,
     smartAskLabel: "✨ या बस पूछें",
@@ -605,7 +615,11 @@ const UI_STRINGS = {
     interchangeCheckBoard: "बांधकामामुळे प्लॅटफॉर्म क्रमांक बदलू शकतात - नेहमी स्टेशनच्या लाइव्ह डिस्प्ले बोर्डवर पाहा.",
     interchangeDadarNote: "वेस्टर्न रेल्वेचे प्लॅटफॉर्म 1-7 आहेत. सेंट्रल रेल्वेचे प्लॅटफॉर्म डिसेंबर 2023 मध्ये बदलून 8-14 झाले (आधी 1-6 होते) - बोर्डवर नवा क्रमांक पाहा.",
     branchJunctionNote: "इथे गाड्या कसारा/कर्जत बाजूसाठी आणि CSMT बाजूसाठी वेगळ्या होतात - कोणता प्लॅटफॉर्म मिळेल हे दिशा आणि गाडीच्या प्रकारावर अवलंबून असते, आणि नेमक्या क्रमांकाबाबत स्रोत एकमत नाहीत. Station Map वरील अप/डाउन फिल्टर वापरा, किंवा लाइव्ह बोर्ड पाहा.",
-    thaneFastSlowNote: "या अॅपच्या स्वतःच्या टाइमटेबल डेटावरून: फास्ट गाड्या सहसा PF6 (CSMT कडे) किंवा PF5 (कल्याणकडे) वापरतात. स्लो गाड्या सहसा PF4 (CSMT कडे) किंवा PF2 (कल्याणकडे) वापरतात, पण त्यात जास्त बदल होतो. ट्रान्स-हार्बर लाइनचे प्लॅटफॉर्म अजून या अॅपच्या डेटात नाहीत - त्या लाइनसाठी लाइव्ह बोर्ड पाहा.",
+    thaneFastSlowNote: "या अॅपच्या स्वतःच्या टाइमटेबल डेटावरून: फास्ट गाड्या सहसा PF6 (CSMT कडे) किंवा PF5 (कल्याणकडे) वापरतात. स्लो गाड्या सहसा PF4 (CSMT कडे) किंवा PF2 (कल्याणकडे) वापरतात, पण त्यात जास्त बदल होतो.",
+    deboardBoardPf: (deboard, board) => `PF ${deboard} वर उतरा → PF ${board} वर चढा.`,
+    deboardPfAt: (pf) => `PF ${pf} वर उतरा.`,
+    boardPfAt: (pf) => `PF ${pf} वर चढा.`,
+    thaneTransHarbourPf: "ट्रान्स-हार्बर गाड्या सहसा PF 9/10 वापरतात, जे स्टेशनच्या पूर्व टोकाला आहे.",
     testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} जवळ येत आहे! उतरण्याची तयारी करा.`,
     exitPressAgain: "बाहेर पडण्यासाठी पुन्हा बॅक दाबा",
@@ -617,12 +631,13 @@ const UI_STRINGS = {
     timeNow: "आत्ता", timeAllDay: "संपूर्ण दिवस", timeEarly: "पहाटे (4-8 AM)", timeMorningPeak: "सकाळची गर्दी (8-11 AM)",
     timeAfternoon: "दुपार (11 AM-5 PM)", timeEveningPeak: "संध्याकाळची गर्दी (5-9 PM)", timeLateNight: "उशिरा रात्री (9 PM-2 AM)",
     whenChange: "🕐 बदला", whenCustomTime: "स्वतःची वेळ निवडा",
-    firstMileHeading: (origin, station) => `🚶 पहिला टप्पा: ${origin} &rarr; ${station}`,
-    lastMileHeading: (station, dest) => `🏁 शेवटचा टप्पा: ${station} &rarr; ${dest}`,
+    firstMileHeading: (origin, station, km) => `🚶 पहिला टप्पा: ${origin} &rarr; ${station} (${km} किमी)`,
+    lastMileHeading: (station, dest, km) => `🏁 शेवटचा टप्पा: ${station} &rarr; ${dest} (${km} किमी)`,
     modeWalk: "चालत", modeAuto: "ऑटो-रिक्षा", modeTaxi: "टॅक्सी (काळी-पिवळी)",
     modeBikeTaxi: "बाईक टॅक्सी (Rapido)", modeAppCab: "अ‍ॅप कॅब (Ola/Uber)", minutesShort: "मिनिटे",
     estimatedFareNote: "अंतरावर आधारित अंदाजित भाडे आहे, लाइव्ह कोट नाही - प्रत्यक्ष मीटर/सर्ज भाडे वेगळे असू शकते.",
     noAutoZoneNote: "दक्षिण मुंबईच्या या भागात ऑटो-रिक्षाला परवानगी नाही - इतर पर्याय दाखवत आहोत.",
+    noTaxiZoneNote: "काळी-पिवळी टॅक्सी मुंबई शहराच्या इतक्या बाहेर चालत नाही - त्याऐवजी ऑटो-रिक्षा किंवा अ‍ॅप कॅब वापरा.",
     landmarkNear: (station, km) => `${station} पासून ~${km} किमी`,
     chooseStationHeading: (landmark) => `${landmark} पासून कोणते स्टेशन सोपे आहे?`,
     smartAskLabel: "✨ किंवा फक्त विचारा",
@@ -990,6 +1005,36 @@ const ISLAND_CITY_NO_AUTO_STATIONS = new Set([
   "Cotton Green", "Sewri", "Wadala Road", "GTB Nagar",
 ]);
 
+// Kaali-Peeli (black-and-yellow meter) taxis are licensed within Brihanmumbai
+// Municipal Corporation (BMC) limits - both the island city and the western/
+// central suburbs - but not beyond them. BMC's own documented boundary
+// stations are Dahisar (Western), Mulund (Central) and Mankhurd (Harbour);
+// everything past those, plus all of Uran and Trans-Harbour (entirely in
+// Navi Mumbai/Thane district), is outside it. Auto-rickshaws are NOT
+// restricted here (the opposite of ISLAND_CITY_NO_AUTO_STATIONS above) -
+// they're the normal mode in these areas.
+const OUTSIDE_BMC_NO_TAXI_STATIONS = new Set([
+  // Western line, past Dahisar (Vasai-Virar belt and beyond)
+  "Mira Road", "Bhayandar", "Naigaon", "Vasai Road", "Nalasopara", "Virar",
+  "Vaitarna", "Saphale", "Kelva Road", "Palghar", "Umroli", "Boisar",
+  "Vangaon", "Dahanu Road",
+  // Central line, past Mulund (Thane onwards, plus both branches)
+  "Thane", "Kalwa", "Mumbra", "Diva", "Dombivli", "Kopar", "Thakurli", "Kalyan",
+  "Shahad", "Ambivli", "Titwala", "Khadavli", "Vasind", "Asangaon", "Atgaon",
+  "Thansit", "Khardi", "Oombermali", "Kasara",
+  "Ulhasnagar", "Vithalwadi", "Ambarnath", "Badlapur", "Vangani", "Shelu",
+  "Neral", "Bhivpuri Road", "Karjat", "Palasdhari", "Kelavli", "Dolavali",
+  "Lowjee", "Khopoli",
+  // Harbour line, past Mankhurd (Navi Mumbai)
+  "Vashi", "Sanpada", "Juinagar", "Nerul", "Seawoods Darave", "CBD Belapur",
+  "Kharghar", "Mansarovar", "Khandeshwar", "Panvel",
+  // Uran line - entirely Navi Mumbai/Raigad
+  "Bamandongri", "Dronagiri", "Gavhan", "Kharkopar", "Nhava Sheva",
+  "Shemtikhar", "Targhar", "Uran",
+  // Trans-Harbour line - entirely Navi Mumbai/Thane side
+  "Digha Gaon", "Airoli", "Rabale", "Ghansoli", "Koparkhairane", "Turbhe",
+]);
+
 // Below this distance a commuter is effectively standing at the station
 // already - showing a full Walk/Auto/Taxi/Bike/Cab options box for a ~5-min
 // walk reads as noise, not help.
@@ -1006,19 +1051,22 @@ function multimodalLegHtml(point, stationName, kind) {
   const appcab = appCabFareEstimate(point.meters);
   const noAuto = ISLAND_CITY_NO_AUTO_STATIONS.has(stationName);
   const auto = noAuto ? null : autoFareEstimate(point.meters);
+  const noTaxi = OUTSIDE_BMC_NO_TAXI_STATIONS.has(stationName);
   const stationLabel = displayName(stationName, state.lang);
-  const heading = kind === "first" ? t().firstMileHeading(point.name, stationLabel) : t().lastMileHeading(stationLabel, point.name);
+  const km = (point.meters / 1000).toFixed(2);
+  const heading = kind === "first" ? t().firstMileHeading(point.name, stationLabel, km) : t().lastMileHeading(stationLabel, point.name, km);
   const row = (icon, label, minutes, costText) =>
     `<div class="route-row"><span>${icon} ${label}</span><span>${minutes} ${t().minutesShort} &middot; ${costText}</span></div>`;
   return `<p class="sub">${heading}</p>
      <div class="route-box">
        ${row("🚶", t().modeWalk, walk.minutes, `${walk.meters} m`)}
        ${auto ? row("🛺", t().modeAuto, auto.minutes, `~₹${auto.fare}`) : ""}
-       ${row("🚕", t().modeTaxi, taxi.minutes, `~₹${taxi.fare}`)}
+       ${noTaxi ? "" : row("🚕", t().modeTaxi, taxi.minutes, `~₹${taxi.fare}`)}
        ${row("🏍️", t().modeBikeTaxi, bike.minutes, `~₹${bike.low}-${bike.high}`)}
        ${row("🚗", t().modeAppCab, appcab.minutes, `~₹${appcab.low}-${appcab.high}`)}
      </div>
      ${noAuto ? `<p class="sub multimodal-note">${t().noAutoZoneNote}</p>` : ""}
+     ${noTaxi ? `<p class="sub multimodal-note">${t().noTaxiZoneNote}</p>` : ""}
      <p class="sub multimodal-note">${t().estimatedFareNote}</p>`;
 }
 
@@ -3575,6 +3623,7 @@ function interchangeGuideHtml(station) {
   }
   if (station === "Thane") {
     rows.push(`<div class="route-row"><span>${t().lineLabels.central} - Fast ⚡ ⇄ Slow 🐢</span></div><p class="sub" style="margin-top:-6px">${t().thaneFastSlowNote}</p>`);
+    rows.push(`<div class="route-row"><span>${t().lineLabels.central} ⇄ ${t().lineLabels.transharbour}</span></div><p class="sub" style="margin-top:-6px">${t().thaneTransHarbourPf}</p>`);
   }
   if (!rows.length) return "";
   return `<h2>${t().interchangeGuideTitle}</h2><div class="route-box">${rows.join("")}</div>`;
@@ -4236,6 +4285,19 @@ async function showResults(selectedIndex = 0) {
   const pfBadge = (pf) => (pf ? ` &middot; PF ${pf}` : "");
   const arriveLine = (name, pf) => pf
     ? `<p class="sub">${t().arrives} ${displayName(name, state.lang)}: <span class="platform-badge">PF ${pf}</span></p>` : "";
+  // Deboard/board platform numbers only ever come from this specific train's
+  // own schedule data (never guessed) - except the one documented exception
+  // below for Thane, since the Trans-Harbour line's source data carries no
+  // platform numbers at all (see thaneFastSlowNote's comment history).
+  const interchangePlatformHint = (station, deboardPf, boardPf, deboardLine, boardLine) => {
+    const thaneApprox = station === "Thane" ? "~9/10" : null;
+    const deboardDisplay = deboardPf || (deboardLine === "transharbour" ? thaneApprox : null);
+    const boardDisplay = boardPf || (boardLine === "transharbour" ? thaneApprox : null);
+    if (deboardDisplay && boardDisplay) return " " + t().deboardBoardPf(deboardDisplay, boardDisplay);
+    if (deboardDisplay) return " " + t().deboardPfAt(deboardDisplay);
+    if (boardDisplay) return " " + t().boardPfAt(boardDisplay);
+    return "";
+  };
   // Only honest for "right now, today": a custom future date/time or a
   // next-day fallback result isn't counting down from the actual present.
   const showCountdown = !isNextDay && state.journeyDateMode !== "custom" && state.journeyTimeMode !== "custom";
@@ -4278,7 +4340,7 @@ async function showResults(selectedIndex = 0) {
       const legFrom = displayName(waypoints[i], state.lang);
       const legTo = displayName(waypoints[i + 1], state.lang);
       const interchangeBanner = i > 0
-        ? `<p class="interchange-banner">🚂 ${legFrom} - ${t().interchangeSwitchTo(t().lineLabels[lineNames[i]] || changeLabel(lineNames[i]))}</p>`
+        ? `<p class="interchange-banner">🚂 ${legFrom} - ${t().interchangeSwitchTo(t().lineLabels[lineNames[i]] || changeLabel(lineNames[i]))}${interchangePlatformHint(waypoints[i], best.legs[i - 1].alight_platform, leg.board_platform, lineNames[i - 1], lineNames[i])}</p>`
         : "";
       const countdown = i === 0 ? departureCountdownBadge(leg.route[0] && leg.route[0][1]) : "";
       sections.push(`${interchangeBanner}<p class="sub">${lineBadgeHtml(lineNames[i])} ${legFrom} &rarr; ${legTo}${trainTypeBadgeHtml(leg.type)}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}${countdown}</p>
