@@ -248,6 +248,23 @@ h2 {
   gap: 10px;
 }
 
+.station-branch-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 6px 2px 0;
+  margin-top: 2px;
+  border-top: 1px solid var(--row-divider);
+}
+
+.station-branch-label:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
 .route-pair {
   display: flex;
   gap: 8px;

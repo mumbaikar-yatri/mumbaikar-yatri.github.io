@@ -114,6 +114,8 @@ const UI_STRINGS = {
     noMore: (a, b) => `No trains found from ${a} to ${b} around the selected date/time. Try a different date or time.`,
     noScheduleData: (s) => `${s} is recognized by GPS/location search, but this app doesn't have timetable data for its line yet - so journey planning isn't available to or from it.`,
     lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line", uran: "Uran Line" },
+    branchPanvel: "Panvel Branch", branchGoregaon: "Goregaon / Western Branch",
+    branchCentralTrunk: "Main Line (CSMT ↔ Kalyan)", branchKasara: "Kasara Branch", branchKhopoli: "Khopoli Branch",
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     stationMap: "Station Map", backWord: "Back",
     searchAnyStation: "Search any station (A to B)", orPickLine: "or pick your line:",
@@ -229,6 +231,8 @@ const UI_STRINGS = {
     noMore: (a, b) => `${a} से ${b} के लिए चुनी गई तारीख/समय के आसपास कोई ट्रेन नहीं मिली। कोई और तारीख या समय आज़माएं।`,
     noScheduleData: (s) => `${s} GPS/लोकेशन सर्च से पहचाना जाता है, लेकिन इस ऐप में इसकी लाइन का टाइमटेबल डेटा अभी नहीं है - इसलिए यहां से या यहां तक यात्रा योजना उपलब्ध नहीं है।`,
     lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन", uran: "उरण लाइन" },
+    branchPanvel: "पनवेल ब्रांच", branchGoregaon: "गोरेगांव / वेस्टर्न ब्रांच",
+    branchCentralTrunk: "मुख्य लाइन (CSMT ↔ कल्याण)", branchKasara: "कसारा ब्रांच", branchKhopoli: "खोपोली ब्रांच",
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     stationMap: "स्टेशन मैप", backWord: "पीछे",
     searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "या अपनी लाइन चुनें:",
@@ -344,6 +348,8 @@ const UI_STRINGS = {
     noMore: (a, b) => `${a} ते ${b} साठी निवडलेल्या तारीख/वेळेच्या आसपास कोणतीही ट्रेन सापडली नाही. वेगळी तारीख किंवा वेळ वापरून पहा.`,
     noScheduleData: (s) => `${s} GPS/लोकेशन सर्चने ओळखले जाते, पण या अ‍ॅपमध्ये त्याच्या लाईनचा वेळापत्रक डेटा अजून नाही - त्यामुळे तिथून किंवा तिथपर्यंत प्रवास नियोजन उपलब्ध नाही.`,
     lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन", uran: "उरण लाईन" },
+    branchPanvel: "पनवेल ब्रांच", branchGoregaon: "गोरेगाव / वेस्टर्न ब्रांच",
+    branchCentralTrunk: "मुख्य लाईन (CSMT ↔ कल्याण)", branchKasara: "कसारा ब्रांच", branchKhopoli: "खोपोली ब्रांच",
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     stationMap: "स्टेशन मॅप", backWord: "मागे",
     searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "किंवा तुमची लाईन निवडा:",
@@ -774,6 +780,49 @@ function multimodalLegHtml(point, stationName, kind) {
        ${row("🚗", t().modeAppCab, appcab.minutes, `~₹${appcab.low}-${appcab.high}`)}
      </div>
      <p class="sub multimodal-note">${t().estimatedFareNote}</p>`;
+}
+
+// Harbour and Central each fork into two branches that share one trunk, so
+// a single flat station list (see orderedStations below) mixes stations
+// from both branches with nothing to tell them apart - e.g. Harbour's
+// Goregaon branch runs through Bandra/Khar Road/Santacruz/Vile Parle/
+// Andheri/Jogeshwari, which reads as "wrong line" to anyone who doesn't
+// already know Harbour has a second branch out there. These sets let the
+// station picker insert a section label wherever the branch changes.
+const HARBOUR_GOREGAON_BRANCH = new Set([
+  "King's Circle", "Mahim Junction", "Bandra", "Khar Road", "Santacruz",
+  "Vile Parle", "Andheri", "Jogeshwari", "Ram Mandir", "Goregaon",
+]);
+
+const CENTRAL_KASARA_BRANCH = new Set([
+  "Shahad", "Ambivli", "Titwala", "Khadavli", "Vasind", "Asangaon",
+  "Atgaon", "Thansit", "Khardi", "Oombermali", "Kasara",
+]);
+
+const CENTRAL_KHOPOLI_BRANCH = new Set([
+  "Ulhasnagar", "Vithalwadi", "Ambarnath", "Badlapur", "Vangani", "Shelu",
+  "Neral", "Bhivpuri Road", "Karjat", "Palasdhari", "Kelavli", "Dolavali",
+  "Lowjee", "Khopoli",
+]);
+
+function stationBranchKey(line, name) {
+  if (line === "harbour") return HARBOUR_GOREGAON_BRANCH.has(name) ? "goregaon" : "panvel";
+  if (line === "central") {
+    if (CENTRAL_KASARA_BRANCH.has(name)) return "kasara";
+    if (CENTRAL_KHOPOLI_BRANCH.has(name)) return "khopoli";
+    return "trunk";
+  }
+  return null;
+}
+
+function branchLabelFor(line, key) {
+  if (line === "harbour") return key === "goregaon" ? t().branchGoregaon : t().branchPanvel;
+  if (line === "central") {
+    if (key === "kasara") return t().branchKasara;
+    if (key === "khopoli") return t().branchKhopoli;
+    return t().branchCentralTrunk;
+  }
+  return null;
 }
 
 function allStations(trains) {
@@ -2055,13 +2104,35 @@ async function renderStationPicker(step, focusSearch, anyLine) {
           })
         );
       }
+      // Harbour and Central fork into two branches off one shared trunk, so
+      // the merged station order (see orderedStations) silently crosses
+      // from one branch to the other - without a label, a station from the
+      // "other" branch (e.g. Bandra under Harbour Line) reads as a data bug
+      // rather than the real, correctly-ordered network it is. Only shown
+      // on the unfiltered paginated browse view: a search-query result list
+      // mixes branches by match relevance, where a branch label wouldn't
+      // mean anything.
+      const showBranches = !query && (state.line === "harbour" || state.line === "central");
       document.getElementById("stations").append(
-        ...visible.map((name) => {
+        ...visible.flatMap((name, i) => {
+          const nodes = [];
+          if (showBranches) {
+            const globalIdx = start + i;
+            const key = stationBranchKey(state.line, name);
+            const prevKey = globalIdx > 0 ? stationBranchKey(state.line, stations[globalIdx - 1]) : null;
+            if (key !== prevKey) {
+              const divider = document.createElement("div");
+              divider.className = "station-branch-label";
+              divider.textContent = branchLabelFor(state.line, key);
+              nodes.push(divider);
+            }
+          }
           const b = document.createElement("button");
           b.className = "btn";
           b.textContent = displayName(name, state.lang);
           b.onclick = () => selectStation(step, name, anyLine);
-          return b;
+          nodes.push(b);
+          return nodes;
         })
       );
       const searchBox = document.getElementById("station-search");
