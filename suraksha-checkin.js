@@ -449,7 +449,7 @@ function renderHome() {
      <div class="suraksha-emergency-bar">
        <a class="emergency-btn suraksha-emergency-link" href="tel:139">\u{1F6A8} ${escapeHtml(s().emergencyRpf)} (139)</a>
        <a class="emergency-btn suraksha-emergency-link" href="tel:1512">\u{1F6A8} ${escapeHtml(s().emergencyGrp)} (1512)</a>
-       <a class="emergency-btn suraksha-emergency-link" href="tel:1091">\u{1F6A8} ${escapeHtml(s().emergencyWomen)} (1091)</a>
+       <a class="emergency-btn suraksha-emergency-link" href="tel:181">\u{1F6A8} ${escapeHtml(s().emergencyWomen)} (181)</a>
      </div>
 
      <label class="suraksha-footer-toggle">

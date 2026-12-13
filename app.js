@@ -165,7 +165,10 @@ const UI_STRINGS = {
     gpsDenied: "Location access denied. Turn it on in your browser/app settings, or pick a station manually.",
     gpsUnavailable: "Could not get your location. Please pick a station manually.",
     gpsTooFar: (km) => `You don't seem to be near a Mumbai Suburban station (nearest is ${km} km away).`,
-    gpsFoundLabel: "📍 Near You", gpsContinue: "Continue", gpsPickManually: "Pick manually instead",
+    gpsFoundLabel: "📍 Your Location",
+    gpsResultHeading: "📍 Nearest Station",
+    gpsNearestNote: (station, km) => `${station} is your nearest station - ${km} km away`,
+    gpsContinue: "Continue", gpsPickManually: "Pick manually instead",
     coachReportHint: "Pick each coach's type, front to back",
     alertOnArrival: "⏰ Alert Me on Arrival", alertStop: "⏰ Stop Alert",
     alertWatching: (station) => `Watching your location - we'll alert you near ${station}.`,
@@ -236,6 +239,11 @@ const UI_STRINGS = {
     themeLabels: { light: "Theme: Vibrant Light", dark: "Theme: AMOLED Dark", sunlight: "Theme: Outdoor Sunlight" },
     dismiss: "Dismiss",
     voiceSearch: "Search by voice",
+    voiceErrorDenied: "Mic permission denied - allow microphone access in your browser settings.",
+    voiceErrorNoSpeech: "Didn't catch that - try again.",
+    voiceErrorNoMic: "No microphone found on this device.",
+    voiceErrorNetwork: "Voice search needs an internet connection.",
+    voiceErrorGeneric: "Voice search didn't work - try typing instead.",
     surakshaLink: "🛡️ Family & Safety Check-In",
     lastTrainBanner: (time, mins) => `🚨 Last train tonight on this route: ${time} - departs in ~${mins} mins!`,
   },
@@ -299,7 +307,10 @@ const UI_STRINGS = {
     gpsDenied: "लोकेशन एक्सेस बंद है। ब्राउज़र/ऐप सेटिंग में चालू करें, या स्टेशन खुद चुनें।",
     gpsUnavailable: "आपकी लोकेशन नहीं मिल पाई। कृपया स्टेशन खुद चुनें।",
     gpsTooFar: (km) => `आप किसी मुंबई लोकल स्टेशन के पास नहीं लग रहे (नज़दीकी स्टेशन ${km} किमी दूर है)।`,
-    gpsFoundLabel: "📍 आपके पास", gpsContinue: "आगे बढ़ें", gpsPickManually: "खुद चुनें",
+    gpsFoundLabel: "📍 आपका स्थान",
+    gpsResultHeading: "📍 नज़दीकी स्टेशन",
+    gpsNearestNote: (station, km) => `${station} आपका नज़दीकी स्टेशन है - ${km} किमी दूर`,
+    gpsContinue: "आगे बढ़ें", gpsPickManually: "खुद चुनें",
     alertOnArrival: "⏰ पहुंचने पर अलर्ट करें", alertStop: "⏰ अलर्ट बंद करें",
     alertWatching: (station) => `आपकी लोकेशन देख रहे हैं - ${station} के पास अलर्ट करेंगे।`,
     alertArriving: (station) => `🚨 ${station} आ रहा है! उतरने की तैयारी करें।`,
@@ -369,6 +380,11 @@ const UI_STRINGS = {
     themeLabels: { light: "थीम: वाइब्रेंट लाइट", dark: "थीम: AMOLED डार्क", sunlight: "थीम: आउटडोर सनलाइट" },
     dismiss: "बंद करें",
     voiceSearch: "आवाज़ से खोजें",
+    voiceErrorDenied: "माइक की अनुमति नहीं मिली - ब्राउज़र सेटिंग में माइक्रोफ़ोन एक्सेस चालू करें।",
+    voiceErrorNoSpeech: "कुछ सुनाई नहीं दिया - फिर से कोशिश करें।",
+    voiceErrorNoMic: "इस डिवाइस पर कोई माइक्रोफ़ोन नहीं मिला।",
+    voiceErrorNetwork: "आवाज़ से खोजने के लिए इंटरनेट कनेक्शन चाहिए।",
+    voiceErrorGeneric: "आवाज़ से खोज काम नहीं कर पाई - टाइप करके देखें।",
     surakshaLink: "🛡️ परिवार व सुरक्षा चेक-इन",
     lastTrainBanner: (time, mins) => `🚨 इस रूट पर आज रात की आखिरी ट्रेन: ${time} - ${mins} मिनट में रवाना होगी!`,
   },
@@ -432,7 +448,10 @@ const UI_STRINGS = {
     gpsDenied: "लोकेशन अ‍ॅक्सेस बंद आहे. ब्राउझर/अ‍ॅप सेटिंग्जमध्ये चालू करा, किंवा स्टेशन स्वतः निवडा.",
     gpsUnavailable: "तुमचं लोकेशन मिळालं नाही. कृपया स्टेशन स्वतः निवडा.",
     gpsTooFar: (km) => `तुम्ही मुंबई लोकल स्टेशनजवळ दिसत नाही (जवळचं स्टेशन ${km} किमी दूर आहे).`,
-    gpsFoundLabel: "📍 तुमच्या जवळ", gpsContinue: "पुढे जा", gpsPickManually: "स्वतः निवडा",
+    gpsFoundLabel: "📍 तुमचं ठिकाण",
+    gpsResultHeading: "📍 जवळचं स्टेशन",
+    gpsNearestNote: (station, km) => `${station} हे तुमचं सर्वात जवळचं स्टेशन आहे - ${km} किमी दूर`,
+    gpsContinue: "पुढे जा", gpsPickManually: "स्वतः निवडा",
     alertOnArrival: "⏰ पोहोचल्यावर अलर्ट करा", alertStop: "⏰ अलर्ट बंद करा",
     alertWatching: (station) => `तुमचं लोकेशन बघत आहोत - ${station} जवळ आल्यावर अलर्ट करू.`,
     alertArriving: (station) => `🚨 ${station} जवळ येत आहे! उतरायची तयारी करा.`,
@@ -502,6 +521,11 @@ const UI_STRINGS = {
     themeLabels: { light: "थीम: व्हायब्रंट लाइट", dark: "थीम: AMOLED डार्क", sunlight: "थीम: आउटडोअर सनलाइट" },
     dismiss: "बंद करा",
     voiceSearch: "आवाजाने शोधा",
+    voiceErrorDenied: "माइकची परवानगी नाकारली - ब्राउझर सेटिंगमध्ये मायक्रोफोन अ‍ॅक्सेस सुरू करा.",
+    voiceErrorNoSpeech: "काही ऐकू आलं नाही - पुन्हा प्रयत्न करा.",
+    voiceErrorNoMic: "या डिव्हाइसवर मायक्रोफोन सापडला नाही.",
+    voiceErrorNetwork: "आवाजाने शोधण्यासाठी इंटरनेट कनेक्शन आवश्यक आहे.",
+    voiceErrorGeneric: "आवाजाने शोध काम करत नाही - टाइप करून पहा.",
     surakshaLink: "🛡️ कुटुंब व सुरक्षा चेक-इन",
     lastTrainBanner: (time, mins) => `🚨 या मार्गावर आजच्या रात्रीची शेवटची ट्रेन: ${time} - ${mins} मिनिटांत सुटेल!`,
   },
@@ -1896,8 +1920,8 @@ function renderGpsResult(nearest, gpsPoint) {
   const km = (nearest.meters / 1000).toFixed(nearest.meters >= 10000 ? 0 : 1);
   const tooFar = nearest.meters / 1000 > GPS_SANITY_KM;
   render(
-    `<h2>${t().gpsFoundLabel}</h2>
-     <p class="sub">${tooFar ? t().gpsTooFar(km) : `${displayName(nearest.name, state.lang)} - ${km} km`}</p>
+    `<h2>${t().gpsResultHeading}</h2>
+     <p class="sub">${tooFar ? t().gpsTooFar(km) : t().gpsNearestNote(displayName(nearest.name, state.lang), km)}</p>
      ${tooFar ? "" : `<button class="btn btn-primary" id="gps-continue">${t().gpsContinue}</button>`}
      <button class="back" id="gps-manual">${t().gpsPickManually}</button>`,
     () => {
@@ -3993,7 +4017,7 @@ async function showResults(selectedIndex = 0) {
   let mainBlock;
   if (best.changes === 0) {
     const leg = best.legs[0];
-    mainBlock = `<p class="sub">${lineBadgeHtml(lineNames[0])} ${t().nextTrain} (${leg.type}${trainTypeBadgeHtml(leg.type)}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p>${await legHud(lineNames[0], leg)}<div class="route-box line-${lineNames[0]}">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
+    mainBlock = `<p class="sub">${lineBadgeHtml(lineNames[0])} ${t().nextTrain} (${trainTypeBadgeHtml(leg.type).trim()}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p>${await legHud(lineNames[0], leg)}<div class="route-box line-${lineNames[0]}">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
   } else {
     const interchanges = best.interchanges || [best.interchange];
     const waypoints = [state.from, ...interchanges, state.to];
@@ -4193,9 +4217,20 @@ function startVoiceSearch(micBtn, onTranscript) {
     track("voice_search_result", { chars: transcript.length });
     onTranscript(transcript);
   };
-  recognition.onerror = () => { micBtn.classList.remove("mic-listening"); };
+  recognition.onerror = (event) => {
+    micBtn.classList.remove("mic-listening");
+    track("voice_search_error", { error: event.error });
+    const messages = {
+      "not-allowed": t().voiceErrorDenied,
+      "permission-denied": t().voiceErrorDenied,
+      "no-speech": t().voiceErrorNoSpeech,
+      "audio-capture": t().voiceErrorNoMic,
+      network: t().voiceErrorNetwork,
+    };
+    showToast(messages[event.error] || t().voiceErrorGeneric);
+  };
   recognition.onend = () => { micBtn.classList.remove("mic-listening"); };
-  try { recognition.start(); } catch (e) { micBtn.classList.remove("mic-listening"); }
+  try { recognition.start(); } catch (e) { micBtn.classList.remove("mic-listening"); showToast(t().voiceErrorGeneric); }
 }
 
 function hasAcceptedDisclaimer() {
@@ -4253,12 +4288,16 @@ if ("serviceWorker" in navigator) {
 // render* function to register a handler individually.
 let lastBackPressAt = 0;
 
-function showExitToast() {
+function showToast(message, durationMs = 2500) {
   const el = document.createElement("div");
   el.className = "exit-toast";
-  el.textContent = t().exitPressAgain;
+  el.textContent = message;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 2000);
+  setTimeout(() => el.remove(), durationMs);
+}
+
+function showExitToast() {
+  showToast(t().exitPressAgain, 2000);
 }
 
 function handleHardwareBackButton() {
