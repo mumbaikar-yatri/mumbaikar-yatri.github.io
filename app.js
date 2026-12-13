@@ -111,6 +111,9 @@ const UI_STRINGS = {
     findTrainsCta: "Find Trains", searchTabLabel: "Search", savedTabLabel: "Saved",
     homeFromLabel: "From", homeToLabel: "To",
     homeFromValue: "Current Location", homeFromSub: "Tap to find your nearest station",
+    gpsAutoDetectedSub: "📍 Detected via GPS - tap to change",
+    fromContextLabel: (name) => `From: ${name}`, changeWord: "Change",
+    alreadyAtStationNote: "✅ You're already at or very close to this station - no transport needed.",
     homeToValue: "Where are you going?", homeToSub: "Search any station or landmark",
     whereNow: "Where are you now?", whereTo: "Where do you want to go?",
     searchPlaceholder: "Type to search, e.g. Dadar", noMatch: "No station matches - check the spelling.",
@@ -255,6 +258,9 @@ const UI_STRINGS = {
     findTrainsCta: "ट्रेनें खोजें", searchTabLabel: "खोजें", savedTabLabel: "सेव्ड",
     homeFromLabel: "कहाँ से", homeToLabel: "कहाँ तक",
     homeFromValue: "वर्तमान स्थान", homeFromSub: "अपना नज़दीकी स्टेशन खोजने के लिए टैप करें",
+    gpsAutoDetectedSub: "📍 GPS से पता लगाया गया - बदलने के लिए टैप करें",
+    fromContextLabel: (name) => `कहाँ से: ${name}`, changeWord: "बदलें",
+    alreadyAtStationNote: "✅ आप पहले से ही इस स्टेशन पर या बहुत नज़दीक हैं - किसी वाहन की ज़रूरत नहीं।",
     homeToValue: "आप कहाँ जाना चाहते हैं?", homeToSub: "कोई भी स्टेशन या लैंडमार्क खोजें",
     whereNow: "आप अभी कहाँ हैं?", whereTo: "आपको कहाँ जाना है?",
     searchPlaceholder: "खोजने के लिए टाइप करें, जैसे दादर", noMatch: "कोई स्टेशन नहीं मिला - स्पेलिंग जाँचें।",
@@ -399,6 +405,9 @@ const UI_STRINGS = {
     findTrainsCta: "ट्रेन्स शोधा", searchTabLabel: "शोधा", savedTabLabel: "सेव्ह्ड",
     homeFromLabel: "कुठून", homeToLabel: "कुठे",
     homeFromValue: "सध्याचे ठिकाण", homeFromSub: "तुमचं जवळचं स्टेशन शोधण्यासाठी टॅप करा",
+    gpsAutoDetectedSub: "📍 GPS वरून शोधलं - बदलण्यासाठी टॅप करा",
+    fromContextLabel: (name) => `कुठून: ${name}`, changeWord: "बदला",
+    alreadyAtStationNote: "✅ तुम्ही आधीच या स्टेशनवर किंवा अगदी जवळ आहात - वाहनाची गरज नाही.",
     homeToValue: "तुम्हाला कुठे जायचं आहे?", homeToSub: "कोणतेही स्टेशन किंवा लँडमार्क शोधा",
     whereNow: "तुम्ही आत्ता कुठे आहात?", whereTo: "तुम्हाला कुठे जायचं आहे?",
     searchPlaceholder: "शोधण्यासाठी टाइप करा, उदा. दादर", noMatch: "कोणतेही स्टेशन सापडले नाही - स्पेलिंग तपासा.",
@@ -886,8 +895,16 @@ const ISLAND_CITY_NO_AUTO_STATIONS = new Set([
   "Cotton Green", "Sewri", "Wadala Road", "GTB Nagar",
 ]);
 
+// Below this distance a commuter is effectively standing at the station
+// already - showing a full Walk/Auto/Taxi/Bike/Cab options box for a ~5-min
+// walk reads as noise, not help.
+const NEAR_STATION_METERS = 400;
+
 function multimodalLegHtml(point, stationName, kind) {
   if (!point) return "";
+  if (point.meters <= NEAR_STATION_METERS) {
+    return `<p class="sub multimodal-note">${t().alreadyAtStationNote}</p>`;
+  }
   const walk = walkEstimate(point.meters);
   const taxi = taxiFareEstimate(point.meters);
   const bike = bikeTaxiFareEstimate(point.meters);
@@ -1711,12 +1728,53 @@ function renderRouteRows(container, list, removable) {
   });
 }
 
-// Set only once startGpsNearMe() has actually resolved a real GPS fix to a
-// real nearest station this session - never guessed or requested eagerly on
-// load (that would mean silently prompting for location permission), so the
-// home header's location pill stays a plain, honest "service area" label
-// until the commuter has deliberately used the location feature at least once.
+// Set once startGpsNearMe() (explicit tap) or tryAutoGps() (silent, only
+// when permission was already granted in an earlier visit - see below) has
+// actually resolved a real GPS fix to a real nearest station this session,
+// so the home header's location pill stays a plain, honest "service area"
+// label until then.
 let lastKnownNearbyStation = null;
+
+// Caches the one auto-GPS resolution for this app load, so returning to the
+// home screen later in the same session (which always resets state.from to
+// null - see renderLinePicker) can re-apply it without firing a fresh
+// geolocation request every time.
+let cachedAutoGpsOrigin = null;
+let autoGpsAttempted = false;
+
+// Silently pre-fills "From" with the nearest station on load, but only when
+// the browser reports geolocation permission as already "granted" - i.e.
+// the commuter said yes to location at some earlier point (in this app or
+// generally for this site). It deliberately never calls getCurrentPosition()
+// when permission is merely "prompt"/unknown, since that would silently ask
+// for a permission grant the commuter never requested right now - manually
+// tapping "From" (startGpsNearMe) remains the only way to trigger that.
+async function tryAutoGps() {
+  autoGpsAttempted = true;
+  if (!("geolocation" in navigator) || !("permissions" in navigator)) return;
+  let status;
+  try {
+    status = await navigator.permissions.query({ name: "geolocation" });
+  } catch (e) {
+    return; // Geolocation isn't a queryable permission name on this browser.
+  }
+  if (status.state !== "granted") return;
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const coordsByLine = await loadStationCoords();
+      const nearest = findNearestStation(pos.coords.latitude, pos.coords.longitude, flattenStationCoords(coordsByLine));
+      if (!nearest || nearest.meters / 1000 > GPS_SANITY_KM) return;
+      cachedAutoGpsOrigin = { name: nearest.name, meters: nearest.meters, lat: pos.coords.latitude, lon: pos.coords.longitude };
+      lastKnownNearbyStation = nearest.name;
+      // Only re-render if the commuter is still looking at the home screen -
+      // this resolves in the background and may well land after they've
+      // already moved on to picking a destination manually.
+      if (document.getElementById("od-from")) renderLinePicker();
+    },
+    () => { /* Silent background attempt - a denial/timeout here shouldn't surface anything; manual "From" tap still works exactly as before. */ },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+  );
+}
 
 function homeHeaderHtml() {
   const activeCount = activeAlerts(lastAlertsData).length;
@@ -1768,6 +1826,11 @@ export function renderLinePicker() {
   stopArrivalAlert();
   stopLiveJourney();
   state.line = state.from = state.to = null;
+  state.fromLandmark = null;
+  if (cachedAutoGpsOrigin) {
+    state.from = cachedAutoGpsOrigin.name;
+    state.fromLandmark = { name: t().gpsFoundLabel, lat: cachedAutoGpsOrigin.lat, lon: cachedAutoGpsOrigin.lon, meters: cachedAutoGpsOrigin.meters };
+  }
   const favorites = loadRouteList(FAVORITES_KEY);
   const recent = loadRouteList(RECENT_KEY).filter(
     (r) => !favorites.some((f) => f.from === r.from && f.to === r.to)
@@ -1791,8 +1854,8 @@ export function renderLinePicker() {
              <span class="od-dot od-dot-from"></span>
              <span class="od-text">
                <span class="od-label">${t().homeFromLabel}</span>
-               <span class="od-value">${t().homeFromValue}</span>
-               <span class="od-sub">${t().homeFromSub}</span>
+               <span class="od-value">${state.from ? displayName(state.from, state.lang) : t().homeFromValue}</span>
+               <span class="od-sub">${state.from ? t().gpsAutoDetectedSub : t().homeFromSub}</span>
              </span>
            </button>
            <button class="od-row" id="od-to">
@@ -1858,9 +1921,10 @@ export function renderLinePicker() {
         };
       });
       document.getElementById("any-search").onclick = () => startAnyStationSearch("from");
-      document.getElementById("od-from").onclick = startGpsNearMe;
+      document.getElementById("od-from").onclick = state.from ? () => startAnyStationSearch("from") : startGpsNearMe;
       document.getElementById("od-to").onclick = () => startAnyStationSearch("to");
       document.getElementById("home-bell").onclick = renderAlertsDetail;
+      if (!autoGpsAttempted) tryAutoGps();
       const smartInput = document.getElementById("smart-ask-input");
       smartInput.onkeydown = (e) => {
         if (e.key === "Enter" && smartInput.value.trim()) {
@@ -2669,6 +2733,10 @@ async function renderStationPicker(step, focusSearch, anyLine) {
   render(
     `<button class="back" id="back">&larr; ${backLabel}</button>
      <h2>${label}</h2>
+     ${step === "to" && state.from ? `<div class="picker-context-bar">
+       <span>${t().fromContextLabel(displayName(state.from, state.lang))}</span>
+       <button class="context-change-btn" id="context-change-from">${t().changeWord}</button>
+     </div>` : ""}
      <div class="search-wrap">
        <input type="text" id="station-search" class="search-box" placeholder="${placeholder}"
               autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
@@ -2685,6 +2753,8 @@ async function renderStationPicker(step, focusSearch, anyLine) {
      </div>` : ""}`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
+      const changeFromBtn = document.getElementById("context-change-from");
+      if (changeFromBtn) changeFromBtn.onclick = () => startAnyStationSearch("from");
       if (landmarkMatches.length) {
         document.getElementById("landmarks").append(
           ...landmarkMatches.map((lm) => {

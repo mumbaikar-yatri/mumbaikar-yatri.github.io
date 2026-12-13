@@ -952,6 +952,34 @@ h2 {
   cursor: pointer;
 }
 
+/* ---------- Destination-picker "From: X [Change]" context bar ---------- */
+.picker-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 8px 10px 8px 14px;
+  margin: 2px 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.context-change-btn {
+  flex: 0 0 auto;
+  background: none;
+  border: 1px solid var(--safety-blue);
+  color: var(--safety-blue);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 .btn:active {
   background: #e7efe9;
 }
