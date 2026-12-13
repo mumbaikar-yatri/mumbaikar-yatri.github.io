@@ -1922,8 +1922,10 @@ function renderGpsResult(nearest, gpsPoint) {
   render(
     `<h2>${t().gpsResultHeading}</h2>
      <p class="sub">${tooFar ? t().gpsTooFar(km) : t().gpsNearestNote(displayName(nearest.name, state.lang), km)}</p>
-     ${tooFar ? "" : `<button class="btn btn-primary" id="gps-continue">${t().gpsContinue}</button>`}
-     <button class="back" id="gps-manual">${t().gpsPickManually}</button>`,
+     <div class="btn-list">
+       ${tooFar ? "" : `<button class="btn btn-primary" id="gps-continue">${t().gpsContinue}</button>`}
+       <button class="btn ${tooFar ? "btn-primary" : "btn-secondary"}" id="gps-manual">${t().gpsPickManually}</button>
+     </div>`,
     () => {
       if (!tooFar) {
         document.getElementById("gps-continue").onclick = () => {

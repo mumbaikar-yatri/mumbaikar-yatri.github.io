@@ -857,6 +857,21 @@ h2 {
   background: #7d1240;
 }
 
+/* A clearly-visible alternative to a primary action (e.g. "Pick manually
+   instead" next to a GPS "Continue") - a real bordered button, not a bare
+   text link, so it reads as an equal, deliberate choice rather than an
+   afterthought buried under the primary CTA. */
+.btn-secondary {
+  background: var(--card);
+  color: var(--safety-blue);
+  border: 2px solid var(--safety-blue);
+  font-weight: 600;
+}
+
+.btn-secondary:active {
+  background: #eaf1fb;
+}
+
 .back {
   display: block;
   min-height: 48px;
