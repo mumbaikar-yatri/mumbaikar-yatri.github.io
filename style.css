@@ -885,16 +885,34 @@ h2 {
   min-height: 48px;
   min-width: 48px;
   padding: 8px 14px;
-  border: none;
+  border: 1px solid var(--card-border);
   border-radius: 8px;
   background: var(--card);
+  color: var(--safety-blue);
+  font-weight: 700;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   cursor: pointer;
 }
 
+/* A disabled nav button still needs to read clearly (not just faintly) -
+   opacity alone made it nearly invisible against a light background, which
+   read as a rendering bug rather than "this is the first/last page". */
 .nav button:disabled {
-  opacity: 0.4;
+  background: var(--bg);
+  color: var(--muted);
+  border-color: var(--card-border);
+  box-shadow: none;
+  opacity: 1;
   cursor: default;
+}
+
+.nav-page-pill {
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 999px;
 }
 
 .route-box {

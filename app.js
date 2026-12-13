@@ -114,6 +114,7 @@ const UI_STRINGS = {
     homeToValue: "Where are you going?", homeToSub: "Search any station or landmark",
     whereNow: "Where are you now?", whereTo: "Where do you want to go?",
     searchPlaceholder: "Type to search, e.g. Dadar", noMatch: "No station matches - check the spelling.",
+    interpretedQueryNote: (q) => `Showing results for "${q}"`,
     prev: "« Prev", next: "Next »", nextTrain: "Next train", fullRoute: "full route",
     alsoComing: "Also coming up:", newSearch: "New search", searchAgain: "← Search again",
     sameStation: "That's the same station twice.",
@@ -246,6 +247,7 @@ const UI_STRINGS = {
     homeToValue: "आप कहाँ जाना चाहते हैं?", homeToSub: "कोई भी स्टेशन या लैंडमार्क खोजें",
     whereNow: "आप अभी कहाँ हैं?", whereTo: "आपको कहाँ जाना है?",
     searchPlaceholder: "खोजने के लिए टाइप करें, जैसे दादर", noMatch: "कोई स्टेशन नहीं मिला - स्पेलिंग जाँचें।",
+    interpretedQueryNote: (q) => `"${q}" के लिए परिणाम दिखा रहे हैं`,
     prev: "« पीछे", next: "आगे »", nextTrain: "अगली ट्रेन", fullRoute: "पूरा रूट",
     alsoComing: "यह भी आ रही हैं:", newSearch: "नई खोज", searchAgain: "← फिर से खोजें",
     sameStation: "यह एक ही स्टेशन दो बार है।",
@@ -378,6 +380,7 @@ const UI_STRINGS = {
     homeToValue: "तुम्हाला कुठे जायचं आहे?", homeToSub: "कोणतेही स्टेशन किंवा लँडमार्क शोधा",
     whereNow: "तुम्ही आत्ता कुठे आहात?", whereTo: "तुम्हाला कुठे जायचं आहे?",
     searchPlaceholder: "शोधण्यासाठी टाइप करा, उदा. दादर", noMatch: "कोणतेही स्टेशन सापडले नाही - स्पेलिंग तपासा.",
+    interpretedQueryNote: (q) => `"${q}" साठी निकाल दाखवत आहोत`,
     prev: "« मागे", next: "पुढे »", nextTrain: "पुढची ट्रेन", fullRoute: "संपूर्ण मार्ग",
     alsoComing: "या सुद्धा येत आहेत:", newSearch: "नवीन शोध", searchAgain: "← पुन्हा शोधा",
     sameStation: "हे एकच स्टेशन दोनदा आहे.",
@@ -2320,21 +2323,40 @@ async function ensureAllLinesLoaded() {
 // feature's own spec. Unrecognised phrasing falls back to the existing
 // free-text station/landmark search instead of guessing at intent.
 const SMART_QUERY_PATTERNS = [
-  { re: /^\s*(.+?)\s+kaise\s+(?:jaye|jana|jaana|pahunchu|jana hai)\s*[?？]?\s*$/i, dest: 1 },
-  { re: /^\s*(.+?)(?:ला|ल्या)?\s+कसे\s+जायचे\s*[?？]?\s*$/, dest: 1 },
-  { re: /^\s*(.+?)\s+कैसे\s+(?:जाएं|जाये|जाऊं|पहुंचे)\s*[?？]?\s*$/, dest: 1 },
-  { re: /^\s*how\s+(?:to reach|do i (?:get|reach) to|do i reach)\s+(.+?)\??\s*$/i, dest: 1 },
-  { re: /^\s*i\s*(?:am|'m)\s+at\s+(.+?)(?:\s+and\s+(?:i\s+)?want\s+to\s+go\s+to\s+(.+?))?\??\s*$/i, origin: 1, dest: 2 },
+  // "Dadar kaise jaye/jayen/jaaye?", "Dadar kaise jana/jaana hai"
+  { re: /^\s*(.+?)\s+kaise\s+(?:jaye|jayen|jaaye|jaana\s*hai|jana\s*hai|jaana|jana|pahunchu)\s*$/i, dest: 1 },
+  { re: /^\s*(.+?)(?:ला|ल्या)?\s+कसे\s+जायचे\s*$/, dest: 1 },
+  { re: /^\s*(.+?)\s+कैसे\s+(?:जाएं|जाये|जाऊं|पहुंचे)\s*$/, dest: 1 },
+  // "mujhe Dadar jana hai" / "mujhe Dadar jaana hai"
+  { re: /^\s*mujhe\s+(.+?)\s+(?:jana\s*hai|jaana\s*hai)\s*$/i, dest: 1 },
+  { re: /^\s*how\s+(?:to\s+(?:go\s+to|reach)|do\s+i\s+(?:get|reach)\s+to|do\s+i\s+reach)\s+(.+?)\s*$/i, dest: 1 },
+  { re: /^\s*(?:directions\s+to|route\s+to|nearest\s+station\s+to|i\s+want\s+to\s+go\s+to)\s+(.+?)\s*$/i, dest: 1 },
+  { re: /^\s*i\s*(?:am|'m)\s+at\s+(.+?)(?:\s+and\s+(?:i\s+)?want\s+to\s+go\s+to\s+(.+?))?\s*$/i, origin: 1, dest: 2 },
   { re: /^\s*मी\s+(.+?)\s+(?:येथे|मध्ये)\s+आहे\s*$/, origin: 1 },
   { re: /^\s*मैं\s+(.+?)\s+में\s+हूं\s*$/, origin: 1 },
+  // "Dadar kidhar hai?" / "Dadar kahan hai?" (Hinglish "where is X")
+  { re: /^\s*(.+?)\s+(?:kidhar\s+hai|kahan\s+hai)\s*$/i, dest: 1 },
+  // "Dadar kuthe aahe?" (Marathi "where is X", romanized and Devanagari)
+  { re: /^\s*(.+?)\s+kuthe\s+aahe\s*$/i, dest: 1 },
+  { re: /^\s*(.+?)\s+कुठे\s+आहे\s*$/, dest: 1 },
   { re: /^\s*(.+?)\s+se\s+(.+?)\s*$/i, origin: 1, dest: 2 },
+  { re: /^\s*(.+?)\s+pasun\s+(.+?)\s*$/i, origin: 1, dest: 2 },
   { re: /^\s*(.+?)\s+ते\s+(.+?)\s*$/, origin: 1, dest: 2 },
   { re: /^\s*(.+?)\s+से\s+(.+?)\s*$/, origin: 1, dest: 2 },
   { re: /^\s*(.+?)\s*(?:→|-+>|\bto\b)\s*(.+?)\s*$/i, origin: 1, dest: 2 },
+  // Trailing-postposition fillers ("Dadar station", "Dadar tak", "Dadar ko")
+  // - kept last since these are short, common syllables most likely to
+  // false-positive against a station/landmark name that genuinely ends
+  // that way, so every more specific pattern gets first refusal.
+  { re: /^\s*(.+?)\s+station\s*$/i, dest: 1 },
+  { re: /^\s*(.+?)\s+(?:tak|ko)\s*$/i, dest: 1 },
 ];
 
 function parseSmartQuery(text) {
-  const trimmed = (text || "").trim();
+  // Speech-to-text (and plenty of typed input) tacks on trailing
+  // punctuation - "Dadar kaise jaye?", "Dadar kaise Jayen." - strip it once
+  // up front rather than in every single pattern's end anchor.
+  const trimmed = (text || "").trim().replace(/[.?!,।]+$/, "").trim();
   if (!trimmed) return null;
   for (const pat of SMART_QUERY_PATTERNS) {
     const m = trimmed.match(pat.re);
@@ -2348,6 +2370,19 @@ function parseSmartQuery(text) {
   // typing straight into the "To" box (covers a bare station/landmark name
   // with no connecting phrase at all).
   return { originText: null, destText: trimmed };
+}
+
+// Cleans up a single free-text query (typed or voice-transcribed) for the
+// plain station/landmark search screen - "Dadar kaise Jayen." -> "Dadar" -
+// by reusing the same parser Smart Ask uses, without splitting into origin/
+// destination: this screen only ever fills one slot ("From" or "To") at a
+// time, so whichever side the parser extracted is the one that matters.
+function cleanQueryText(raw) {
+  const parsed = parseSmartQuery(raw);
+  if (parsed && (parsed.destText || parsed.originText)) {
+    return parsed.destText || parsed.originText;
+  }
+  return (raw || "").trim();
 }
 
 // Resolves free text (romanized or Devanagari, a station name or a known
@@ -2500,13 +2535,19 @@ async function renderStationPicker(step, focusSearch, anyLine) {
 
   const stations = (step === "to" || anyLine) ? allStationsAnyLine() : orderedStations(state.line, state.trains);
   const query = state.query || "";
+  // Matching runs against a cleaned version of the query (strips trailing
+  // punctuation and conversational filler like "kaise jaye"/"kahan hai") so
+  // voice/typed input such as "Dadar kaise Jayen." still resolves to Dadar
+  // instead of hitting "No station matches" - the box itself keeps showing
+  // exactly what the commuter typed or said.
+  const cleanedQuery = cleanQueryText(query);
   const label = step === "from" ? t().whereNow : t().whereTo;
   const backLabel = anyLine ? t().appTitle : t().lineLabels[state.line];
   const placeholder = anyLine ? t().searchAnyPlaceholder : t().searchPlaceholder;
 
   let visible, showNav = false, start = 0, totalPages = 1;
   if (query) {
-    visible = stations.filter((name) => matchesQuery(name, query));
+    visible = stations.filter((name) => matchesQuery(name, cleanedQuery));
   } else {
     start = state.page * PAGE_SIZE;
     visible = stations.slice(start, start + PAGE_SIZE);
@@ -2532,7 +2573,7 @@ async function renderStationPicker(step, focusSearch, anyLine) {
     const [landmarks, coordsByLine] = await Promise.all([loadLandmarks(), loadStationCoords()]);
     const coordsMap = flattenStationCoords(coordsByLine);
     landmarkMatches = landmarks
-      .filter((lm) => matchesLandmarkQuery(lm, query))
+      .filter((lm) => matchesLandmarkQuery(lm, cleanedQuery))
       .map((lm) => {
         const nearestOptions = findNearestStations(lm.lat, lm.lon, coordsMap, 2);
         return { ...lm, nearest: nearestOptions[0], nearestOptions };
@@ -2542,7 +2583,7 @@ async function renderStationPicker(step, focusSearch, anyLine) {
 
     if (visible.length === 0 && landmarkMatches.length === 0) {
       const known = new Set(stations);
-      gpsOnlyMatch = Object.keys(coordsMap).find((name) => !known.has(name) && matchesQuery(name, query)) || null;
+      gpsOnlyMatch = Object.keys(coordsMap).find((name) => !known.has(name) && matchesQuery(name, cleanedQuery)) || null;
     }
   }
 
@@ -2555,12 +2596,13 @@ async function renderStationPicker(step, focusSearch, anyLine) {
               autocomplete="off" value="${query.replace(/"/g, "&quot;")}" />
        ${voiceAvailable ? `<button class="mic-btn" id="voice-search-btn" type="button" aria-label="${t().voiceSearch}">🎙️</button>` : ""}
      </div>
+     ${(visible.length || landmarkMatches.length) && cleanedQuery && cleanedQuery.toLowerCase() !== query.trim().toLowerCase() ? `<p class="sub">${t().interpretedQueryNote(cleanedQuery)}</p>` : ""}
      ${landmarkMatches.length ? `<div class="btn-list" id="landmarks"></div>` : ""}
      <div class="btn-list" id="stations"></div>
      ${visible.length === 0 && landmarkMatches.length === 0 ? `<p class="sub">${gpsOnlyMatch ? t().noScheduleData(displayName(gpsOnlyMatch, state.lang)) : t().noMatch}</p>` : ""}
      ${showNav ? `<div class="nav">
        <button id="prev" ${state.page === 0 ? "disabled" : ""}>${t().prev}</button>
-       <span>${state.page + 1} / ${totalPages}</span>
+       <span class="nav-page-pill">${state.page + 1} / ${totalPages}</span>
        <button id="next" ${start + PAGE_SIZE >= stations.length ? "disabled" : ""}>${t().next}</button>
      </div>` : ""}`,
     () => {
