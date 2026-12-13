@@ -106,6 +106,10 @@ const STATION_NAMES = {
 const UI_STRINGS = {
   en: {
     appTitle: "Mumbaikar Yatri", tagline: "Next train, no app, no ads. Tap your line.",
+    findTrainsCta: "Find Trains", searchTabLabel: "Search", savedTabLabel: "Saved",
+    homeFromLabel: "From", homeToLabel: "To",
+    homeFromValue: "Current Location", homeFromSub: "Tap to find your nearest station",
+    homeToValue: "Where are you going?", homeToSub: "Search any station or landmark",
     whereNow: "Where are you now?", whereTo: "Where do you want to go?",
     searchPlaceholder: "Type to search, e.g. Dadar", noMatch: "No station matches - check the spelling.",
     prev: "« Prev", next: "Next »", nextTrain: "Next train", fullRoute: "full route",
@@ -225,6 +229,10 @@ const UI_STRINGS = {
   },
   hi: {
     appTitle: "मुंबईकर यात्री", tagline: "अगली ट्रेन, बिना ऐप, बिना विज्ञापन। अपनी लाइन चुनें।",
+    findTrainsCta: "ट्रेनें खोजें", searchTabLabel: "खोजें", savedTabLabel: "सेव्ड",
+    homeFromLabel: "कहाँ से", homeToLabel: "कहाँ तक",
+    homeFromValue: "वर्तमान स्थान", homeFromSub: "अपना नज़दीकी स्टेशन खोजने के लिए टैप करें",
+    homeToValue: "आप कहाँ जाना चाहते हैं?", homeToSub: "कोई भी स्टेशन या लैंडमार्क खोजें",
     whereNow: "आप अभी कहाँ हैं?", whereTo: "आपको कहाँ जाना है?",
     searchPlaceholder: "खोजने के लिए टाइप करें, जैसे दादर", noMatch: "कोई स्टेशन नहीं मिला - स्पेलिंग जाँचें।",
     prev: "« पीछे", next: "आगे »", nextTrain: "अगली ट्रेन", fullRoute: "पूरा रूट",
@@ -344,6 +352,10 @@ const UI_STRINGS = {
   },
   mr: {
     appTitle: "मुंबईकर यात्री", tagline: "पुढची ट्रेन, अ‍ॅप नाही, जाहिरात नाही. तुमची लाईन निवडा.",
+    findTrainsCta: "ट्रेन्स शोधा", searchTabLabel: "शोधा", savedTabLabel: "सेव्ह्ड",
+    homeFromLabel: "कुठून", homeToLabel: "कुठे",
+    homeFromValue: "सध्याचे ठिकाण", homeFromSub: "तुमचं जवळचं स्टेशन शोधण्यासाठी टॅप करा",
+    homeToValue: "तुम्हाला कुठे जायचं आहे?", homeToSub: "कोणतेही स्टेशन किंवा लँडमार्क शोधा",
     whereNow: "तुम्ही आत्ता कुठे आहात?", whereTo: "तुम्हाला कुठे जायचं आहे?",
     searchPlaceholder: "शोधण्यासाठी टाइप करा, उदा. दादर", noMatch: "कोणतेही स्टेशन सापडले नाही - स्पेलिंग तपासा.",
     prev: "« मागे", next: "पुढे »", nextTrain: "पुढची ट्रेन", fullRoute: "संपूर्ण मार्ग",
@@ -1563,6 +1575,30 @@ function renderRouteRows(container, list, removable) {
   });
 }
 
+// Set only once startGpsNearMe() has actually resolved a real GPS fix to a
+// real nearest station this session - never guessed or requested eagerly on
+// load (that would mean silently prompting for location permission), so the
+// home header's location pill stays a plain, honest "service area" label
+// until the commuter has deliberately used the location feature at least once.
+let lastKnownNearbyStation = null;
+
+function homeHeaderHtml() {
+  const activeCount = activeAlerts(lastAlertsData).length;
+  return `<div class="app-header">
+    <div class="app-header-left">
+      <div class="app-icon-badge">🚆</div>
+      <div>
+        <div class="app-header-title">${t().appTitle}</div>
+        <div class="app-header-subtitle">${t().tagline}</div>
+      </div>
+    </div>
+    <div class="app-header-right">
+      <span class="app-location-pill">📍 ${lastKnownNearbyStation ? displayName(lastKnownNearbyStation, state.lang) : "Mumbai"}</span>
+      <button class="app-bell-btn" id="home-bell" aria-label="${t().liveAlerts}">🔔${activeCount ? `<span class="app-bell-dot"></span>` : ""}</button>
+    </div>
+  </div>`;
+}
+
 export function renderLinePicker() {
   stopArrivalAlert();
   stopLiveJourney();
@@ -1572,22 +1608,42 @@ export function renderLinePicker() {
     (r) => !favorites.some((f) => f.from === r.from && f.to === r.to)
   );
   render(
-    `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
-     <h1>${t().appTitle}</h1>
-     <p class="sub">${t().tagline}</p>
+    `${homeHeaderHtml()}
      <div id="alerts-slot" class="sub"></div>
      ${!isStandaloneApp && deferredInstallPrompt ? `<button class="install-banner" id="install-btn">📲 ${t().installApp}</button>` : ""}
      ${!isStandaloneApp && !deferredInstallPrompt && isIOSDevice() ? `<p class="sub install-hint">📲 ${t().iosInstallHint}</p>` : ""}
-     <div class="hero-card">
-       <button class="btn btn-primary" id="any-search">${t().searchAnyStation}</button>
-       <button class="btn" id="gps-near-me">${t().gpsNearMe}</button>
-       <button class="btn suraksha-btn" id="suraksha-link">${t().surakshaLink}</button>
+     <div class="search-card">
+       <div class="search-tabs">
+         <button class="search-tab active" id="tab-search" data-tab="search">${t().searchTabLabel}</button>
+         <button class="search-tab" id="tab-saved" data-tab="saved">${t().savedTabLabel}</button>
+       </div>
+       <div id="search-panel">
+         <div class="od-rows">
+           <button class="od-row" id="od-from">
+             <span class="od-dot od-dot-from"></span>
+             <span class="od-text">
+               <span class="od-label">${t().homeFromLabel}</span>
+               <span class="od-value">${t().homeFromValue}</span>
+               <span class="od-sub">${t().homeFromSub}</span>
+             </span>
+           </button>
+           <button class="od-row" id="od-to">
+             <span class="od-dot od-dot-to"></span>
+             <span class="od-text">
+               <span class="od-label">${t().homeToLabel}</span>
+               <span class="od-value">${t().homeToValue}</span>
+               <span class="od-sub">${t().homeToSub}</span>
+             </span>
+           </button>
+         </div>
+         <button class="home-cta" id="any-search">${t().findTrainsCta} →</button>
+       </div>
+       <div id="saved-panel" hidden>
+         ${favorites.length ? `<div class="route-scroll" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
+         ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="route-scroll" id="recent"></div>` : ""}
+       </div>
      </div>
-     <div class="routes-card">
-       <p class="sub">${t().yourRoutes}</p>
-       ${favorites.length ? `<div class="route-scroll" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
-       ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="route-scroll" id="recent"></div>` : ""}
-     </div>
+     <button class="btn suraksha-btn" id="suraksha-link">${t().surakshaLink}</button>
      <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
      <div class="line-capsules" id="lines"></div>
      <button class="back" id="station-info-link" style="margin-top:4px">${t().stationInfoLink}</button>
@@ -1603,12 +1659,30 @@ export function renderLinePicker() {
       Object.entries(t().lineLabels).forEach(([key, label]) => {
         const b = document.createElement("button");
         b.className = `line-capsule line-${key}`;
-        b.innerHTML = `${escapeHtml(label)}<span class="line-capsule-count">${LINE_STATION_COUNTS[key]} ${t().stationsCount}</span>`;
+        b.innerHTML = `<span class="line-capsule-pill">${escapeHtml(label)}</span><span class="line-capsule-count">${LINE_STATION_COUNTS[key]} ${t().stationsCount}</span>`;
         b.onclick = () => selectLine(key);
         box.appendChild(b);
       });
       document.getElementById("any-search").onclick = startAnyStationSearch;
-      document.getElementById("gps-near-me").onclick = startGpsNearMe;
+      document.getElementById("od-from").onclick = startGpsNearMe;
+      document.getElementById("od-to").onclick = startAnyStationSearch;
+      document.getElementById("home-bell").onclick = renderAlertsDetail;
+      const tabSearch = document.getElementById("tab-search");
+      const tabSaved = document.getElementById("tab-saved");
+      const searchPanel = document.getElementById("search-panel");
+      const savedPanel = document.getElementById("saved-panel");
+      tabSearch.onclick = () => {
+        tabSearch.classList.add("active");
+        tabSaved.classList.remove("active");
+        searchPanel.hidden = false;
+        savedPanel.hidden = true;
+      };
+      tabSaved.onclick = () => {
+        tabSaved.classList.add("active");
+        tabSearch.classList.remove("active");
+        savedPanel.hidden = false;
+        searchPanel.hidden = true;
+      };
       document.getElementById("suraksha-link").onclick = async () => {
         const mod = await import("./suraksha-checkin.js");
         mod.openSurakshaHome();
@@ -1634,26 +1708,28 @@ function startAnyStationSearch() {
 }
 
 function startGpsNearMe() {
-  const btn = document.getElementById("gps-near-me");
+  const btn = document.getElementById("od-from");
   if (!btn) return;
+  const sub = btn.querySelector(".od-sub");
   if (!("geolocation" in navigator)) {
-    btn.textContent = t().gpsUnavailable;
+    if (sub) sub.textContent = t().gpsUnavailable;
     return;
   }
   btn.disabled = true;
-  btn.textContent = t().gpsLocating;
+  if (sub) sub.textContent = t().gpsLocating;
   track("gps_near_me_clicked", {});
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
       const coordsByLine = await loadStationCoords();
       const nearest = findNearestStation(pos.coords.latitude, pos.coords.longitude, flattenStationCoords(coordsByLine));
-      if (!nearest) { btn.disabled = false; btn.textContent = t().gpsNearMe; return; }
+      if (!nearest) { btn.disabled = false; if (sub) sub.textContent = t().homeFromSub; return; }
       track("gps_near_me_found", { station: nearest.name, meters: Math.round(nearest.meters) });
+      lastKnownNearbyStation = nearest.name;
       renderGpsResult(nearest, { lat: pos.coords.latitude, lon: pos.coords.longitude });
     },
     (err) => {
       btn.disabled = false;
-      btn.textContent = t().gpsNearMe;
+      if (sub) sub.textContent = t().homeFromSub;
       const msg = err.code === err.PERMISSION_DENIED ? t().gpsDenied : t().gpsUnavailable;
       render(`<p class="sub">${msg}</p><button class="back" id="gps-back">${t().backWord}</button>`, () => {
         document.getElementById("gps-back").onclick = renderLinePicker;
