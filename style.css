@@ -79,6 +79,7 @@
 :root[data-theme="sunlight"] .search-card,
 :root[data-theme="sunlight"] .od-rows,
 :root[data-theme="sunlight"] .app-bell-btn,
+:root[data-theme="sunlight"] .filter-pill,
 :root[data-theme="sunlight"] .line-capsule-pill {
   border: 2px solid var(--card-border);
   box-shadow: none;
@@ -314,6 +315,31 @@
 
 .home-cta:active {
   background: #09529b;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.filter-pill {
+  flex: 0 0 auto;
+  border: 1px solid var(--card-border);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.filter-pill.active {
+  background: var(--safety-blue);
+  border-color: var(--safety-blue);
+  color: #fff;
 }
 
 /* ---------- Explore & Map by Line (horizontal-scroll pills) ---------- */

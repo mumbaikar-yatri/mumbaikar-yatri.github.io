@@ -55,6 +55,8 @@ const ALIASES = {
   "nalla sopara": "Nalasopara", "nallasopara": "Nalasopara",
   "santa cruz": "Santacruz", "mahim": "Mahim Junction",
   "bombay central": "Mumbai Central", "ccg": "Churchgate",
+  "csmt": "Chhatrapati Shivaji Maharaj Terminus", "vt": "Chhatrapati Shivaji Maharaj Terminus",
+  "victoria terminus": "Chhatrapati Shivaji Maharaj Terminus",
 };
 
 // Marathi names verified against mr.wikipedia.org's own Western line article
@@ -145,6 +147,8 @@ const UI_STRINGS = {
     doorWhich: "Which side do the doors open on?", doorLeft: "Left", doorRight: "Right", doorBoth: "Both Sides", reportDoorsFor: "Report doors",
     onlineLabel: "Online", offlineActive: "Offline mode - showing saved data",
     nextDayNote: "No more trains at/after the selected time on this date - showing the next available day's first trains instead:",
+    filterFallbackNote: (label) => `No ${label} trains found on this route right now - showing all trains instead.`,
+    filterAllLocals: "All Locals", filterFastOnly: "Fast Only ⚡", filterAcLocal: "AC Local ❄️",
     liveAlerts: "Live Alerts & Block News", allNormal: "✅ All trains running normally",
     disruptionAlert: "⚠️ Train Disruptions - tap for details", lastUpdatedLabel: "Last updated",
     refreshAlerts: "Refresh", emergencyContacts: "Emergency Contacts",
@@ -268,6 +272,8 @@ const UI_STRINGS = {
     doorWhich: "दरवाजे किस तरफ खुलते हैं?", doorLeft: "बाएँ", doorRight: "दाएँ", doorBoth: "दोनों तरफ", reportDoorsFor: "दरवाजे की जानकारी दें",
     onlineLabel: "ऑनलाइन", offlineActive: "ऑफ़लाइन मोड - सेव किया डेटा दिखा रहे हैं",
     nextDayNote: "इस तारीख पर चुने गए समय के बाद कोई ट्रेन नहीं है - इसके बजाय अगले उपलब्ध दिन की पहली ट्रेनें दिखा रहे हैं:",
+    filterFallbackNote: (label) => `इस रूट पर अभी कोई ${label} ट्रेन नहीं मिली - इसके बजाय सभी ट्रेनें दिखा रहे हैं।`,
+    filterAllLocals: "सभी लोकल", filterFastOnly: "फास्ट ओनली ⚡", filterAcLocal: "AC लोकल ❄️",
     liveAlerts: "लाइव अलर्ट और ब्लॉक समाचार", allNormal: "✅ सभी ट्रेनें सामान्य रूप से चल रही हैं",
     disruptionAlert: "⚠️ ट्रेन में रुकावट - विवरण के लिए टैप करें", lastUpdatedLabel: "आखिरी बार अपडेट किया गया",
     refreshAlerts: "रीफ्रेश करें", emergencyContacts: "आपातकालीन सेवाएँ",
@@ -391,6 +397,8 @@ const UI_STRINGS = {
     doorWhich: "दरवाजे कोणत्या बाजूला उघडतात?", doorLeft: "डावीकडे", doorRight: "उजवीकडे", doorBoth: "दोन्ही बाजूंनी", reportDoorsFor: "दरवाजाची माहिती द्या",
     onlineLabel: "ऑनलाइन", offlineActive: "ऑफलाइन मोड - सेव्ह केलेला डेटा दाखवत आहे",
     nextDayNote: "या तारखेला निवडलेल्या वेळेनंतर कोणतीही ट्रेन नाही - त्याऐवजी पुढील उपलब्ध दिवसाच्या पहिल्या ट्रेन्स दाखवत आहोत:",
+    filterFallbackNote: (label) => `या मार्गावर सध्या कोणतीही ${label} ट्रेन सापडली नाही - त्याऐवजी सर्व ट्रेन्स दाखवत आहोत.`,
+    filterAllLocals: "सर्व लोकल", filterFastOnly: "फास्ट ओन्ली ⚡", filterAcLocal: "AC लोकल ❄️",
     liveAlerts: "लाइव्ह अलर्ट आणि ब्लॉक बातम्या", allNormal: "✅ सर्व गाड्या नेहमीप्रमाणे धावत आहेत",
     disruptionAlert: "⚠️ ट्रेन अडथळा - तपशीलासाठी टॅप करा", lastUpdatedLabel: "शेवटचे अपडेट",
     refreshAlerts: "रिफ्रेश करा", emergencyContacts: "आपत्कालीन सेवा",
@@ -1248,6 +1256,21 @@ function toPlan(result) {
   };
 }
 
+// Home-screen train-type preference ("fast"/"ac"/null for all). Implemented
+// as a thin pre-filter on which trains planJourney() can even see, rather
+// than a change to the planner itself - the tested pathfinding logic in
+// earliestArrival() is completely untouched, it just runs over a smaller
+// set of trains per line.
+function trainsFilteredByType(allTrainsByLine, typeFilter) {
+  if (!typeFilter) return allTrainsByLine;
+  const wanted = typeFilter === "fast" ? "Fast" : "AC";
+  const out = {};
+  for (const [line, trains] of Object.entries(allTrainsByLine)) {
+    out[line] = trains.filter((tr) => tr.type === wanted);
+  }
+  return out;
+}
+
 function planJourney(source, destination, allTrainsByLine, after, limit = 3, baseDow) {
   if (source === destination) return [];
   const stationIndex = buildStationIndex(allTrainsByLine);
@@ -1338,6 +1361,11 @@ const state = {
   // mile cards in showResults(). { name, lat, lon, meters } - meters is the
   // straight-line distance to the station actually used for the rail leg.
   fromLandmark: null, toLandmark: null,
+  // Home-screen quick filter: null (All Locals), "fast", or "ac". Applied in
+  // showResults() as a pre-filter on candidate trains, with an automatic,
+  // honest fallback to every train if the filtered network can't reach the
+  // destination at all.
+  homeTypeFilter: null,
 };
 let whenPanelOpen = false;
 
@@ -1636,6 +1664,11 @@ export function renderLinePicker() {
              </span>
            </button>
          </div>
+         <div class="filter-pills" id="filter-pills">
+           <button class="filter-pill ${!state.homeTypeFilter ? "active" : ""}" data-filter="">${t().filterAllLocals}</button>
+           <button class="filter-pill ${state.homeTypeFilter === "fast" ? "active" : ""}" data-filter="fast">${t().filterFastOnly}</button>
+           <button class="filter-pill ${state.homeTypeFilter === "ac" ? "active" : ""}" data-filter="ac">${t().filterAcLocal}</button>
+         </div>
          <button class="home-cta" id="any-search">${t().findTrainsCta} →</button>
        </div>
        <div id="saved-panel" hidden>
@@ -1662,6 +1695,14 @@ export function renderLinePicker() {
         b.innerHTML = `<span class="line-capsule-pill">${escapeHtml(label)}</span><span class="line-capsule-count">${LINE_STATION_COUNTS[key]} ${t().stationsCount}</span>`;
         b.onclick = () => selectLine(key);
         box.appendChild(b);
+      });
+      document.querySelectorAll("#filter-pills .filter-pill").forEach((p) => {
+        p.onclick = () => {
+          state.homeTypeFilter = p.getAttribute("data-filter") || null;
+          document.querySelectorAll("#filter-pills .filter-pill").forEach((q) => q.classList.remove("active"));
+          p.classList.add("active");
+          track("home_type_filter_changed", { filter: state.homeTypeFilter });
+        };
       });
       document.getElementById("any-search").onclick = startAnyStationSearch;
       document.getElementById("od-from").onclick = startGpsNearMe;
@@ -3481,7 +3522,8 @@ async function showResults(selectedIndex = 0) {
       }
     }
   }
-  let plans = planJourney(state.from, state.to, state.allTrainsByLine, anchor.after, 3, anchor.baseDow);
+  const filteredTrains = trainsFilteredByType(state.allTrainsByLine, state.homeTypeFilter);
+  let plans = planJourney(state.from, state.to, filteredTrains, anchor.after, 3, anchor.baseDow);
   // planJourney() itself now rolls a leg over to its next-day recurrence
   // whenever every remaining run of that train on the selected date has
   // already passed (or doesn't operate that day of the week at all), so it
@@ -3492,8 +3534,22 @@ async function showResults(selectedIndex = 0) {
   // exactly the signal the next-day banner needs.
   let isNextDay = plans.length > 0 && hhmmToMinutes(plans[0].legs[0].depart) < hhmmToMinutes(anchor.after);
   if (plans.length === 0) {
-    plans = planJourney(state.from, state.to, state.allTrainsByLine, "00:00", 3, anchor.baseDow);
+    plans = planJourney(state.from, state.to, filteredTrains, "00:00", 3, anchor.baseDow);
     isNextDay = plans.length > 0;
+  }
+  // The type filter (e.g. "Fast Only") can genuinely have nothing to offer
+  // on a route that's Slow-only end to end (most of Harbour/Uran/Trans-
+  // Harbour) - rather than showing a dead end, fall back to every train and
+  // say so plainly, instead of silently ignoring the commuter's choice.
+  let typeFilterFellBack = false;
+  if (plans.length === 0 && state.homeTypeFilter) {
+    typeFilterFellBack = true;
+    plans = planJourney(state.from, state.to, state.allTrainsByLine, anchor.after, 3, anchor.baseDow);
+    isNextDay = plans.length > 0 && hhmmToMinutes(plans[0].legs[0].depart) < hhmmToMinutes(anchor.after);
+    if (plans.length === 0) {
+      plans = planJourney(state.from, state.to, state.allTrainsByLine, "00:00", 3, anchor.baseDow);
+      isNextDay = plans.length > 0;
+    }
   }
   const fares = await loadFares();
 
@@ -3620,6 +3676,7 @@ async function showResults(selectedIndex = 0) {
      ${whenBarHtml(anchor)}
      ${saved ? `<p class="sub saved-hint">${t().savedHint}</p>` : ""}
      ${isNextDay ? `<p class="sub next-day-note">${t().nextDayNote}</p>` : ""}
+     ${typeFilterFellBack ? `<p class="sub next-day-note">${t().filterFallbackNote(state.homeTypeFilter === "fast" ? t().filterFastOnly : t().filterAcLocal)}</p>` : ""}
      ${hasDestCoords ? `<button class="btn btn-primary journey-start-btn" id="journey-start">${t().startJourney}</button>
      <button class="btn ${alertActive ? "btn-primary" : ""}" id="arrival-alert-toggle">${alertActive ? t().alertStop : t().alertOnArrival}</button>
      <button class="back" id="test-alert-link" style="margin-top:-4px">${t().testAlert}</button>
