@@ -1812,9 +1812,9 @@ export function renderLinePicker() {
           track("home_type_filter_changed", { filter: state.homeTypeFilter });
         };
       });
-      document.getElementById("any-search").onclick = startAnyStationSearch;
+      document.getElementById("any-search").onclick = () => startAnyStationSearch("from");
       document.getElementById("od-from").onclick = startGpsNearMe;
-      document.getElementById("od-to").onclick = startAnyStationSearch;
+      document.getElementById("od-to").onclick = () => startAnyStationSearch("to");
       document.getElementById("home-bell").onclick = renderAlertsDetail;
       const smartInput = document.getElementById("smart-ask-input");
       smartInput.onkeydown = (e) => {
@@ -1871,11 +1871,11 @@ export function renderLinePicker() {
   );
 }
 
-function startAnyStationSearch() {
+function startAnyStationSearch(step = "from") {
   state.line = null;
   state.page = 0;
   state.query = "";
-  renderStationPicker("from", false, true);
+  renderStationPicker(step, false, true);
 }
 
 function startGpsNearMe() {
@@ -2706,11 +2706,18 @@ function selectStation(step, name, anyLine) {
   if (step === "from") {
     state.from = name;
     state.fromLandmark = null;
-    renderStationPicker("to", false, anyLine);
+    // Normally the "from" step comes first and "to" is still unset, so
+    // advance there next - but when the commuter tapped "Where are you
+    // going?" first (destination-first order), "to" is already picked
+    // and this is the last step, so go straight to results instead of
+    // looping back to ask for the destination again.
+    if (state.to) showResults();
+    else renderStationPicker("to", false, anyLine);
   } else {
     state.to = name;
     state.toLandmark = null;
-    showResults();
+    if (state.from) showResults();
+    else renderStationPicker("from", false, anyLine);
   }
 }
 
@@ -2731,11 +2738,13 @@ function commitLandmark(step, landmark, stationChoice, anyLine) {
   if (step === "from") {
     state.from = stationChoice.name;
     state.fromLandmark = point;
-    renderStationPicker("to", false, anyLine);
+    if (state.to) showResults();
+    else renderStationPicker("to", false, anyLine);
   } else {
     state.to = stationChoice.name;
     state.toLandmark = point;
-    showResults();
+    if (state.from) showResults();
+    else renderStationPicker("from", false, anyLine);
   }
 }
 
