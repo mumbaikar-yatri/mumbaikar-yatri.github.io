@@ -619,6 +619,25 @@ body.has-install-bar #app {
   gap: 8px;
   padding: 10px 0 6px;
   font-size: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+}
+
+.home-pill {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--safety-blue);
+  background: rgba(26, 95, 180, 0.1);
+  color: var(--safety-blue);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 .status-pill {

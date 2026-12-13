@@ -223,6 +223,7 @@ const UI_STRINGS = {
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     inMinutes: (mins) => (mins <= 0 ? "⏱ Departing now" : `⏱ in ${mins} min`),
     stationMap: "Station Map", backWord: "Back",
+    homeButton: "🏠 Home", exitJourneyConfirm: "Exit active journey and return to Home? Live arrival alerts will stop.",
     searchAnyStation: "Search any station (A to B)", orPickLine: "📡 Live Line Status & Route Maps",
     fareTicketInfo: "🎫 Fare & Ticket Info", networkMapLink: "🗺️ Full Network Map",
     reportCrowdDelay: "👥 Report Crowd / Delay", reportChooserTitle: "What would you like to report?",
@@ -376,6 +377,7 @@ const UI_STRINGS = {
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     inMinutes: (mins) => (mins <= 0 ? "⏱ अभी छूट रही है" : `⏱ ${mins} मिनट में`),
     stationMap: "स्टेशन मैप", backWord: "पीछे",
+    homeButton: "🏠 होम", exitJourneyConfirm: "सक्रिय जर्नी से बाहर निकलकर होम पर जाएं? लाइव अराइवल अलर्ट बंद हो जाएंगे।",
     searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "📡 लाइन स्टेटस और रूट मैप",
     fareTicketInfo: "🎫 किराया और टिकट जानकारी", networkMapLink: "🗺️ पूरा नेटवर्क मैप",
     reportCrowdDelay: "👥 भीड़ / देरी की रिपोर्ट करें", reportChooserTitle: "आप क्या रिपोर्ट करना चाहेंगे?",
@@ -529,6 +531,7 @@ const UI_STRINGS = {
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     inMinutes: (mins) => (mins <= 0 ? "⏱ आत्ताच सुटतेय" : `⏱ ${mins} मिनिटांत`),
     stationMap: "स्टेशन मॅप", backWord: "मागे",
+    homeButton: "🏠 होम", exitJourneyConfirm: "सक्रिय जर्नीमधून बाहेर पडून होमवर जायचं? लाइव्ह अरायव्हल अलर्ट बंद होतील.",
     searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "📡 लाईन स्टेटस आणि रूट नकाशे",
     fareTicketInfo: "🎫 भाडे आणि तिकीट माहिती", networkMapLink: "🗺️ संपूर्ण नेटवर्क नकाशा",
     reportCrowdDelay: "👥 गर्दी / उशीर कळवा", reportChooserTitle: "तुम्हाला काय कळवायचं आहे?",
@@ -1694,7 +1697,22 @@ function topBarHtml() {
     <span class="lang-switch">
       ${langs.map(([code, label]) => `<button data-lang="${code}" class="${state.lang === code ? "active" : ""}">${label}</button>`).join("")}
     </span>
+    <button class="home-pill" id="top-bar-home" aria-label="${t().homeButton}">${t().homeButton}</button>
   </div>`;
+}
+
+// A single shared exit point for "take me back to the Home screen from
+// wherever I am" - every inner screen still keeps its own contextual
+// back button (going back exactly one step makes sense per-screen in a
+// way a generic bar never could), but this is the one control guaranteed
+// to exist everywhere, since topBarHtml() renders on every screen that
+// doesn't opt out via {bar:false}. renderLinePicker() itself already
+// stops any live journey/arrival alert and resets the in-progress
+// search, so this only needs to gate that call behind a confirmation
+// when a journey is actively running.
+function goHome() {
+  if (liveJourney.watchId != null && !confirm(t().exitJourneyConfirm)) return;
+  renderLinePicker();
 }
 
 function wireTopBar() {
@@ -1719,6 +1737,8 @@ function wireTopBar() {
       refreshTopBar();
     };
   }
+  const homeBtn = document.getElementById("top-bar-home");
+  if (homeBtn) homeBtn.onclick = () => { track("home_button_tapped"); goHome(); };
 }
 
 // Set by render() so a bare connectivity flip can redraw just the top bar
@@ -2485,7 +2505,8 @@ async function renderLiveJourney() {
     : "";
 
   render(
-    `<h2><span class="pulse-dot pulse-dot-green"></span>🚀 ${displayName(state.from, state.lang)} &rarr; ${displayName(state.to, state.lang)}</h2>
+    `<button class="home-pill" id="journey-home" aria-label="${t().homeButton}" style="margin-bottom:8px">${t().homeButton}</button>
+     <h2><span class="pulse-dot pulse-dot-green"></span>🚀 ${displayName(state.from, state.lang)} &rarr; ${displayName(state.to, state.lang)}</h2>
      <p class="sub">${liveJourney.speedKmh != null ? t().journeySpeed(liveJourney.speedKmh.toFixed(0)) : ""} &middot; ${etaLine}</p>
      ${hudBlock}
      ${crowdSummary ? `<p class="sub">${crowdSummary}</p>` : ""}
@@ -2498,6 +2519,7 @@ async function renderLiveJourney() {
      <div class="journey-track">${rows}</div>
      <button class="btn" id="journey-stop">${t().stopJourney}</button>`,
     () => {
+      document.getElementById("journey-home").onclick = () => { track("home_button_tapped"); goHome(); };
       liveJourney.stations.forEach((s, i) => {
         document.getElementById(`journey-here-${i}`).onclick = () => {
           liveJourney.currentIndex = i;
