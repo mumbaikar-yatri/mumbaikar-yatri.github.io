@@ -113,8 +113,9 @@ const UI_STRINGS = {
     sameStation: "That's the same station twice.",
     noMore: (a, b) => `No trains found from ${a} to ${b} around the selected date/time. Try a different date or time.`,
     noScheduleData: (s) => `${s} is recognized by GPS/location search, but this app doesn't have timetable data for its line yet - so journey planning isn't available to or from it.`,
-    lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line", uran: "Uran Line" },
-    branchPanvel: "Panvel Branch", branchGoregaon: "Goregaon / Western Branch",
+    lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line", uran: "Uran Line", transharbour: "Trans-Harbour Line" },
+    branchPanvel: "Panvel Branch", branchGoregaon: "Goregaon / Western Branch", branchVashi: "Vashi Branch",
+    branchTransHarbourTrunk: "Main Line (Thane ↔ Turbhe)",
     branchCentralTrunk: "Main Line (CSMT ↔ Kalyan)", branchKasara: "Kasara Branch", branchKhopoli: "Khopoli Branch",
     stationsCount: "Stations",
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
@@ -231,8 +232,9 @@ const UI_STRINGS = {
     sameStation: "यह एक ही स्टेशन दो बार है।",
     noMore: (a, b) => `${a} से ${b} के लिए चुनी गई तारीख/समय के आसपास कोई ट्रेन नहीं मिली। कोई और तारीख या समय आज़माएं।`,
     noScheduleData: (s) => `${s} GPS/लोकेशन सर्च से पहचाना जाता है, लेकिन इस ऐप में इसकी लाइन का टाइमटेबल डेटा अभी नहीं है - इसलिए यहां से या यहां तक यात्रा योजना उपलब्ध नहीं है।`,
-    lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन", uran: "उरण लाइन" },
-    branchPanvel: "पनवेल ब्रांच", branchGoregaon: "गोरेगांव / वेस्टर्न ब्रांच",
+    lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन", uran: "उरण लाइन", transharbour: "ट्रांस-हार्बर लाइन" },
+    branchPanvel: "पनवेल ब्रांच", branchGoregaon: "गोरेगांव / वेस्टर्न ब्रांच", branchVashi: "वाशी ब्रांच",
+    branchTransHarbourTrunk: "मुख्य लाइन (ठाणे ↔ तुर्भे)",
     branchCentralTrunk: "मुख्य लाइन (CSMT ↔ कल्याण)", branchKasara: "कसारा ब्रांच", branchKhopoli: "खोपोली ब्रांच",
     stationsCount: "स्टेशन",
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
@@ -349,8 +351,9 @@ const UI_STRINGS = {
     sameStation: "हे एकच स्टेशन दोनदा आहे.",
     noMore: (a, b) => `${a} ते ${b} साठी निवडलेल्या तारीख/वेळेच्या आसपास कोणतीही ट्रेन सापडली नाही. वेगळी तारीख किंवा वेळ वापरून पहा.`,
     noScheduleData: (s) => `${s} GPS/लोकेशन सर्चने ओळखले जाते, पण या अ‍ॅपमध्ये त्याच्या लाईनचा वेळापत्रक डेटा अजून नाही - त्यामुळे तिथून किंवा तिथपर्यंत प्रवास नियोजन उपलब्ध नाही.`,
-    lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन", uran: "उरण लाईन" },
-    branchPanvel: "पनवेल ब्रांच", branchGoregaon: "गोरेगाव / वेस्टर्न ब्रांच",
+    lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन", uran: "उरण लाईन", transharbour: "ट्रान्स-हार्बर लाईन" },
+    branchPanvel: "पनवेल ब्रांच", branchGoregaon: "गोरेगाव / वेस्टर्न ब्रांच", branchVashi: "वाशी ब्रांच",
+    branchTransHarbourTrunk: "मुख्य लाईन (ठाणे ↔ तुर्भे)",
     branchCentralTrunk: "मुख्य लाईन (CSMT ↔ कल्याण)", branchKasara: "कसारा ब्रांच", branchKhopoli: "खोपोली ब्रांच",
     stationsCount: "स्टेशन्स",
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
@@ -652,13 +655,14 @@ async function loadLine(line) {
 // the Uran line) aren't mapped there and are simply absent here rather than
 // guessed, so "nearest station" just won't ever suggest them.
 //
-// The "transharbour" line is a deliberate exception to the rest of this
-// file: this app has no real timetable data for it, so it's intentionally
-// NOT in ALL_LINE_KEYS and its stations never appear in search, Station
-// Info, or the journey planner. GPS "nearest station" and the multimodal
-// landmark search are the only features that can resolve them, since they
-// only need coordinates (sourced from Wikipedia/Wikidata, cross-checked
-// against a second source per station), not a fabricated schedule.
+// A line can still have coordinates here without being in ALL_LINE_KEYS, for
+// a station this app has no real timetable data for - GPS "nearest station"
+// and the multimodal landmark search are the only features that can resolve
+// such a station, since they only need coordinates (sourced from Wikipedia/
+// Wikidata, cross-checked against a second source per station), not a
+// fabricated schedule. It then won't appear in search, Station Info, or the
+// journey planner until real timetable data backs it, the way Trans-Harbour
+// did before its GTFS-sourced schedule (data/transharbour.json) was added.
 let stationCoordsCache = null;
 export async function loadStationCoords() {
   if (stationCoordsCache) return stationCoordsCache;
@@ -808,12 +812,25 @@ const CENTRAL_KHOPOLI_BRANCH = new Set([
   "Lowjee", "Khopoli",
 ]);
 
+// Trans-Harbour forks the same way past Turbhe: a shared Thane-Turbhe trunk,
+// a short Vashi branch, and a longer Panvel-bound branch (which also covers
+// the Nerul-terminating pattern - Nerul is just an intermediate stop on the
+// Panvel branch, not a third physical branch).
+const TRANSHARBOUR_TRUNK = new Set([
+  "Thane", "Digha Gaon", "Airoli", "Rabale", "Ghansoli", "Koparkhairane", "Turbhe",
+]);
+const TRANSHARBOUR_VASHI_BRANCH = new Set(["Sanpada", "Vashi"]);
+
 function stationBranchKey(line, name) {
   if (line === "harbour") return HARBOUR_GOREGAON_BRANCH.has(name) ? "goregaon" : "panvel";
   if (line === "central") {
     if (CENTRAL_KASARA_BRANCH.has(name)) return "kasara";
     if (CENTRAL_KHOPOLI_BRANCH.has(name)) return "khopoli";
     return "trunk";
+  }
+  if (line === "transharbour") {
+    if (TRANSHARBOUR_TRUNK.has(name)) return "trunk";
+    return TRANSHARBOUR_VASHI_BRANCH.has(name) ? "vashi" : "panvel";
   }
   return null;
 }
@@ -824,6 +841,10 @@ function branchLabelFor(line, key) {
     if (key === "kasara") return t().branchKasara;
     if (key === "khopoli") return t().branchKhopoli;
     return t().branchCentralTrunk;
+  }
+  if (line === "transharbour") {
+    if (key === "trunk") return t().branchTransHarbourTrunk;
+    return key === "vashi" ? t().branchVashi : t().branchPanvel;
   }
   return null;
 }
@@ -1286,13 +1307,13 @@ function lastTrainTonight(source, destination, allTrainsByLine, baseDow) {
 
 // ---------- UI ----------
 
-const ALL_LINE_KEYS = ["western", "central", "harbour", "uran"];
+const ALL_LINE_KEYS = ["western", "central", "harbour", "uran", "transharbour"];
 let allLinesLoaded = false;
 
 // Station counts shown on the home-screen line capsules - counted from the
 // unique stops across every train in each line's own data file, not guessed.
 // Update these if a line's station data ever changes.
-const LINE_STATION_COUNTS = { western: 37, central: 51, harbour: 35, uran: 11 };
+const LINE_STATION_COUNTS = { western: 37, central: 51, harbour: 35, uran: 11, transharbour: 17 };
 
 const app = document.getElementById("app");
 const state = {
@@ -2075,13 +2096,13 @@ async function renderStationPicker(step, focusSearch, anyLine) {
   // has actually been typed - an unfiltered 23-entry landmark list would
   // otherwise crowd out the station list on first open.
   let landmarkMatches = [];
-  // A GPS/landmark-only station (e.g. Trans-Harbour's Airoli/Rabale/Ghansoli,
-  // which have coordinates but no timetable - see loadStationCoords) will
-  // never show up in this text search, since it's not in allStationsAnyLine().
-  // Typing its name anyway (because it's a real, correctly-spelled station)
-  // would otherwise land on the generic "check the spelling" message, which
-  // reads as a bug rather than the real, by-design GPS-only limitation - so
-  // check for that specific case and explain it instead.
+  // A GPS/landmark-only station (coordinates but no timetable yet - see
+  // loadStationCoords) will never show up in this text search, since it's
+  // not in allStationsAnyLine(). Typing its name anyway (because it's a
+  // real, correctly-spelled station) would otherwise land on the generic
+  // "check the spelling" message, which reads as a bug rather than the
+  // real, by-design GPS-only limitation - so check for that specific case
+  // and explain it instead.
   let gpsOnlyMatch = null;
   if (anyLine && query) {
     const [landmarks, coordsByLine] = await Promise.all([loadLandmarks(), loadStationCoords()]);
@@ -2137,7 +2158,7 @@ async function renderStationPicker(step, focusSearch, anyLine) {
       // on the unfiltered paginated browse view: a search-query result list
       // mixes branches by match relevance, where a branch label wouldn't
       // mean anything.
-      const showBranches = !query && (state.line === "harbour" || state.line === "central");
+      const showBranches = !query && (state.line === "harbour" || state.line === "central" || state.line === "transharbour");
       document.getElementById("stations").append(
         ...visible.flatMap((name, i) => {
           const nodes = [];
@@ -2543,7 +2564,7 @@ function renderCrowdFlow() {
 // asserting the top one (busy stations like Borivali spread trains across
 // several platforms with no clear majority).
 const MIN_PLATFORM_SAMPLE = 5;
-const TERMINUS_TOWARDS_CITY = { western: "Churchgate", central: "CSMT", harbour: "CSMT", uran: "CBD Belapur" };
+const TERMINUS_TOWARDS_CITY = { western: "Churchgate", central: "CSMT", harbour: "CSMT", uran: "CBD Belapur", transharbour: "Thane" };
 
 function directionLabel(line, direction) {
   return direction === "up" ? `towards ${TERMINUS_TOWARDS_CITY[line]}` : "away from the city";
@@ -2752,8 +2773,9 @@ const BRANCH_JUNCTIONS = new Set(["Kalyan"]);
 // timetable data (892 Central-line trains), and even Slow trains clear
 // this app's own "usually" confidence bar (>=60%) at PF2 down / PF4 up -
 // see stationPlatformGuide()'s threshold. That's real data, not a guess,
-// so it's stated as fact here unlike Kalyan. The Trans-Harbour line isn't
-// in this app's dataset at all, so no platform number is given for it.
+// so it's stated as fact here unlike Kalyan. The Trans-Harbour line's GTFS
+// source (data/transharbour.json) doesn't carry platform numbers at all,
+// so no platform number is given for it.
 
 // No blanket "same platform" claim here even for the Western/Harbour group,
 // which shares a corridor - this app's own crowdsourced platform guide
@@ -3401,10 +3423,10 @@ async function showResults(selectedIndex = 0) {
 
   if (plans.length === 0) {
     track("search_no_result", { from: state.from, to: state.to });
-    // A GPS/landmark-only station (e.g. Trans-Harbour, which this app has
-    // coordinates but no timetable for - see loadStationCoords) will never
-    // have a route: say so plainly instead of suggesting the user just try
-    // a different date/time, which would never help here.
+    // A GPS/landmark-only station (coordinates but no timetable - see
+    // loadStationCoords) will never have a route: say so plainly instead of
+    // suggesting the user just try a different date/time, which would
+    // never help here.
     const noDataStation = !allStationsAnyLine().includes(state.from) ? fromName : !allStationsAnyLine().includes(state.to) ? toName : null;
     render(
       `<p>${noDataStation ? t().noScheduleData(noDataStation) : t().noMore(fromName, toName)}</p>
