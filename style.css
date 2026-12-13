@@ -70,7 +70,10 @@
 :root[data-theme="sunlight"] .coach-guide,
 :root[data-theme="sunlight"] .train-hud,
 :root[data-theme="sunlight"] .remove-btn,
-:root[data-theme="sunlight"] .nav button {
+:root[data-theme="sunlight"] .nav button,
+:root[data-theme="sunlight"] .hero-card,
+:root[data-theme="sunlight"] .routes-card,
+:root[data-theme="sunlight"] .line-capsule {
   border: 2px solid var(--card-border);
   box-shadow: none;
 }
@@ -98,6 +101,57 @@
 
 .route-box.line-western, .route-box.line-central, .route-box.line-harbour, .route-box.line-uran {
   border-left: 4px solid var(--line);
+}
+
+.hero-card, .routes-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 14px 0;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-card .btn, .hero-card button {
+  margin-bottom: 0 !important;
+}
+
+.routes-card .sub:first-child {
+  margin-top: 0 !important;
+}
+
+.line-capsules {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.line-capsule {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--line-tint);
+  color: var(--line);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.line-capsule-count {
+  font-weight: 600;
+  font-size: 12px;
+  opacity: 0.85;
 }
 
 * { box-sizing: border-box; }

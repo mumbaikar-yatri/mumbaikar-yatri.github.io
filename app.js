@@ -116,6 +116,7 @@ const UI_STRINGS = {
     lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line", uran: "Uran Line" },
     branchPanvel: "Panvel Branch", branchGoregaon: "Goregaon / Western Branch",
     branchCentralTrunk: "Main Line (CSMT ↔ Kalyan)", branchKasara: "Kasara Branch", branchKhopoli: "Khopoli Branch",
+    stationsCount: "Stations",
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     stationMap: "Station Map", backWord: "Back",
     searchAnyStation: "Search any station (A to B)", orPickLine: "or pick your line:",
@@ -233,6 +234,7 @@ const UI_STRINGS = {
     lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन", uran: "उरण लाइन" },
     branchPanvel: "पनवेल ब्रांच", branchGoregaon: "गोरेगांव / वेस्टर्न ब्रांच",
     branchCentralTrunk: "मुख्य लाइन (CSMT ↔ कल्याण)", branchKasara: "कसारा ब्रांच", branchKhopoli: "खोपोली ब्रांच",
+    stationsCount: "स्टेशन",
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     stationMap: "स्टेशन मैप", backWord: "पीछे",
     searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "या अपनी लाइन चुनें:",
@@ -350,6 +352,7 @@ const UI_STRINGS = {
     lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन", uran: "उरण लाईन" },
     branchPanvel: "पनवेल ब्रांच", branchGoregaon: "गोरेगाव / वेस्टर्न ब्रांच",
     branchCentralTrunk: "मुख्य लाईन (CSMT ↔ कल्याण)", branchKasara: "कसारा ब्रांच", branchKhopoli: "खोपोली ब्रांच",
+    stationsCount: "स्टेशन्स",
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     stationMap: "स्टेशन मॅप", backWord: "मागे",
     searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "किंवा तुमची लाईन निवडा:",
@@ -1286,6 +1289,11 @@ function lastTrainTonight(source, destination, allTrainsByLine, baseDow) {
 const ALL_LINE_KEYS = ["western", "central", "harbour", "uran"];
 let allLinesLoaded = false;
 
+// Station counts shown on the home-screen line capsules - counted from the
+// unique stops across every train in each line's own data file, not guessed.
+// Update these if a line's station data ever changes.
+const LINE_STATION_COUNTS = { western: 37, central: 51, harbour: 35, uran: 11 };
+
 const app = document.getElementById("app");
 const state = {
   line: null, from: null, to: null, page: 0, trains: null, query: "", lang: "en", allTrainsByLine: {},
@@ -1549,14 +1557,18 @@ export function renderLinePicker() {
      <div id="alerts-slot" class="sub"></div>
      ${!isStandaloneApp && deferredInstallPrompt ? `<button class="install-banner" id="install-btn">📲 ${t().installApp}</button>` : ""}
      ${!isStandaloneApp && !deferredInstallPrompt && isIOSDevice() ? `<p class="sub install-hint">📲 ${t().iosInstallHint}</p>` : ""}
-     <button class="btn btn-primary" id="any-search" style="margin-bottom:8px">${t().searchAnyStation}</button>
-     <button class="btn" id="gps-near-me" style="margin-bottom:8px">${t().gpsNearMe}</button>
-     <button class="btn suraksha-btn" id="suraksha-link" style="margin-bottom:8px">${t().surakshaLink}</button>
-     <p class="sub" style="margin-top:14px">${t().yourRoutes}</p>
-     ${favorites.length ? `<div class="route-scroll" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
-     ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="route-scroll" id="recent"></div>` : ""}
+     <div class="hero-card">
+       <button class="btn btn-primary" id="any-search">${t().searchAnyStation}</button>
+       <button class="btn" id="gps-near-me">${t().gpsNearMe}</button>
+       <button class="btn suraksha-btn" id="suraksha-link">${t().surakshaLink}</button>
+     </div>
+     <div class="routes-card">
+       <p class="sub">${t().yourRoutes}</p>
+       ${favorites.length ? `<div class="route-scroll" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
+       ${recent.length ? `<p class="sub" style="margin-top:14px">${t().recentSearches}</p><div class="route-scroll" id="recent"></div>` : ""}
+     </div>
      <p class="sub" style="margin-top:14px">${t().orPickLine}</p>
-     <div class="btn-list" id="lines"></div>
+     <div class="line-capsules" id="lines"></div>
      <button class="back" id="station-info-link" style="margin-top:4px">${t().stationInfoLink}</button>
      <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
      <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
@@ -1569,8 +1581,8 @@ export function renderLinePicker() {
       const box = document.getElementById("lines");
       Object.entries(t().lineLabels).forEach(([key, label]) => {
         const b = document.createElement("button");
-        b.className = "btn";
-        b.textContent = label;
+        b.className = `line-capsule line-${key}`;
+        b.innerHTML = `${escapeHtml(label)}<span class="line-capsule-count">${LINE_STATION_COUNTS[key]} ${t().stationsCount}</span>`;
         b.onclick = () => selectLine(key);
         box.appendChild(b);
       });
