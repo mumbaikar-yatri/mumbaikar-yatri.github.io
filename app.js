@@ -2705,10 +2705,10 @@ function railOneCtaLabelHtml() {
 
 function railOneCtaHtml() {
   return `<a class="btn btn-primary railone-cta" id="railone-cta" href="${railOneLinkUrl()}" target="_blank" rel="noopener">${railOneCtaLabelHtml()}</a>
-  <p class="sub" style="margin-top:-10px">
-     <a href="${RAILONE_ANDROID_URL}" target="_blank" rel="noopener">Android</a> &middot;
-     <a href="${RAILONE_IOS_URL}" target="_blank" rel="noopener">iOS</a>
-   </p>
+  <div class="railone-store-links">
+     <a class="railone-store-btn" href="${RAILONE_ANDROID_URL}" target="_blank" rel="noopener">🤖 Android</a>
+     <a class="railone-store-btn" href="${RAILONE_IOS_URL}" target="_blank" rel="noopener">🍎 iOS</a>
+   </div>
   <p class="sub">${t().railOneNote}</p>
   <button class="back" id="railone-guide-link" style="margin-top:-6px">${t().railOneGuideLink}</button>`;
 }
@@ -3306,7 +3306,7 @@ async function showResults(selectedIndex = 0) {
 
   const pfBadge = (pf) => (pf ? ` &middot; PF ${pf}` : "");
   const arriveLine = (name, pf) => pf
-    ? `<p class="sub">${t().arrives} ${displayName(name, state.lang)}: PF ${pf}</p>` : "";
+    ? `<p class="sub">${t().arrives} ${displayName(name, state.lang)}: <span class="platform-badge">PF ${pf}</span></p>` : "";
 
   const legRows = async (leg, line) => {
     const doorMap = await fetchDoorSidesForLeg(line, leg.direction);

@@ -8,6 +8,11 @@
   --muted: #6b7a73;
   --card: #ffffff;
   --card-border: #e2e8f0;
+  /* Divider between stops inside a route-box - kept separate from
+     --card-border (which sunlight also uses for thick 2px outer borders)
+     so each theme can pick a divider shade that's actually visible
+     against its own --card without having to reuse the outer-border color. */
+  --row-divider: #eef1ef;
 
   /* Official-ish rail corridor colors, used to color-code a leg's line at a
      glance (route-box left accent, line badges) without touching the app's
@@ -25,6 +30,7 @@
     --muted: #94a3b8;
     --card: #1b2638;
     --card-border: #2c3a52;
+    --row-divider: rgba(255, 255, 255, 0.14);
     --wr-tint: #3f1d1d; --cr-tint: #1c2d4d; --hr-tint: #123a2d; --ur-tint: #402c0c;
   }
 }
@@ -37,6 +43,7 @@
    until they pick something themselves. */
 :root[data-theme="light"] {
   --bg: #f4f6f4; --text: #1a1a1a; --muted: #6b7a73; --card: #ffffff; --card-border: #e2e8f0;
+  --row-divider: #eef1ef;
   --wr-tint: #fee2e2; --cr-tint: #dbeafe; --hr-tint: #d1fae5; --ur-tint: #fef3c7;
 }
 
@@ -44,6 +51,7 @@
   /* True black, not navy - saves real battery on an OLED phone screen and
      matches what "AMOLED dark" specifically promises over a generic dark mode. */
   --bg: #000000; --text: #eef1f5; --muted: #9aa7b5; --card: #121212; --card-border: #2a2a2a;
+  --row-divider: rgba(255, 255, 255, 0.14);
   --wr-tint: #3f1d1d; --cr-tint: #1c2d4d; --hr-tint: #123a2d; --ur-tint: #402c0c;
 }
 
@@ -53,6 +61,7 @@
      shadows (shadows all but disappear in bright daylight), more
      saturated accents. */
   --bg: #ffffff; --text: #000000; --muted: #333333; --card: #ffffff; --card-border: #000000;
+  --row-divider: #000000;
   --wr-tint: #ffd0d0; --cr-tint: #cfe0ff; --hr-tint: #c8f5e0; --ur-tint: #ffe9b8;
 }
 
@@ -460,6 +469,33 @@ h2 {
   line-height: 1.35;
 }
 
+.railone-store-links {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.railone-store-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--card-border);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.railone-store-btn:active {
+  background: var(--bg);
+}
+
 .btn-primary:active {
   background: #7d1240;
 }
@@ -517,7 +553,7 @@ h2 {
   gap: 14px;
   padding: 6px 0;
   font-size: 15px;
-  border-bottom: 1px solid #eef1ef;
+  border-bottom: 1px solid var(--row-divider);
 }
 
 .route-row:last-child {
@@ -550,6 +586,18 @@ h2 {
 .door-left { background: #dcebff; color: #0b4f9c; }
 .door-right { background: #d9f3e6; color: #0f623d; }
 .door-both { background: #fde6cc; color: #8a4b00; }
+
+.platform-badge {
+  display: inline-block;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
 
 .coach-guide {
   background: var(--card);
@@ -721,7 +769,7 @@ h2 {
   align-items: center;
   gap: 10px;
   padding: 10px 0;
-  border-bottom: 1px solid #eef1ef;
+  border-bottom: 1px solid var(--row-divider);
 }
 
 .journey-row:last-child {
