@@ -112,6 +112,7 @@ const UI_STRINGS = {
     alsoComing: "Also coming up:", newSearch: "New search", searchAgain: "← Search again",
     sameStation: "That's the same station twice.",
     noMore: (a, b) => `No trains found from ${a} to ${b} around the selected date/time. Try a different date or time.`,
+    noScheduleData: (s) => `${s} is recognized by GPS/location search, but this app doesn't have timetable data for its line yet - so journey planning isn't available to or from it.`,
     lineLabels: { western: "Western Line", central: "Central Line", harbour: "Harbour Line", uran: "Uran Line" },
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
     stationMap: "Station Map", backWord: "Back",
@@ -226,6 +227,7 @@ const UI_STRINGS = {
     alsoComing: "यह भी आ रही हैं:", newSearch: "नई खोज", searchAgain: "← फिर से खोजें",
     sameStation: "यह एक ही स्टेशन दो बार है।",
     noMore: (a, b) => `${a} से ${b} के लिए चुनी गई तारीख/समय के आसपास कोई ट्रेन नहीं मिली। कोई और तारीख या समय आज़माएं।`,
+    noScheduleData: (s) => `${s} GPS/लोकेशन सर्च से पहचाना जाता है, लेकिन इस ऐप में इसकी लाइन का टाइमटेबल डेटा अभी नहीं है - इसलिए यहां से या यहां तक यात्रा योजना उपलब्ध नहीं है।`,
     lineLabels: { western: "वेस्टर्न लाइन", central: "सेंट्रल लाइन", harbour: "हार्बर लाइन", uran: "उरण लाइन" },
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
     stationMap: "स्टेशन मैप", backWord: "पीछे",
@@ -340,6 +342,7 @@ const UI_STRINGS = {
     alsoComing: "या सुद्धा येत आहेत:", newSearch: "नवीन शोध", searchAgain: "← पुन्हा शोधा",
     sameStation: "हे एकच स्टेशन दोनदा आहे.",
     noMore: (a, b) => `${a} ते ${b} साठी निवडलेल्या तारीख/वेळेच्या आसपास कोणतीही ट्रेन सापडली नाही. वेगळी तारीख किंवा वेळ वापरून पहा.`,
+    noScheduleData: (s) => `${s} GPS/लोकेशन सर्चने ओळखले जाते, पण या अ‍ॅपमध्ये त्याच्या लाईनचा वेळापत्रक डेटा अजून नाही - त्यामुळे तिथून किंवा तिथपर्यंत प्रवास नियोजन उपलब्ध नाही.`,
     lineLabels: { western: "वेस्टर्न लाईन", central: "सेंट्रल लाईन", harbour: "हार्बर लाईन", uran: "उरण लाईन" },
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
     stationMap: "स्टेशन मॅप", backWord: "मागे",
@@ -639,6 +642,14 @@ async function loadLine(line) {
 // Sourced from OpenStreetMap (ODbL) - a handful of small halts (e.g. two on
 // the Uran line) aren't mapped there and are simply absent here rather than
 // guessed, so "nearest station" just won't ever suggest them.
+//
+// The "transharbour" line is a deliberate exception to the rest of this
+// file: this app has no real timetable data for it, so it's intentionally
+// NOT in ALL_LINE_KEYS and its stations never appear in search, Station
+// Info, or the journey planner. GPS "nearest station" and the multimodal
+// landmark search are the only features that can resolve them, since they
+// only need coordinates (sourced from Wikipedia/Wikidata, cross-checked
+// against a second source per station), not a fabricated schedule.
 let stationCoordsCache = null;
 export async function loadStationCoords() {
   if (stationCoordsCache) return stationCoordsCache;
@@ -3294,8 +3305,13 @@ async function showResults(selectedIndex = 0) {
 
   if (plans.length === 0) {
     track("search_no_result", { from: state.from, to: state.to });
+    // A GPS/landmark-only station (e.g. Trans-Harbour, which this app has
+    // coordinates but no timetable for - see loadStationCoords) will never
+    // have a route: say so plainly instead of suggesting the user just try
+    // a different date/time, which would never help here.
+    const noDataStation = !allStationsAnyLine().includes(state.from) ? fromName : !allStationsAnyLine().includes(state.to) ? toName : null;
     render(
-      `<p>${t().noMore(fromName, toName)}</p>
+      `<p>${noDataStation ? t().noScheduleData(noDataStation) : t().noMore(fromName, toName)}</p>
        <button class="btn" id="restart">${t().newSearch}</button>`,
       () => { document.getElementById("restart").onclick = renderLinePicker; }
     );
