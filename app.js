@@ -2063,6 +2063,14 @@ async function renderStationPicker(step, focusSearch, anyLine) {
   // has actually been typed - an unfiltered 23-entry landmark list would
   // otherwise crowd out the station list on first open.
   let landmarkMatches = [];
+  // A GPS/landmark-only station (e.g. Trans-Harbour's Airoli/Rabale/Ghansoli,
+  // which have coordinates but no timetable - see loadStationCoords) will
+  // never show up in this text search, since it's not in allStationsAnyLine().
+  // Typing its name anyway (because it's a real, correctly-spelled station)
+  // would otherwise land on the generic "check the spelling" message, which
+  // reads as a bug rather than the real, by-design GPS-only limitation - so
+  // check for that specific case and explain it instead.
+  let gpsOnlyMatch = null;
   if (anyLine && query) {
     const [landmarks, coordsByLine] = await Promise.all([loadLandmarks(), loadStationCoords()]);
     const coordsMap = flattenStationCoords(coordsByLine);
@@ -2071,6 +2079,11 @@ async function renderStationPicker(step, focusSearch, anyLine) {
       .map((lm) => ({ ...lm, nearest: findNearestStation(lm.lat, lm.lon, coordsMap) }))
       .filter((lm) => lm.nearest)
       .slice(0, 8);
+
+    if (visible.length === 0 && landmarkMatches.length === 0) {
+      const known = new Set(stations);
+      gpsOnlyMatch = Object.keys(coordsMap).find((name) => !known.has(name) && matchesQuery(name, query)) || null;
+    }
   }
 
   const voiceAvailable = anyLine && !!SpeechRecognitionAPI;
@@ -2084,7 +2097,7 @@ async function renderStationPicker(step, focusSearch, anyLine) {
      </div>
      ${landmarkMatches.length ? `<div class="btn-list" id="landmarks"></div>` : ""}
      <div class="btn-list" id="stations"></div>
-     ${visible.length === 0 && landmarkMatches.length === 0 ? `<p class="sub">${t().noMatch}</p>` : ""}
+     ${visible.length === 0 && landmarkMatches.length === 0 ? `<p class="sub">${gpsOnlyMatch ? t().noScheduleData(displayName(gpsOnlyMatch, state.lang)) : t().noMatch}</p>` : ""}
      ${showNav ? `<div class="nav">
        <button id="prev" ${state.page === 0 ? "disabled" : ""}>${t().prev}</button>
        <span>${state.page + 1} / ${totalPages}</span>
