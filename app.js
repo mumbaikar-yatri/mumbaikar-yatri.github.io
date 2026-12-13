@@ -223,7 +223,14 @@ const UI_STRINGS = {
     modeWalk: "Walk", modeAuto: "Auto-rickshaw", modeTaxi: "Taxi (Kaali-Peeli)",
     modeBikeTaxi: "Bike taxi (Rapido)", modeAppCab: "App cab (Ola/Uber)", minutesShort: "min",
     estimatedFareNote: "Estimated fares based on distance, not a live quote - actual metered/surge fares may vary.",
+    noAutoZoneNote: "Auto-rickshaws aren't allowed in this part of South Mumbai - showing other options instead.",
     landmarkNear: (station, km) => `~${km} km from ${station}`,
+    chooseStationHeading: (landmark) => `Which station is easier from ${landmark}?`,
+    smartAskLabel: "✨ Or just ask",
+    smartAskPlaceholder: "Type or say where you want to go...",
+    smartAskChip1: "Dadar kaise jaye?",
+    smartAskChip2: "Gateway of India → Dadar",
+    smartAskChip3: "I am at Kurla",
     searchAnyPlaceholder: "Type a station or landmark, e.g. Dadar or Gateway of India",
     themeLabels: { light: "Theme: Vibrant Light", dark: "Theme: AMOLED Dark", sunlight: "Theme: Outdoor Sunlight" },
     dismiss: "Dismiss",
@@ -348,7 +355,14 @@ const UI_STRINGS = {
     modeWalk: "पैदल", modeAuto: "ऑटो-रिक्शा", modeTaxi: "टैक्सी (काली-पीली)",
     modeBikeTaxi: "बाइक टैक्सी (Rapido)", modeAppCab: "ऐप कैब (Ola/Uber)", minutesShort: "मिनट",
     estimatedFareNote: "दूरी के आधार पर अनुमानित किराया है, लाइव कोट नहीं - असली मीटर/सर्ज किराया अलग हो सकता है।",
+    noAutoZoneNote: "दक्षिण मुंबई के इस हिस्से में ऑटो-रिक्शा की अनुमति नहीं है - बाकी विकल्प दिखाए जा रहे हैं।",
     landmarkNear: (station, km) => `${station} से ~${km} किमी`,
+    chooseStationHeading: (landmark) => `${landmark} से कौन सा स्टेशन आसान है?`,
+    smartAskLabel: "✨ या बस पूछें",
+    smartAskPlaceholder: "टाइप करें या बोलें कि आप कहाँ जाना चाहते हैं...",
+    smartAskChip1: "दादर कैसे जाएं?",
+    smartAskChip2: "गेटवे ऑफ इंडिया → दादर",
+    smartAskChip3: "मैं कुर्ला में हूं",
     searchAnyPlaceholder: "स्टेशन या लैंडमार्क टाइप करें, जैसे दादर या Gateway of India",
     themeLabels: { light: "थीम: वाइब्रेंट लाइट", dark: "थीम: AMOLED डार्क", sunlight: "थीम: आउटडोर सनलाइट" },
     dismiss: "बंद करें",
@@ -473,7 +487,14 @@ const UI_STRINGS = {
     modeWalk: "चालत", modeAuto: "ऑटो-रिक्षा", modeTaxi: "टॅक्सी (काळी-पिवळी)",
     modeBikeTaxi: "बाईक टॅक्सी (Rapido)", modeAppCab: "अ‍ॅप कॅब (Ola/Uber)", minutesShort: "मिनिटे",
     estimatedFareNote: "अंतरावर आधारित अंदाजित भाडे आहे, लाइव्ह कोट नाही - प्रत्यक्ष मीटर/सर्ज भाडे वेगळे असू शकते.",
+    noAutoZoneNote: "दक्षिण मुंबईच्या या भागात ऑटो-रिक्षाला परवानगी नाही - इतर पर्याय दाखवत आहोत.",
     landmarkNear: (station, km) => `${station} पासून ~${km} किमी`,
+    chooseStationHeading: (landmark) => `${landmark} पासून कोणते स्टेशन सोपे आहे?`,
+    smartAskLabel: "✨ किंवा फक्त विचारा",
+    smartAskPlaceholder: "तुम्हाला कुठे जायचे आहे ते टाइप करा किंवा बोला...",
+    smartAskChip1: "दादरला कसे जायचे?",
+    smartAskChip2: "गेटवे ऑफ इंडिया → दादर",
+    smartAskChip3: "मी कुर्ला येथे आहे",
     searchAnyPlaceholder: "स्टेशन किंवा लँडमार्क टाइप करा, उदा. दादर किंवा Gateway of India",
     themeLabels: { light: "थीम: व्हायब्रंट लाइट", dark: "थीम: AMOLED डार्क", sunlight: "थीम: आउटडोअर सनलाइट" },
     dismiss: "बंद करा",
@@ -487,6 +508,21 @@ export function displayName(englishName, lang) {
   if (lang === "en") return englishName;
   return (STATION_NAMES[englishName] && STATION_NAMES[englishName][lang]) || englishName;
 }
+
+// Reverse of STATION_NAMES - lets a Hindi/Marathi query typed in Devanagari
+// (e.g. "दादर") resolve back to the canonical English station name used
+// everywhere else in the app's data, without a separate translation table
+// to keep in sync: it's built from the same translations already shown on
+// screen, so it can never drift from what the UI itself displays.
+const STATION_NAME_REVERSE = (() => {
+  const map = {};
+  for (const [en, byLang] of Object.entries(STATION_NAMES)) {
+    for (const translated of Object.values(byLang)) {
+      map[translated.toLowerCase()] = en;
+    }
+  }
+  return map;
+})();
 
 const trainsCache = {};
 let faresCache = null;
@@ -719,6 +755,19 @@ export function findNearestStation(lat, lon, coordsMap) {
   return best ? { name: best, meters: bestDist } : null;
 }
 
+// Several Mumbai landmarks genuinely sit between two lines (BKC between
+// Bandra and Kurla, Gateway of India between CSMT and Churchgate) - the
+// straight-line-nearest station isn't always the one with the shortest
+// real door-to-door time. Returning the top few lets the caller offer a
+// real comparison instead of silently committing to whichever is a few
+// hundred metres closer as the crow flies.
+export function findNearestStations(lat, lon, coordsMap, n = 2) {
+  return Object.entries(coordsMap)
+    .map(([name, c]) => ({ name, meters: haversineMeters(lat, lon, c.lat, c.lon) }))
+    .sort((a, b) => a.meters - b.meters)
+    .slice(0, n);
+}
+
 // ---------- Door-to-door landmarks (multimodal Pillar 2) ----------
 // A deliberately small, hand-picked seed list of well-known real Mumbai/Navi
 // Mumbai landmarks with best-effort coordinates (not the 150-entry
@@ -787,13 +836,28 @@ function appCabFareEstimate(meters) {
   return { low: Math.round(40 + km * 12), high: Math.round(60 + km * 18), minutes: Math.max(2, Math.round((km / 20) * 60)) };
 }
 
+// Auto-rickshaws are banned in Mumbai's southern "island city" (south of
+// Bandra on the Western Line, south of Sion on Central/Harbour) - a real,
+// long-standing MMR traffic rule, not a judgment call this app is making.
+// Keyed by exact station name (the station actually used for the rail leg),
+// not by raw GPS coordinates, since that's what multimodalLegHtml already
+// has on hand and it's unambiguous either way.
+const ISLAND_CITY_NO_AUTO_STATIONS = new Set([
+  "Churchgate", "Marine Lines", "Charni Road", "Grant Road", "Mumbai Central",
+  "Mahalakshmi", "Lower Parel", "Prabhadevi", "Dadar", "Matunga Road", "Matunga",
+  "Mahim Junction", "Chhatrapati Shivaji Maharaj Terminus", "Masjid", "Sandhurst Road",
+  "Byculla", "Chinchpokli", "Currey Road", "Parel", "Dockyard Road", "Reay Road",
+  "Cotton Green", "Sewri", "Wadala Road", "GTB Nagar",
+]);
+
 function multimodalLegHtml(point, stationName, kind) {
   if (!point) return "";
   const walk = walkEstimate(point.meters);
-  const auto = autoFareEstimate(point.meters);
   const taxi = taxiFareEstimate(point.meters);
   const bike = bikeTaxiFareEstimate(point.meters);
   const appcab = appCabFareEstimate(point.meters);
+  const noAuto = ISLAND_CITY_NO_AUTO_STATIONS.has(stationName);
+  const auto = noAuto ? null : autoFareEstimate(point.meters);
   const stationLabel = displayName(stationName, state.lang);
   const heading = kind === "first" ? t().firstMileHeading(point.name, stationLabel) : t().lastMileHeading(stationLabel, point.name);
   const row = (icon, label, minutes, costText) =>
@@ -801,11 +865,12 @@ function multimodalLegHtml(point, stationName, kind) {
   return `<p class="sub">${heading}</p>
      <div class="route-box">
        ${row("🚶", t().modeWalk, walk.minutes, `${walk.meters} m`)}
-       ${row("🛺", t().modeAuto, auto.minutes, `~₹${auto.fare}`)}
+       ${auto ? row("🛺", t().modeAuto, auto.minutes, `~₹${auto.fare}`) : ""}
        ${row("🚕", t().modeTaxi, taxi.minutes, `~₹${taxi.fare}`)}
        ${row("🏍️", t().modeBikeTaxi, bike.minutes, `~₹${bike.low}-${bike.high}`)}
        ${row("🚗", t().modeAppCab, appcab.minutes, `~₹${appcab.low}-${appcab.high}`)}
      </div>
+     ${noAuto ? `<p class="sub multimodal-note">${t().noAutoZoneNote}</p>` : ""}
      <p class="sub multimodal-note">${t().estimatedFareNote}</p>`;
 }
 
@@ -1366,6 +1431,10 @@ const state = {
   // honest fallback to every train if the filtered network can't reach the
   // destination at all.
   homeTypeFilter: null,
+  // Set by runSmartQuery() when a free-text "Smart Ask" query resolved a
+  // destination but not an origin - picked up by the GPS confirm screen so
+  // it can jump straight to results instead of the manual "To" picker.
+  smartAskPendingDest: null,
 };
 let whenPanelOpen = false;
 
@@ -1670,6 +1739,18 @@ export function renderLinePicker() {
            <button class="filter-pill ${state.homeTypeFilter === "ac" ? "active" : ""}" data-filter="ac">${t().filterAcLocal}</button>
          </div>
          <button class="home-cta" id="any-search">${t().findTrainsCta} →</button>
+         <div class="smart-ask">
+           <p class="smart-ask-label">${t().smartAskLabel}</p>
+           <div class="smart-ask-row">
+             <input type="text" id="smart-ask-input" class="smart-ask-input" placeholder="${t().smartAskPlaceholder}" autocomplete="off" />
+             ${SpeechRecognitionAPI ? `<button class="mic-btn" id="smart-ask-mic" type="button" aria-label="${t().voiceSearch}">🎙️</button>` : ""}
+           </div>
+           <div class="smart-ask-chips">
+             <button class="smart-ask-chip" type="button">${t().smartAskChip1}</button>
+             <button class="smart-ask-chip" type="button">${t().smartAskChip2}</button>
+             <button class="smart-ask-chip" type="button">${t().smartAskChip3}</button>
+           </div>
+         </div>
        </div>
        <div id="saved-panel" hidden>
          ${favorites.length ? `<div class="route-scroll" id="favorites"></div>` : `<p class="sub hint">${t().noFavoritesYet}</p>`}
@@ -1708,6 +1789,28 @@ export function renderLinePicker() {
       document.getElementById("od-from").onclick = startGpsNearMe;
       document.getElementById("od-to").onclick = startAnyStationSearch;
       document.getElementById("home-bell").onclick = renderAlertsDetail;
+      const smartInput = document.getElementById("smart-ask-input");
+      smartInput.onkeydown = (e) => {
+        if (e.key === "Enter" && smartInput.value.trim()) {
+          track("smart_ask_submitted", {});
+          runSmartQuery(smartInput.value);
+        }
+      };
+      document.querySelectorAll(".smart-ask-chip").forEach((chip) => {
+        chip.onclick = () => {
+          smartInput.value = chip.textContent;
+          track("smart_ask_chip_used", { chip: chip.textContent });
+          runSmartQuery(chip.textContent);
+        };
+      });
+      const smartMic = document.getElementById("smart-ask-mic");
+      if (smartMic) {
+        smartMic.onclick = () => startVoiceSearch(smartMic, (transcript) => {
+          smartInput.value = transcript;
+          track("smart_ask_submitted", { via: "voice" });
+          runSmartQuery(transcript);
+        });
+      }
       const tabSearch = document.getElementById("tab-search");
       const tabSaved = document.getElementById("tab-saved");
       const searchPanel = document.getElementById("search-panel");
@@ -1771,6 +1874,7 @@ function startGpsNearMe() {
     (err) => {
       btn.disabled = false;
       if (sub) sub.textContent = t().homeFromSub;
+      state.smartAskPendingDest = null;
       const msg = err.code === err.PERMISSION_DENIED ? t().gpsDenied : t().gpsUnavailable;
       render(`<p class="sub">${msg}</p><button class="back" id="gps-back">${t().backWord}</button>`, () => {
         document.getElementById("gps-back").onclick = renderLinePicker;
@@ -1802,10 +1906,28 @@ function renderGpsResult(nearest, gpsPoint) {
           // origin (walk/auto distance to the boarding station), not just
           // the station name - more useful than silently discarding it.
           state.fromLandmark = gpsPoint ? { name: t().gpsFoundLabel, lat: gpsPoint.lat, lon: gpsPoint.lon, meters: nearest.meters } : null;
+          if (state.smartAskPendingDest) {
+            const destRes = state.smartAskPendingDest;
+            state.smartAskPendingDest = null;
+            if (destRes.type === "landmark" && isAmbiguousLandmark(destRes.landmark.nearestOptions)) {
+              renderLandmarkStationChoice("to", destRes.landmark, true, (opt) => {
+                applySmartResult("to", { type: "landmark", landmark: { ...destRes.landmark, nearest: opt } });
+                showResults();
+              });
+              return;
+            }
+            if (applySmartResult("to", destRes)) {
+              showResults();
+              return;
+            }
+          }
           renderStationPicker("to", false, true);
         };
       }
-      document.getElementById("gps-manual").onclick = startAnyStationSearch;
+      document.getElementById("gps-manual").onclick = () => {
+        state.smartAskPendingDest = null;
+        startAnyStationSearch();
+      };
     }
   );
 }
@@ -2180,15 +2302,200 @@ function allStationsAnyLine() {
   return [...names].sort();
 }
 
+async function ensureAllLinesLoaded() {
+  if (allLinesLoaded) return;
+  await Promise.all(
+    ALL_LINE_KEYS.filter((l) => !state.allTrainsByLine[l]).map(async (l) => {
+      state.allTrainsByLine[l] = await loadLine(l);
+    })
+  );
+  allLinesLoaded = true;
+}
+
+// ---------- Smart Ask: multilingual free-text journey search ----------
+// A regex/keyword parser, NOT an LLM call: this is a static site with no
+// backend to hide an API key behind (see the file header), and a per-query
+// LLM call would add real latency and cost for phrasing a couple dozen
+// patterns across en/hi/mr already cover - including every example in this
+// feature's own spec. Unrecognised phrasing falls back to the existing
+// free-text station/landmark search instead of guessing at intent.
+const SMART_QUERY_PATTERNS = [
+  { re: /^\s*(.+?)\s+kaise\s+(?:jaye|jana|jaana|pahunchu|jana hai)\s*[?？]?\s*$/i, dest: 1 },
+  { re: /^\s*(.+?)(?:ला|ल्या)?\s+कसे\s+जायचे\s*[?？]?\s*$/, dest: 1 },
+  { re: /^\s*(.+?)\s+कैसे\s+(?:जाएं|जाये|जाऊं|पहुंचे)\s*[?？]?\s*$/, dest: 1 },
+  { re: /^\s*how\s+(?:to reach|do i (?:get|reach) to|do i reach)\s+(.+?)\??\s*$/i, dest: 1 },
+  { re: /^\s*i\s*(?:am|'m)\s+at\s+(.+?)(?:\s+and\s+(?:i\s+)?want\s+to\s+go\s+to\s+(.+?))?\??\s*$/i, origin: 1, dest: 2 },
+  { re: /^\s*मी\s+(.+?)\s+(?:येथे|मध्ये)\s+आहे\s*$/, origin: 1 },
+  { re: /^\s*मैं\s+(.+?)\s+में\s+हूं\s*$/, origin: 1 },
+  { re: /^\s*(.+?)\s+se\s+(.+?)\s*$/i, origin: 1, dest: 2 },
+  { re: /^\s*(.+?)\s+ते\s+(.+?)\s*$/, origin: 1, dest: 2 },
+  { re: /^\s*(.+?)\s+से\s+(.+?)\s*$/, origin: 1, dest: 2 },
+  { re: /^\s*(.+?)\s*(?:→|-+>|\bto\b)\s*(.+?)\s*$/i, origin: 1, dest: 2 },
+];
+
+function parseSmartQuery(text) {
+  const trimmed = (text || "").trim();
+  if (!trimmed) return null;
+  for (const pat of SMART_QUERY_PATTERNS) {
+    const m = trimmed.match(pat.re);
+    if (!m) continue;
+    const originText = pat.origin ? (m[pat.origin] || "").trim() : "";
+    const destText = pat.dest ? (m[pat.dest] || "").trim() : "";
+    if (!originText && !destText) continue;
+    return { originText: originText || null, destText: destText || null };
+  }
+  // No pattern matched - treat the whole phrase as a destination, same as
+  // typing straight into the "To" box (covers a bare station/landmark name
+  // with no connecting phrase at all).
+  return { originText: null, destText: trimmed };
+}
+
+// Resolves free text (romanized or Devanagari, a station name or a known
+// landmark) to something showResults() can use directly. Returns null when
+// nothing matches confidently, so the caller falls back to manual search
+// instead of guessing.
+async function resolveSmartLocation(text) {
+  if (!text) return null;
+  const q = text.trim();
+  if (!q) return null;
+  const lower = q.toLowerCase();
+
+  if (ALIASES[lower]) return { type: "station", name: ALIASES[lower] };
+  if (STATION_NAME_REVERSE[lower]) return { type: "station", name: STATION_NAME_REVERSE[lower] };
+
+  await ensureAllLinesLoaded();
+  const stations = allStationsAnyLine();
+  const exact = stations.find((n) => n.toLowerCase() === lower);
+  if (exact) return { type: "station", name: exact };
+
+  const [landmarks, coordsByLine] = await Promise.all([loadLandmarks(), loadStationCoords()]);
+  const landmarkHit = landmarks.find((lm) => matchesLandmarkQuery(lm, q));
+  if (landmarkHit) {
+    const coordsMap = flattenStationCoords(coordsByLine);
+    const nearestOptions = findNearestStations(landmarkHit.lat, landmarkHit.lon, coordsMap, 2);
+    if (!nearestOptions.length) return null;
+    return { type: "landmark", landmark: { ...landmarkHit, nearest: nearestOptions[0], nearestOptions } };
+  }
+
+  const partial = stations.filter((n) => matchesQuery(n, q));
+  if (partial.length === 1) return { type: "station", name: partial[0] };
+
+  return null;
+}
+
+function applySmartResult(step, res) {
+  if (res.type === "station") {
+    state[step] = res.name;
+    state[`${step}Landmark`] = null;
+    return true;
+  }
+  if (res.type === "landmark") {
+    const point = { name: res.landmark.name, lat: res.landmark.lat, lon: res.landmark.lon, meters: res.landmark.nearest.meters };
+    state[step] = res.landmark.nearest.name;
+    state[`${step}Landmark`] = point;
+    return true;
+  }
+  return false;
+}
+
+async function runSmartQuery(rawText) {
+  const parsed = parseSmartQuery(rawText);
+  if (!parsed) {
+    state.query = rawText;
+    renderStationPicker("to", true, true);
+    return;
+  }
+
+  if (!parsed.destText) {
+    if (!parsed.originText) {
+      state.query = rawText;
+      renderStationPicker("to", true, true);
+      return;
+    }
+    // Origin-only ("I am at Kurla" / "मी ... येथे आहे") - resolve it as the
+    // starting point, same as picking it directly in the "From" search,
+    // then let the commuter choose where they're going next.
+    const originOnlyRes = await resolveSmartLocation(parsed.originText);
+    if (!originOnlyRes) {
+      state.query = parsed.originText;
+      renderStationPicker("from", true, true);
+      return;
+    }
+    state.to = null;
+    state.toLandmark = null;
+    state.line = null;
+    if (originOnlyRes.type === "landmark" && isAmbiguousLandmark(originOnlyRes.landmark.nearestOptions)) {
+      renderLandmarkStationChoice("from", originOnlyRes.landmark, true, (opt) => {
+        applySmartResult("from", { type: "landmark", landmark: { ...originOnlyRes.landmark, nearest: opt, nearestOptions: [opt] } });
+        renderStationPicker("to", false, true);
+      });
+      return;
+    }
+    applySmartResult("from", originOnlyRes);
+    renderStationPicker("to", false, true);
+    return;
+  }
+
+  const destRes = await resolveSmartLocation(parsed.destText);
+  if (!destRes) {
+    state.query = parsed.destText;
+    renderStationPicker("to", true, true);
+    return;
+  }
+
+  if (!parsed.originText) {
+    // No origin stated - same as tapping "Current Location": resolve via
+    // live GPS, then land straight on this destination instead of making
+    // the commuter pick the "To" station manually afterward.
+    state.smartAskPendingDest = destRes;
+    state.line = null;
+    startGpsNearMe();
+    return;
+  }
+
+  const originRes = await resolveSmartLocation(parsed.originText);
+  if (!originRes) {
+    state.to = null;
+    state.toLandmark = null;
+    state.query = parsed.originText;
+    renderStationPicker("from", true, true);
+    return;
+  }
+
+  finishSmartJourney(originRes, destRes);
+}
+
+// Applies a resolved origin + destination, prompting for a station choice
+// first if either end is a landmark that genuinely sits between two lines
+// (e.g. "Gateway of India to Dadar" comparing CSMT vs Churchgate) - instead
+// of silently committing to whichever station happens to come out first.
+function finishSmartJourney(originRes, destRes) {
+  if (originRes.type === "landmark" && isAmbiguousLandmark(originRes.landmark.nearestOptions)) {
+    renderLandmarkStationChoice("from", originRes.landmark, true, (opt) => {
+      // nearestOptions collapsed to the chosen option alone, so the
+      // recursive call below treats this landmark as settled rather than
+      // asking the same question again.
+      finishSmartJourney({ type: "landmark", landmark: { ...originRes.landmark, nearest: opt, nearestOptions: [opt] } }, destRes);
+    });
+    return;
+  }
+  if (destRes.type === "landmark" && isAmbiguousLandmark(destRes.landmark.nearestOptions)) {
+    renderLandmarkStationChoice("to", destRes.landmark, true, (opt) => {
+      finishSmartJourney(originRes, { type: "landmark", landmark: { ...destRes.landmark, nearest: opt, nearestOptions: [opt] } });
+    });
+    return;
+  }
+  applySmartResult("from", originRes);
+  applySmartResult("to", destRes);
+  state.line = null;
+  track("smart_ask_query", { hadOrigin: true });
+  showResults();
+}
+
 async function renderStationPicker(step, focusSearch, anyLine) {
   if ((step === "to" || anyLine) && !allLinesLoaded) {
     render(`<p class="sub">Loading all lines (for cross-line routes)...</p>`);
-    await Promise.all(
-      ALL_LINE_KEYS.filter((l) => !state.allTrainsByLine[l]).map(async (l) => {
-        state.allTrainsByLine[l] = await loadLine(l);
-      })
-    );
-    allLinesLoaded = true;
+    await ensureAllLinesLoaded();
   }
 
   const stations = (step === "to" || anyLine) ? allStationsAnyLine() : orderedStations(state.line, state.trains);
@@ -2226,7 +2533,10 @@ async function renderStationPicker(step, focusSearch, anyLine) {
     const coordsMap = flattenStationCoords(coordsByLine);
     landmarkMatches = landmarks
       .filter((lm) => matchesLandmarkQuery(lm, query))
-      .map((lm) => ({ ...lm, nearest: findNearestStation(lm.lat, lm.lon, coordsMap) }))
+      .map((lm) => {
+        const nearestOptions = findNearestStations(lm.lat, lm.lon, coordsMap, 2);
+        return { ...lm, nearest: nearestOptions[0], nearestOptions };
+      })
       .filter((lm) => lm.nearest)
       .slice(0, 8);
 
@@ -2338,19 +2648,66 @@ function selectStation(step, name, anyLine) {
   }
 }
 
-function selectLandmark(step, landmark, anyLine) {
+// A second-nearest station is only a real choice worth interrupting the
+// flow for when it's not obviously the wrong one: close enough in absolute
+// terms, and not some tiny fraction of the best option's distance.
+function isAmbiguousLandmark(options) {
+  if (!options || options.length < 2) return false;
+  const [a, b] = options;
+  return a.meters > 300 && b.meters < a.meters * 1.8;
+}
+
+function commitLandmark(step, landmark, stationChoice, anyLine) {
   state.page = 0;
   state.query = "";
-  const point = { name: landmark.name, lat: landmark.lat, lon: landmark.lon, meters: landmark.nearest.meters };
-  track("multimodal_search", { landmark: landmark.name });
+  const point = { name: landmark.name, lat: landmark.lat, lon: landmark.lon, meters: stationChoice.meters };
+  track("multimodal_search", { landmark: landmark.name, station: stationChoice.name });
   if (step === "from") {
-    state.from = landmark.nearest.name;
+    state.from = stationChoice.name;
     state.fromLandmark = point;
     renderStationPicker("to", false, anyLine);
   } else {
-    state.to = landmark.nearest.name;
+    state.to = stationChoice.name;
     state.toLandmark = point;
     showResults();
+  }
+}
+
+// Shown only when a landmark genuinely sits between two lines (BKC between
+// Bandra and Kurla, Gateway of India between CSMT and Churchgate) - lets the
+// commuter pick by real first-mile time/cost instead of silently defaulting
+// to whichever station is a few hundred metres closer as the crow flies.
+// onPick(stationChoice) is called instead of a default commit so this same
+// screen can be reused from the Smart Ask flow, where the other end of the
+// journey is often already resolved and shouldn't be thrown away.
+function renderLandmarkStationChoice(step, landmark, anyLine, onPick) {
+  const options = landmark.nearestOptions;
+  render(
+    `<button class="back" id="back">&larr; ${t().appTitle}</button>
+     <h2>${t().chooseStationHeading(landmark.name)}</h2>
+     <div class="btn-list" id="station-choices"></div>`,
+    () => {
+      document.getElementById("back").onclick = () => renderStationPicker(step, true, anyLine);
+      document.getElementById("station-choices").append(
+        ...options.map((opt) => {
+          const walk = walkEstimate(opt.meters);
+          const km = (opt.meters / 1000).toFixed(1);
+          const b = document.createElement("button");
+          b.className = "btn landmark-btn";
+          b.innerHTML = `${displayName(opt.name, state.lang)}<br><span class="landmark-sub">${km} km &middot; ~${walk.minutes} ${t().minutesShort} ${t().modeWalk}</span>`;
+          b.onclick = () => onPick(opt);
+          return b;
+        })
+      );
+    }
+  );
+}
+
+function selectLandmark(step, landmark, anyLine) {
+  if (isAmbiguousLandmark(landmark.nearestOptions)) {
+    renderLandmarkStationChoice(step, landmark, anyLine, (opt) => commitLandmark(step, landmark, opt, anyLine));
+  } else {
+    commitLandmark(step, landmark, landmark.nearest, anyLine);
   }
 }
 
