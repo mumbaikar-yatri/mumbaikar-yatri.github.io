@@ -339,6 +339,15 @@
   border-top: 1px solid var(--card-border);
 }
 
+/* The destination row is the next thing a commuter needs to decide, so it
+   gets a visible blue tint + accent bar instead of matching the calm,
+   already-decided "From" row above it. */
+#od-to {
+  background: rgba(26, 95, 180, 0.1);
+  border-left: 3px solid var(--safety-blue);
+  padding-left: 11px;
+}
+
 .od-row:disabled {
   opacity: 0.7;
   cursor: default;
@@ -456,6 +465,12 @@
 
 .smart-ask-input:focus {
   outline: none;
+  border: 2px solid var(--safety-blue);
+  padding: 9px 13px;
+}
+
+.smart-ask-input:focus {
+  outline: none;
   box-shadow: 0 0 0 3px rgba(15, 98, 61, 0.15);
 }
 
@@ -463,8 +478,12 @@
   position: static;
   transform: none;
   flex: 0 0 auto;
-  background: var(--bg);
-  border: 1px solid var(--card-border);
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  border: none;
+}
+
+.smart-ask-row .mic-btn.mic-listening {
+  background: var(--maroon);
 }
 
 .smart-ask-chips {
@@ -475,9 +494,10 @@
 
 .smart-ask-chip {
   flex: 0 0 auto;
-  border: 1px dashed var(--card-border);
-  background: transparent;
-  color: var(--muted);
+  border: 1px solid rgba(26, 95, 180, 0.35);
+  background: rgba(26, 95, 180, 0.08);
+  color: var(--safety-blue);
+  font-weight: 600;
   font-size: 11px;
   padding: 6px 10px;
   border-radius: 999px;
@@ -485,7 +505,7 @@
 }
 
 .smart-ask-chip:active {
-  background: var(--bg);
+  background: rgba(26, 95, 180, 0.18);
 }
 
 /* ---------- Section heading used above the line grid / quick tools ---------- */
@@ -670,7 +690,7 @@ h2 {
   min-height: 48px;
   padding: 14px 16px;
   font-size: 16px;
-  border: 2px solid var(--green);
+  border: 2px solid var(--safety-blue);
   border-radius: 14px;
   margin-bottom: 14px;
   background: var(--card);
@@ -1081,10 +1101,10 @@ h2 {
   min-height: 48px;
   min-width: 48px;
   padding: 8px 14px;
-  border: 1px solid var(--card-border);
+  border: 1px solid var(--safety-blue);
   border-radius: 8px;
-  background: var(--card);
-  color: var(--safety-blue);
+  background: var(--safety-blue);
+  color: #fff;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   cursor: pointer;
@@ -1160,14 +1180,40 @@ h2 {
 
 .platform-badge {
   display: inline-block;
-  background: #e2e8f0;
-  color: #1e293b;
+  background: #d1fae5;
+  color: #047857;
   font-weight: 700;
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 999px;
   vertical-align: middle;
   font-variant-numeric: tabular-nums;
+}
+
+/* Schedule-derived "in X min" cue - see minutesUntilDeparture() in app.js
+   for why this is never shown for a custom date/time or next-day result. */
+.countdown-badge {
+  display: inline-block;
+  background: #d1fae5;
+  color: #047857;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+/* Amber "don't miss this" strip for a mid-journey line change. */
+.interchange-banner {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  color: #92400e;
+  background: #fffbeb;
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 10px 0 6px;
 }
 
 .coach-guide {

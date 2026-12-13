@@ -129,6 +129,7 @@ const UI_STRINGS = {
     branchCentralTrunk: "Main Line (CSMT ↔ Kalyan)", branchKasara: "Kasara Branch", branchKhopoli: "Khopoli Branch",
     stationsCount: "Stations",
     fare: "Fare", ticket: "Ticket", monthly: "Monthly", na: "n/a", arrives: "Arrives",
+    inMinutes: (mins) => (mins <= 0 ? "⏱ Departing now" : `⏱ in ${mins} min`),
     stationMap: "Station Map", backWord: "Back",
     searchAnyStation: "Search any station (A to B)", orPickLine: "📡 Live Line Status & Route Maps",
     fareTicketInfo: "🎫 Fare & Ticket Info", networkMapLink: "🗺️ Full Network Map",
@@ -276,6 +277,7 @@ const UI_STRINGS = {
     branchCentralTrunk: "मुख्य लाइन (CSMT ↔ कल्याण)", branchKasara: "कसारा ब्रांच", branchKhopoli: "खोपोली ब्रांच",
     stationsCount: "स्टेशन",
     fare: "किराया", ticket: "टिकट", monthly: "मासिक पास", na: "उपलब्ध नहीं", arrives: "पहुँचेगी",
+    inMinutes: (mins) => (mins <= 0 ? "⏱ अभी छूट रही है" : `⏱ ${mins} मिनट में`),
     stationMap: "स्टेशन मैप", backWord: "पीछे",
     searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "📡 लाइन स्टेटस और रूट मैप",
     fareTicketInfo: "🎫 किराया और टिकट जानकारी", networkMapLink: "🗺️ पूरा नेटवर्क मैप",
@@ -423,6 +425,7 @@ const UI_STRINGS = {
     branchCentralTrunk: "मुख्य लाईन (CSMT ↔ कल्याण)", branchKasara: "कसारा ब्रांच", branchKhopoli: "खोपोली ब्रांच",
     stationsCount: "स्टेशन्स",
     fare: "भाडे", ticket: "तिकीट", monthly: "मासिक पास", na: "उपलब्ध नाही", arrives: "पोहोचेल",
+    inMinutes: (mins) => (mins <= 0 ? "⏱ आत्ताच सुटतेय" : `⏱ ${mins} मिनिटांत`),
     stationMap: "स्टेशन मॅप", backWord: "मागे",
     searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "📡 लाईन स्टेटस आणि रूट नकाशे",
     fareTicketInfo: "🎫 भाडे आणि तिकीट माहिती", networkMapLink: "🗺️ संपूर्ण नेटवर्क नकाशा",
@@ -1053,6 +1056,18 @@ function nowHHMM() {
   const h = parts.find((p) => p.type === "hour").value;
   const m = parts.find((p) => p.type === "minute").value;
   return `${h}:${m}`;
+}
+
+// Minutes between "now" (IST) and a scheduled "HH:MM" - plain arithmetic on
+// the published timetable, not a live GPS/position feed, so this can drift
+// from reality exactly as much as the schedule itself can (a running-late
+// train isn't reflected) - same honesty boundary as the rest of this app's
+// schedule data. Only meaningful for a same-day "search for now" result,
+// never shown for a custom date/time or a next-day fallback (see callers).
+function minutesUntilDeparture(hhmm) {
+  const toMins = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const diff = toMins(hhmm) - toMins(nowHHMM());
+  return diff >= 0 ? diff : diff + 24 * 60;
 }
 
 // ---------- "When are you travelling" date/time selector ----------
@@ -4129,6 +4144,15 @@ async function showResults(selectedIndex = 0) {
   const pfBadge = (pf) => (pf ? ` &middot; PF ${pf}` : "");
   const arriveLine = (name, pf) => pf
     ? `<p class="sub">${t().arrives} ${displayName(name, state.lang)}: <span class="platform-badge">PF ${pf}</span></p>` : "";
+  // Only honest for "right now, today": a custom future date/time or a
+  // next-day fallback result isn't counting down from the actual present.
+  const showCountdown = !isNextDay && state.journeyDateMode !== "custom" && state.journeyTimeMode !== "custom";
+  const departureCountdownBadge = (boardTime) => {
+    if (!showCountdown || !boardTime) return "";
+    const mins = minutesUntilDeparture(boardTime);
+    if (mins > 180) return ""; // Too far out to read as an urgent "board now" cue.
+    return ` <span class="countdown-badge">${t().inMinutes(mins)}</span>`;
+  };
 
   const legRows = async (leg, line) => {
     const doorMap = await fetchDoorSidesForLeg(line, leg.direction);
@@ -4150,7 +4174,7 @@ async function showResults(selectedIndex = 0) {
   let mainBlock;
   if (best.changes === 0) {
     const leg = best.legs[0];
-    mainBlock = `<p class="sub">${lineBadgeHtml(lineNames[0])} ${t().nextTrain} (${trainTypeBadgeHtml(leg.type).trim()}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:</p>${await legHud(lineNames[0], leg)}<div class="route-box line-${lineNames[0]}">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
+    mainBlock = `<p class="sub">${lineBadgeHtml(lineNames[0])} ${t().nextTrain} (${trainTypeBadgeHtml(leg.type).trim()}, ${leg.train_id}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[0], leg)}) - ${t().fullRoute}:${departureCountdownBadge(leg.route[0] && leg.route[0][1])}</p>${await legHud(lineNames[0], leg)}<div class="route-box line-${lineNames[0]}">${await legRows(leg, lineNames[0])}</div>${arriveLine(state.to, leg.alight_platform)}`;
   } else {
     const interchanges = best.interchanges || [best.interchange];
     const waypoints = [state.from, ...interchanges, state.to];
@@ -4162,9 +4186,10 @@ async function showResults(selectedIndex = 0) {
       const legFrom = displayName(waypoints[i], state.lang);
       const legTo = displayName(waypoints[i + 1], state.lang);
       const interchangeBanner = i > 0
-        ? `<p class="sub" style="font-weight:700">🚂 ${legFrom} - ${t().interchangeSwitchTo(t().lineLabels[lineNames[i]] || changeLabel(lineNames[i]))}</p>`
+        ? `<p class="interchange-banner">🚂 ${legFrom} - ${t().interchangeSwitchTo(t().lineLabels[lineNames[i]] || changeLabel(lineNames[i]))}</p>`
         : "";
-      sections.push(`${interchangeBanner}<p class="sub">${lineBadgeHtml(lineNames[i])} ${legFrom} &rarr; ${legTo}${trainTypeBadgeHtml(leg.type)}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}</p>
+      const countdown = i === 0 ? departureCountdownBadge(leg.route[0] && leg.route[0][1]) : "";
+      sections.push(`${interchangeBanner}<p class="sub">${lineBadgeHtml(lineNames[i])} ${legFrom} &rarr; ${legTo}${trainTypeBadgeHtml(leg.type)}${pfBadge(leg.board_platform)}${await crowdBadge(leg)}${await doorBadge(lineNames[i], leg)}${countdown}</p>
       ${await legHud(lineNames[i], leg)}<div class="route-box line-${lineNames[i]}">${await legRows(leg, lineNames[i])}</div>
       ${arriveLine(waypoints[i + 1], leg.alight_platform)}`);
     }
