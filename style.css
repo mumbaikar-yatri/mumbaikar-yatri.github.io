@@ -3,6 +3,17 @@
   --maroon: #9c1850;
   --yellow: #f5c518;
   --safety-blue: #1a5fb4;
+  /* --green/--safety-blue above are also used as solid button/pill
+     backgrounds (paired with white text), where the dark brand shade reads
+     fine against --card/--bg in every theme. But several places print those
+     same brand colors as plain TEXT straight onto --card/--bg (train times,
+     the Coach Guide header, "back" links, status text) - on AMOLED Dark's
+     near-black surfaces that text drops to ~2.5:1 contrast, unreadable.
+     These two text-only variables default to the same brand shade (light/
+     Sunlight already have light surfaces, so no change there) and are
+     brightened just for dark mode below. */
+  --green-text: var(--green);
+  --blue-text: var(--safety-blue);
   --bg: #f4f6f9;
   --text: #1a1a1a;
   --muted: #6b7a73;
@@ -34,6 +45,8 @@
     --row-divider: rgba(255, 255, 255, 0.14);
     --wr-tint: #3f1d1d; --cr-tint: #1c2d4d; --hr-tint: #123a2d; --ur-tint: #402c0c;
     --th-tint: #0f3a3d;
+    --green-text: #34d399;
+    --blue-text: #60a5fa;
   }
 }
 
@@ -57,6 +70,11 @@
   --row-divider: rgba(255, 255, 255, 0.14);
   --wr-tint: #3f1d1d; --cr-tint: #1c2d4d; --hr-tint: #123a2d; --ur-tint: #402c0c;
   --th-tint: #0f3a3d;
+  /* Brighter than the brand --green/--safety-blue (kept as-is for solid
+     button backgrounds under white text) - plain text in these needs to
+     clear ~4.5:1 against near-black, which the brand shades don't. */
+  --green-text: #34d399;
+  --blue-text: #60a5fa;
 }
 
 :root[data-theme="sunlight"] {
@@ -191,7 +209,7 @@
 .app-location-pill {
   font-size: 12px;
   font-weight: 600;
-  color: var(--safety-blue);
+  color: var(--blue-text);
   white-space: nowrap;
   max-width: 110px;
   overflow: hidden;
@@ -309,7 +327,7 @@
 
 .search-tab.active {
   background: var(--card);
-  color: var(--safety-blue);
+  color: var(--blue-text);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
 }
 
@@ -496,7 +514,7 @@
   flex: 0 0 auto;
   border: 1px solid rgba(26, 95, 180, 0.35);
   background: rgba(26, 95, 180, 0.08);
-  color: var(--safety-blue);
+  color: var(--blue-text);
   font-weight: 600;
   font-size: 11px;
   padding: 6px 10px;
@@ -632,9 +650,9 @@ body.has-install-bar #app {
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--safety-blue);
+  border: 1px solid var(--blue-text);
   background: rgba(26, 95, 180, 0.1);
-  color: var(--safety-blue);
+  color: var(--blue-text);
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
@@ -689,7 +707,7 @@ body.has-install-bar #app {
 h1 {
   font-size: 22px;
   margin: 8px 0 2px;
-  color: var(--green);
+  color: var(--green-text);
 }
 
 h2 {
@@ -866,7 +884,7 @@ h2 {
 
 .saved-hint {
   margin-top: -10px;
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 600;
 }
 
@@ -876,7 +894,7 @@ h2 {
 }
 
 .all-normal {
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 600;
 }
 
@@ -1010,8 +1028,8 @@ h2 {
 .context-change-btn {
   flex: 0 0 auto;
   background: none;
-  border: 1px solid var(--safety-blue);
-  color: var(--safety-blue);
+  border: 1px solid var(--blue-text);
+  color: var(--blue-text);
   font-weight: 700;
   font-size: 12px;
   padding: 5px 12px;
@@ -1083,8 +1101,8 @@ h2 {
    afterthought buried under the primary CTA. */
 .btn-secondary {
   background: var(--card);
-  color: var(--safety-blue);
-  border: 2px solid var(--safety-blue);
+  color: var(--blue-text);
+  border: 2px solid var(--blue-text);
   font-weight: 600;
 }
 
@@ -1097,7 +1115,7 @@ h2 {
   min-height: 48px;
   background: none;
   border: none;
-  color: var(--green);
+  color: var(--green-text);
   font-size: 15px;
   padding: 10px 0 10px;
   cursor: pointer;
@@ -1181,7 +1199,7 @@ h2 {
 
 .route-row .time {
   font-variant-numeric: tabular-nums;
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 600;
   min-width: 48px;
 }
@@ -1255,7 +1273,7 @@ h2 {
 .coach-guide summary {
   cursor: pointer;
   font-weight: 700;
-  color: var(--green);
+  color: var(--green-text);
   padding: 4px 0;
   min-height: 44px;
   display: flex;
@@ -1271,9 +1289,9 @@ h2 {
 .coach-toggle-btn {
   flex: 1;
   min-height: 48px;
-  border: 2px solid var(--green);
+  border: 2px solid var(--green-text);
   background: var(--card);
-  color: var(--green);
+  color: var(--green-text);
   font-weight: 700;
   border-radius: 8px;
   cursor: pointer;
@@ -1450,7 +1468,7 @@ h2 {
 
 .journey-passed .journey-name::before {
   content: "✓ ";
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .journey-current {
@@ -1503,7 +1521,7 @@ h2 {
 .compass-note {
   font-size: 13px;
   font-weight: 600;
-  color: var(--green);
+  color: var(--green-text);
 }
 
 .type-badge {
