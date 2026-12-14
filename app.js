@@ -333,6 +333,7 @@ const UI_STRINGS = {
     estimatedFareNote: "Estimated fares based on distance, not a live quote - actual metered/surge fares may vary.",
     noAutoZoneNote: "Auto-rickshaws aren't allowed in this part of South Mumbai - showing other options instead.",
     noTaxiZoneNote: "Kaali-Peeli taxis don't operate this far outside Mumbai city - try an auto-rickshaw or app cab instead.",
+    navigateGoogleMaps: "🗺️ Navigate in Google Maps",
     landmarkNear: (station, km) => `~${km} km from ${station}`,
     chooseStationHeading: (landmark) => `Which station is easier from ${landmark}?`,
     smartAskLabel: "✨ Or just ask",
@@ -487,6 +488,7 @@ const UI_STRINGS = {
     estimatedFareNote: "दूरी के आधार पर अनुमानित किराया है, लाइव कोट नहीं - असली मीटर/सर्ज किराया अलग हो सकता है।",
     noAutoZoneNote: "दक्षिण मुंबई के इस हिस्से में ऑटो-रिक्शा की अनुमति नहीं है - बाकी विकल्प दिखाए जा रहे हैं।",
     noTaxiZoneNote: "काली-पीली टैक्सी मुंबई शहर से इतनी दूर नहीं चलती - इसके बजाय ऑटो-रिक्शा या ऐप कैब आज़माएं।",
+    navigateGoogleMaps: "🗺️ गूगल मैप्स में नेविगेट करें",
     landmarkNear: (station, km) => `${station} से ~${km} किमी`,
     chooseStationHeading: (landmark) => `${landmark} से कौन सा स्टेशन आसान है?`,
     smartAskLabel: "✨ या बस पूछें",
@@ -641,6 +643,7 @@ const UI_STRINGS = {
     estimatedFareNote: "अंतरावर आधारित अंदाजित भाडे आहे, लाइव्ह कोट नाही - प्रत्यक्ष मीटर/सर्ज भाडे वेगळे असू शकते.",
     noAutoZoneNote: "दक्षिण मुंबईच्या या भागात ऑटो-रिक्षाला परवानगी नाही - इतर पर्याय दाखवत आहोत.",
     noTaxiZoneNote: "काळी-पिवळी टॅक्सी मुंबई शहराच्या इतक्या बाहेर चालत नाही - त्याऐवजी ऑटो-रिक्षा किंवा अ‍ॅप कॅब वापरा.",
+    navigateGoogleMaps: "🗺️ गुगल मॅप्समध्ये नेव्हिगेट करा",
     landmarkNear: (station, km) => `${station} पासून ~${km} किमी`,
     chooseStationHeading: (landmark) => `${landmark} पासून कोणते स्टेशन सोपे आहे?`,
     smartAskLabel: "✨ किंवा फक्त विचारा",
@@ -1043,6 +1046,20 @@ const OUTSIDE_BMC_NO_TAXI_STATIONS = new Set([
 // walk reads as noise, not help.
 const NEAR_STATION_METERS = 400;
 
+// A free, keyless deep link into Google Maps turn-by-turn navigation (just
+// the public "dir" URL scheme - no Places/Routes API key or billing
+// involved). The station end is passed as a text query rather than
+// coordinates, since multimodalLegHtml only ever has the station's name
+// on hand here, not its lat/lon - Google's own geocoding resolves
+// "<Station> railway station, Mumbai" reliably enough for this to be a
+// real navigation aid, not an exact-path guarantee.
+function googleMapsDirUrl(point, stationName, kind) {
+  const stationQuery = `${stationName} railway station, Mumbai`;
+  const origin = kind === "first" ? `${point.lat},${point.lon}` : stationQuery;
+  const destination = kind === "first" ? stationQuery : `${point.lat},${point.lon}`;
+  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+}
+
 function multimodalLegHtml(point, stationName, kind) {
   if (!point) return "";
   if (point.meters <= NEAR_STATION_METERS) {
@@ -1070,7 +1087,8 @@ function multimodalLegHtml(point, stationName, kind) {
      </div>
      ${noAuto ? `<p class="sub multimodal-note">${t().noAutoZoneNote}</p>` : ""}
      ${noTaxi ? `<p class="sub multimodal-note">${t().noTaxiZoneNote}</p>` : ""}
-     <p class="sub multimodal-note">${t().estimatedFareNote}</p>`;
+     <p class="sub multimodal-note">${t().estimatedFareNote}</p>
+     <a class="btn navigate-maps-btn" href="${googleMapsDirUrl(point, stationName, kind)}" target="_blank" rel="noopener">${t().navigateGoogleMaps}</a>`;
 }
 
 // Harbour and Central each fork into two branches that share one trunk, so

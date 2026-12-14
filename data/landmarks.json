@@ -9,7 +9,9 @@
   { "name": "Worli Sea Face", "aliases": [], "area": "Worli", "lat": 19.0176, "lon": 72.8156 },
   { "name": "NSCI Dome", "aliases": ["NSCI Worli"], "area": "Worli", "lat": 19.0004, "lon": 72.8203 },
   { "name": "High Street Phoenix", "aliases": ["Phoenix Palladium", "Phoenix Mills"], "area": "Lower Parel", "lat": 19.0003, "lon": 72.8295 },
-  { "name": "Bandra-Kurla Complex", "aliases": ["BKC", "बीकेसी"], "area": "BKC", "lat": 19.0662, "lon": 72.8681 },
+  { "name": "Tata Memorial Hospital", "aliases": ["Tata Memorial", "Tata Memorial Centre", "टाटा मेमोरियल हॉस्पिटल", "टाटा हॉस्पिटल"], "area": "Parel", "lat": 19.0049, "lon": 72.8432 },
+  { "name": "Lilavati Hospital", "aliases": ["Lilavati Hospital and Research Centre", "लीलावती हॉस्पिटल", "लीलावती रुग्णालय"], "area": "Bandra West", "lat": 19.0510, "lon": 72.8293 },
+  { "name": "Bandra-Kurla Complex", "aliases": ["BKC", "बीकेसी", "Regional Passport Office", "Passport Office", "Videsh Bhavan", "पासपोर्ट ऑफिस", "पासपोर्ट कार्यालय"], "area": "BKC", "lat": 19.0662, "lon": 72.8681 },
   { "name": "Mumbai University, Kalina Campus", "aliases": ["Mumbai University", "Kalina Campus"], "area": "Kalina", "lat": 19.0728, "lon": 72.8449 },
   { "name": "Indian Institute of Technology Bombay", "aliases": ["IIT Bombay", "IIT Powai"], "area": "Powai", "lat": 19.1334, "lon": 72.9133 },
   { "name": "Juhu Beach", "aliases": ["जुहू बीच", "जुहू चौपाटी"], "area": "Juhu", "lat": 19.0883, "lon": 72.8264 },
@@ -25,6 +27,7 @@
   { "name": "Essel World", "aliases": [], "area": "Gorai", "lat": 19.2103, "lon": 72.8172 },
   { "name": "Global Vipassana Pagoda", "aliases": ["Vipassana Pagoda"], "area": "Gorai", "lat": 19.2110, "lon": 72.7975 },
   { "name": "DY Patil Stadium", "aliases": [], "area": "Nerul", "lat": 19.0330, "lon": 73.0297 },
+  { "name": "Apollo Hospital, CBD Belapur", "aliases": ["Apollo Hospital Belapur", "Apollo Belapur", "अपोलो हॉस्पिटल बेलापूर", "अपोलो हॉस्पिटल सीबीडी बेलापूर"], "area": "CBD Belapur", "lat": 19.0169, "lon": 73.0394 },
   { "name": "Inorbit Mall Vashi", "aliases": ["Inorbit Vashi"], "area": "Vashi", "lat": 19.0759, "lon": 72.9986 },
   { "name": "CIDCO Exhibition Centre", "aliases": ["CIDCO Exhibition Centre Vashi"], "area": "Vashi", "lat": 19.0398, "lon": 73.0169 }
 ]

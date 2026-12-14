@@ -1158,6 +1158,15 @@ h2 {
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
+.navigate-maps-btn {
+  background: var(--safety-blue);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  margin-bottom: 16px;
+}
+
 .route-row {
   display: flex;
   gap: 14px;
