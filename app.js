@@ -327,6 +327,8 @@ const UI_STRINGS = {
     whenChange: "🕐 Change", whenCustomTime: "Custom time",
     firstMileHeading: (origin, station, km) => `🚶 First mile: ${origin} &rarr; ${station} (${km} km)`,
     lastMileHeading: (station, dest, km) => `🏁 Last mile: ${station} &rarr; ${dest} (${km} km)`,
+    directRouteHeading: (from, to) => `📍 Direct Local Route: ${from} &rarr; ${to}`,
+    directRouteNote: (station, km) => `No local train needed - both points are near ${station} Station (${km} km apart).`,
     modeWalk: "Walk", modeAuto: "Auto-rickshaw", modeTaxi: "Taxi (Kaali-Peeli)",
     modeBikeTaxi: "Bike taxi (Rapido)", modeAppCab: "App cab (Ola/Uber)", minutesShort: "min",
     estimatedFareNote: "Estimated fares based on distance, not a live quote - actual metered/surge fares may vary.",
@@ -483,6 +485,8 @@ const UI_STRINGS = {
     whenChange: "🕐 बदलें", whenCustomTime: "अपना समय चुनें",
     firstMileHeading: (origin, station, km) => `🚶 पहला चरण: ${origin} &rarr; ${station} (${km} किमी)`,
     lastMileHeading: (station, dest, km) => `🏁 आखिरी चरण: ${station} &rarr; ${dest} (${km} किमी)`,
+    directRouteHeading: (from, to) => `📍 सीधा लोकल रूट: ${from} &rarr; ${to}`,
+    directRouteNote: (station, km) => `लोकल ट्रेन की ज़रूरत नहीं - दोनों जगहें ${station} स्टेशन के पास हैं (${km} किमी अलग)।`,
     modeWalk: "पैदल", modeAuto: "ऑटो-रिक्शा", modeTaxi: "टैक्सी (काली-पीली)",
     modeBikeTaxi: "बाइक टैक्सी (Rapido)", modeAppCab: "ऐप कैब (Ola/Uber)", minutesShort: "मिनट",
     estimatedFareNote: "दूरी के आधार पर अनुमानित किराया है, लाइव कोट नहीं - असली मीटर/सर्ज किराया अलग हो सकता है।",
@@ -639,6 +643,8 @@ const UI_STRINGS = {
     whenChange: "🕐 बदला", whenCustomTime: "स्वतःची वेळ निवडा",
     firstMileHeading: (origin, station, km) => `🚶 पहिला टप्पा: ${origin} &rarr; ${station} (${km} किमी)`,
     lastMileHeading: (station, dest, km) => `🏁 शेवटचा टप्पा: ${station} &rarr; ${dest} (${km} किमी)`,
+    directRouteHeading: (from, to) => `📍 थेट लोकल मार्ग: ${from} &rarr; ${to}`,
+    directRouteNote: (station, km) => `लोकल ट्रेनची गरज नाही - दोन्ही ठिकाणं ${station} स्टेशनजवळ आहेत (${km} किमी अंतर).`,
     modeWalk: "चालत", modeAuto: "ऑटो-रिक्षा", modeTaxi: "टॅक्सी (काळी-पिवळी)",
     modeBikeTaxi: "बाईक टॅक्सी (Rapido)", modeAppCab: "अ‍ॅप कॅब (Ola/Uber)", minutesShort: "मिनिटे",
     estimatedFareNote: "अंतरावर आधारित अंदाजित भाडे आहे, लाइव्ह कोट नाही - प्रत्यक्ष मीटर/सर्ज भाडे वेगळे असू शकते.",
@@ -1120,6 +1126,47 @@ function multimodalLegHtml(point, stationName, kind) {
      ${noTaxi ? `<p class="sub multimodal-note">${t().noTaxiZoneNote}</p>` : ""}
      <p class="sub multimodal-note">${t().estimatedFareNote}</p>
      <a class="btn navigate-maps-btn" href="${googleMapsDirUrl(point, stationName, kind)}" target="_blank" rel="noopener">${t().navigateGoogleMaps}</a>`;
+}
+
+// When origin and destination both resolve to the same nearest station but
+// are genuinely far apart on the ground (e.g. a GPS fix near Targhar and a
+// landmark search for "Navi Mumbai Airport" that also lands on Targhar) - a
+// rail leg would be pointless, since both ends require their own walk/ride
+// to or from that one station anyway. Skips straight to a point-to-point
+// road estimate instead of running the usual first-mile/train/last-mile
+// flow through a station neither point is actually close to the other via.
+const DIRECT_ROUTE_MIN_METERS = 250;
+
+function directRouteHtml(fromPoint, toPoint, stationName, meters) {
+  const fromLabel = fromPoint ? fromPoint.name : displayName(stationName, state.lang);
+  const toLabel = toPoint ? toPoint.name : displayName(stationName, state.lang);
+  const walk = walkEstimate(meters);
+  const taxi = taxiFareEstimate(meters);
+  const bike = bikeTaxiFareEstimate(meters);
+  const appcab = appCabFareEstimate(meters);
+  const noAuto = ISLAND_CITY_NO_AUTO_STATIONS.has(stationName);
+  const auto = noAuto ? null : autoFareEstimate(meters);
+  const noTaxi = OUTSIDE_BMC_NO_TAXI_STATIONS.has(stationName);
+  const km = (meters / 1000).toFixed(2);
+  const row = (icon, label, minutes, costText) =>
+    `<div class="route-row"><span>${icon} ${label}</span><span>${minutes} ${t().minutesShort} &middot; ${costText}</span></div>`;
+  const originTxt = fromPoint ? `${fromPoint.lat},${fromPoint.lon}` : `${stationName} railway station, Mumbai`;
+  const destTxt = toPoint ? `${toPoint.lat},${toPoint.lon}` : `${stationName} railway station, Mumbai`;
+  const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(originTxt)}&destination=${encodeURIComponent(destTxt)}&travelmode=driving`;
+  return `<h2>${t().directRouteHeading(fromLabel, toLabel)}</h2>
+     <p class="sub">${t().directRouteNote(displayName(stationName, state.lang), km)}</p>
+     <div class="route-box">
+       ${row("🚶", t().modeWalk, walk.minutes, `${walk.meters} m`)}
+       ${auto ? row("🛺", t().modeAuto, auto.minutes, `~₹${auto.fare}`) : ""}
+       ${noTaxi ? "" : row("🚕", t().modeTaxi, taxi.minutes, `~₹${taxi.fare}`)}
+       ${row("🏍️", t().modeBikeTaxi, bike.minutes, `~₹${bike.low}-${bike.high}`)}
+       ${row("🚗", t().modeAppCab, appcab.minutes, `~₹${appcab.low}-${appcab.high}`)}
+     </div>
+     ${noAuto ? `<p class="sub multimodal-note">${t().noAutoZoneNote}</p>` : ""}
+     ${noTaxi ? `<p class="sub multimodal-note">${t().noTaxiZoneNote}</p>` : ""}
+     <p class="sub multimodal-note">${t().estimatedFareNote}</p>
+     <a class="btn navigate-maps-btn" href="${mapsUrl}" target="_blank" rel="noopener">${t().navigateGoogleMaps}</a>
+     <button class="btn" id="restart">${t().newSearch}</button>`;
 }
 
 // Harbour and Central each fork into two branches that share one trunk, so
@@ -4324,6 +4371,14 @@ async function showResults(selectedIndex = 0) {
   const toName = displayName(state.to, state.lang);
 
   if (state.from === state.to) {
+    const a = state.fromLandmark, b = state.toLandmark;
+    const meters = a && b ? haversineMeters(a.lat, a.lon, b.lat, b.lon) : (a ? a.meters : (b ? b.meters : 0));
+    if ((a || b) && meters > DIRECT_ROUTE_MIN_METERS) {
+      render(directRouteHtml(a, b, state.from, meters), () => {
+        document.getElementById("restart").onclick = renderLinePicker;
+      });
+      return;
+    }
     render(
       `<p>${t().sameStation}</p>
        <button class="btn" id="restart">${t().newSearch}</button>`,

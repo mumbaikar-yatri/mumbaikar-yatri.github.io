@@ -32,5 +32,6 @@
   { "name": "Millennium Business Park, Mahape", "aliases": ["Millennium Business Park", "MBP Mahape", "मिलेनियम बिझनेस पार्क"], "area": "Mahape", "lat": 19.1090, "lon": 73.0195 },
   { "name": "Inorbit Mall Vashi", "aliases": ["Inorbit Vashi"], "area": "Vashi", "lat": 19.0759, "lon": 72.9986 },
   { "name": "CIDCO Exhibition Centre", "aliases": ["CIDCO Exhibition Centre Vashi"], "area": "Vashi", "lat": 19.0398, "lon": 73.0169 },
-  { "name": "SEEPZ", "aliases": ["SEEPZ SEZ", "Seepz Gate", "सीप्झ़", "सीपझ"], "area": "Andheri East", "lat": 19.1254, "lon": 72.8752 }
+  { "name": "SEEPZ", "aliases": ["SEEPZ SEZ", "Seepz Gate", "सीप्झ़", "सीपझ"], "area": "Andheri East", "lat": 19.1254, "lon": 72.8752 },
+  { "name": "Navi Mumbai International Airport", "aliases": ["NMIA", "Navi Mumbai Airport", "नवी मुंबई विमानतळ", "नवी मुंबई एअरपोर्ट"], "area": "Targhar, Navi Mumbai", "lat": 18.9914, "lon": 73.0657 }
 ]
