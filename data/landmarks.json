@@ -11,6 +11,7 @@
   { "name": "High Street Phoenix", "aliases": ["Phoenix Palladium", "Phoenix Mills"], "area": "Lower Parel", "lat": 19.0003, "lon": 72.8295 },
   { "name": "Tata Memorial Hospital", "aliases": ["Tata Memorial", "Tata Memorial Centre", "टाटा मेमोरियल हॉस्पिटल", "टाटा हॉस्पिटल"], "area": "Parel", "lat": 19.0049, "lon": 72.8432 },
   { "name": "Lilavati Hospital", "aliases": ["Lilavati Hospital and Research Centre", "लीलावती हॉस्पिटल", "लीलावती रुग्णालय"], "area": "Bandra West", "lat": 19.0510, "lon": 72.8293 },
+  { "name": "Kokilaben Dhirubhai Ambani Hospital", "aliases": ["Kokilaben Hospital", "Kokilaben", "कोकिलाबेन हॉस्पिटल", "कोकिलाबेन अंबानी हॉस्पिटल"], "area": "Andheri West", "lat": 19.1313, "lon": 72.8247 },
   { "name": "Bandra-Kurla Complex", "aliases": ["BKC", "बीकेसी", "Regional Passport Office", "Passport Office", "Videsh Bhavan", "पासपोर्ट ऑफिस", "पासपोर्ट कार्यालय"], "area": "BKC", "lat": 19.0662, "lon": 72.8681 },
   { "name": "Mumbai University, Kalina Campus", "aliases": ["Mumbai University", "Kalina Campus"], "area": "Kalina", "lat": 19.0728, "lon": 72.8449 },
   { "name": "Indian Institute of Technology Bombay", "aliases": ["IIT Bombay", "IIT Powai"], "area": "Powai", "lat": 19.1334, "lon": 72.9133 },
@@ -28,6 +29,7 @@
   { "name": "Global Vipassana Pagoda", "aliases": ["Vipassana Pagoda"], "area": "Gorai", "lat": 19.2110, "lon": 72.7975 },
   { "name": "DY Patil Stadium", "aliases": [], "area": "Nerul", "lat": 19.0330, "lon": 73.0297 },
   { "name": "Apollo Hospital, CBD Belapur", "aliases": ["Apollo Hospital Belapur", "Apollo Belapur", "अपोलो हॉस्पिटल बेलापूर", "अपोलो हॉस्पिटल सीबीडी बेलापूर"], "area": "CBD Belapur", "lat": 19.0169, "lon": 73.0394 },
+  { "name": "Millennium Business Park, Mahape", "aliases": ["Millennium Business Park", "MBP Mahape", "मिलेनियम बिझनेस पार्क"], "area": "Mahape", "lat": 19.1090, "lon": 73.0195 },
   { "name": "Inorbit Mall Vashi", "aliases": ["Inorbit Vashi"], "area": "Vashi", "lat": 19.0759, "lon": 72.9986 },
   { "name": "CIDCO Exhibition Centre", "aliases": ["CIDCO Exhibition Centre Vashi"], "area": "Vashi", "lat": 19.0398, "lon": 73.0169 }
 ]

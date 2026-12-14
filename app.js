@@ -315,7 +315,6 @@ const UI_STRINGS = {
     deboardPfAt: (pf) => `Deboard PF ${pf}.`,
     boardPfAt: (pf) => `Board PF ${pf}.`,
     thaneTransHarbourPf: "Trans-Harbour trains usually use PF 9/10, at the far east end of the station.",
-    testAlert: "🔔 Test Alert",
     notificationApproaching: (station) => `Approaching ${station}! Prepare to deboard.`,
     exitPressAgain: "Press back again to exit",
     qrScanButton: "📷 Scan ATVM QR code",
@@ -335,6 +334,8 @@ const UI_STRINGS = {
     noTaxiZoneNote: "Kaali-Peeli taxis don't operate this far outside Mumbai city - try an auto-rickshaw or app cab instead.",
     navigateGoogleMaps: "🗺️ Navigate in Google Maps",
     landmarkNear: (station, km) => `~${km} km from ${station}`,
+    osmResultsNote: "🌍 Also found via OpenStreetMap:",
+    osmSearching: "🌍 Searching OpenStreetMap for more results...",
     chooseStationHeading: (landmark) => `Which station is easier from ${landmark}?`,
     smartAskLabel: "✨ Or just ask",
     smartAskPlaceholder: "Type or say where you want to go...",
@@ -470,7 +471,6 @@ const UI_STRINGS = {
     deboardPfAt: (pf) => `PF ${pf} पर उतरें।`,
     boardPfAt: (pf) => `PF ${pf} पर चढ़ें।`,
     thaneTransHarbourPf: "ट्रांस-हार्बर ट्रेनें आमतौर पर PF 9/10 इस्तेमाल करती हैं, जो स्टेशन के पूर्वी छोर पर है।",
-    testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} आने वाला है! उतरने की तैयारी करें।`,
     exitPressAgain: "बाहर जाने के लिए फिर से बैक दबाएं",
     qrScanButton: "📷 ATVM QR कोड स्कैन करें",
@@ -490,6 +490,8 @@ const UI_STRINGS = {
     noTaxiZoneNote: "काली-पीली टैक्सी मुंबई शहर से इतनी दूर नहीं चलती - इसके बजाय ऑटो-रिक्शा या ऐप कैब आज़माएं।",
     navigateGoogleMaps: "🗺️ गूगल मैप्स में नेविगेट करें",
     landmarkNear: (station, km) => `${station} से ~${km} किमी`,
+    osmResultsNote: "🌍 OpenStreetMap से भी मिला:",
+    osmSearching: "🌍 OpenStreetMap पर और नतीजे खोज रहे हैं...",
     chooseStationHeading: (landmark) => `${landmark} से कौन सा स्टेशन आसान है?`,
     smartAskLabel: "✨ या बस पूछें",
     smartAskPlaceholder: "टाइप करें या बोलें कि आप कहाँ जाना चाहते हैं...",
@@ -625,7 +627,6 @@ const UI_STRINGS = {
     deboardPfAt: (pf) => `PF ${pf} वर उतरा.`,
     boardPfAt: (pf) => `PF ${pf} वर चढा.`,
     thaneTransHarbourPf: "ट्रान्स-हार्बर गाड्या सहसा PF 9/10 वापरतात, जे स्टेशनच्या पूर्व टोकाला आहे.",
-    testAlert: "🔔 टेस्ट अलर्ट",
     notificationApproaching: (station) => `${station} जवळ येत आहे! उतरण्याची तयारी करा.`,
     exitPressAgain: "बाहेर पडण्यासाठी पुन्हा बॅक दाबा",
     qrScanButton: "📷 ATVM QR कोड स्कॅन करा",
@@ -645,6 +646,8 @@ const UI_STRINGS = {
     noTaxiZoneNote: "काळी-पिवळी टॅक्सी मुंबई शहराच्या इतक्या बाहेर चालत नाही - त्याऐवजी ऑटो-रिक्षा किंवा अ‍ॅप कॅब वापरा.",
     navigateGoogleMaps: "🗺️ गुगल मॅप्समध्ये नेव्हिगेट करा",
     landmarkNear: (station, km) => `${station} पासून ~${km} किमी`,
+    osmResultsNote: "🌍 OpenStreetMap वरही सापडले:",
+    osmSearching: "🌍 OpenStreetMap वर आणखी निकाल शोधत आहोत...",
     chooseStationHeading: (landmark) => `${landmark} पासून कोणते स्टेशन सोपे आहे?`,
     smartAskLabel: "✨ किंवा फक्त विचारा",
     smartAskPlaceholder: "तुम्हाला कुठे जायचे आहे ते टाइप करा किंवा बोला...",
@@ -949,6 +952,34 @@ function matchesLandmarkQuery(landmark, query) {
   if (!q) return false;
   if (landmark.name.toLowerCase().includes(q)) return true;
   return (landmark.aliases || []).some((a) => a.toLowerCase().includes(q));
+}
+
+// ---------- Free keyless geocoding fallback (OpenStreetMap via Photon) ----------
+// Anything not in data/landmarks.json falls through to this: a free, keyless
+// lookup against Photon's public instance, bounded to the Mumbai Metropolitan
+// Region so a same-named place elsewhere in India doesn't win. This is the
+// one geocoding path this app has - there's no Google Places/Routes key to
+// fall back to instead (see the "Intentionally not done" note on Google Maps
+// integration), so a miss here just means no match, the same as any other
+// unrecognised search today.
+const GEOCODE_DEBOUNCE_MS = 400;
+const MMR_BBOX = "72.75,18.85,73.25,19.45";
+let geocodeDebounceTimer = null;
+let geocodeState = { query: null, loading: false, matches: [] };
+
+async function geocodeViaPhoton(query) {
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&bbox=${MMR_BBOX}&limit=5`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Photon ${res.status}`);
+  const data = await res.json();
+  return (data.features || [])
+    .filter((f) => f.geometry && Array.isArray(f.geometry.coordinates))
+    .map((f) => {
+      const [lon, lat] = f.geometry.coordinates;
+      const props = f.properties || {};
+      const area = props.district || props.suburb || props.city || props.state || "";
+      return { name: props.name || query, area, lat, lon, aliases: [] };
+    });
 }
 
 // First/last-mile mode estimates for the distance between a landmark/GPS
@@ -2355,17 +2386,6 @@ async function startArrivalAlert(station, resumeIndex) {
   return true;
 }
 
-// One-shot preview for a commuter to check beep/vibration/notification work
-// on their device before trusting the real GPS-triggered version - doesn't
-// start a geolocation watch at all, so dismissing it is a plain stopArrivalAlert().
-function testArrivalAlert(station, resumeIndex) {
-  stopArrivalAlert();
-  arrivalAlert.station = station;
-  arrivalAlert.resumeIndex = resumeIndex;
-  track("arrival_alert_test", { station });
-  triggerArrivalAlert();
-}
-
 // ---------- Live Journey mode ----------
 // Marks stations "passed" by nearest-GPS-fix among just this route's own stops
 // (never the full ~130-station list) so a fix taken near a parallel line's
@@ -2924,6 +2944,47 @@ async function renderStationPicker(step, focusSearch, anyLine) {
     }
   }
 
+  // Free keyless geocoding fallback (OpenStreetMap via Photon) for a query
+  // that matched neither a known station nor the hand-picked landmarks.json
+  // cache - e.g. a specific address or a smaller place this app has never
+  // heard of. Only tried as a last resort (nothing local matched already),
+  // and debounced, since this hits a shared public API, not something this
+  // app controls or can guarantee uptime/rate-limits for.
+  let osmMatches = [];
+  let osmLoading = false;
+  if (anyLine && query && visible.length === 0 && landmarkMatches.length === 0 && !gpsOnlyMatch && cleanedQuery.trim().length >= 3) {
+    if (geocodeState.query === cleanedQuery) {
+      osmMatches = geocodeState.matches;
+      osmLoading = geocodeState.loading;
+    } else {
+      osmLoading = true;
+      geocodeState = { query: cleanedQuery, loading: true, matches: [] };
+      clearTimeout(geocodeDebounceTimer);
+      geocodeDebounceTimer = setTimeout(async () => {
+        const coordsByLine = await loadStationCoords();
+        const coordsMap = flattenStationCoords(coordsByLine);
+        let matches = [];
+        try {
+          matches = (await geocodeViaPhoton(cleanedQuery))
+            .map((lm) => {
+              const nearestOptions = findNearestStations(lm.lat, lm.lon, coordsMap, 2);
+              return { ...lm, nearest: nearestOptions[0], nearestOptions };
+            })
+            .filter((lm) => lm.nearest)
+            .slice(0, 5);
+        } catch (e) {
+          matches = [];
+        }
+        geocodeState = { query: cleanedQuery, loading: false, matches };
+        // Only re-render if the commuter hasn't since changed or left the
+        // search box - this fetch can easily outlive a few more keystrokes.
+        if (cleanQueryText(state.query || "") === cleanedQuery) {
+          renderStationPicker(step, false, anyLine);
+        }
+      }, GEOCODE_DEBOUNCE_MS);
+    }
+  }
+
   const voiceAvailable = anyLine && !!SpeechRecognitionAPI;
   render(
     `<button class="back" id="back">&larr; ${backLabel}</button>
@@ -2940,7 +3001,9 @@ async function renderStationPicker(step, focusSearch, anyLine) {
      ${(visible.length || landmarkMatches.length) && cleanedQuery && cleanedQuery.toLowerCase() !== query.trim().toLowerCase() ? `<p class="sub">${t().interpretedQueryNote(cleanedQuery)}</p>` : ""}
      ${landmarkMatches.length ? `<div class="btn-list" id="landmarks"></div>` : ""}
      <div class="btn-list" id="stations"></div>
-     ${visible.length === 0 && landmarkMatches.length === 0 ? `<p class="sub">${gpsOnlyMatch ? t().noScheduleData(displayName(gpsOnlyMatch, state.lang)) : t().noMatch}</p>` : ""}
+     ${osmMatches.length ? `<p class="sub">${t().osmResultsNote}</p><div class="btn-list" id="osm-landmarks"></div>` : ""}
+     ${osmLoading ? `<p class="sub">${t().osmSearching}</p>` : ""}
+     ${visible.length === 0 && landmarkMatches.length === 0 && osmMatches.length === 0 && !osmLoading ? `<p class="sub">${gpsOnlyMatch ? t().noScheduleData(displayName(gpsOnlyMatch, state.lang)) : t().noMatch}</p>` : ""}
      ${showNav ? `<div class="nav">
        <button id="prev" ${state.page === 0 ? "disabled" : ""}>${t().prev}</button>
        <span class="nav-page-pill">${state.page + 1} / ${totalPages}</span>
@@ -2957,6 +3020,19 @@ async function renderStationPicker(step, focusSearch, anyLine) {
             b.className = "btn landmark-btn";
             const km = (lm.nearest.meters / 1000).toFixed(1);
             b.innerHTML = `📍 ${escapeHtml(lm.name)}<br><span class="landmark-sub">${t().landmarkNear(displayName(lm.nearest.name, state.lang), km)}</span>`;
+            b.onclick = () => selectLandmark(step, lm, anyLine);
+            return b;
+          })
+        );
+      }
+      if (osmMatches.length) {
+        document.getElementById("osm-landmarks").append(
+          ...osmMatches.map((lm) => {
+            const b = document.createElement("button");
+            b.className = "btn landmark-btn";
+            const km = (lm.nearest.meters / 1000).toFixed(1);
+            const sub = [lm.area, t().landmarkNear(displayName(lm.nearest.name, state.lang), km)].filter(Boolean).join(" · ");
+            b.innerHTML = `🌍 ${escapeHtml(lm.name)}<br><span class="landmark-sub">${sub}</span>`;
             b.onclick = () => selectLandmark(step, lm, anyLine);
             return b;
           })
@@ -4427,7 +4503,7 @@ async function showResults(selectedIndex = 0) {
   const alertsBlock = reportAlertsHtml(alerts, state.lang);
 
   const doorButtonsHtml = best.legs
-    .map((leg, i) => `<button class="back" id="door-link-${i + 1}" style="margin-top:4px">${t().reportDoorsFor}: ${displayName(leg.route[0][0], state.lang)}</button>`)
+    .map((leg, i) => `<button class="quick-tool" id="door-link-${i + 1}">${t().reportDoorsFor}: ${displayName(leg.route[0][0], state.lang)}</button>`)
     .join("\n     ");
 
   const coachLines = [...new Set(lineNames)];
@@ -4454,7 +4530,6 @@ async function showResults(selectedIndex = 0) {
      ${typeFilterFellBack ? `<p class="sub next-day-note">${t().filterFallbackNote(state.homeTypeFilter === "fast" ? t().filterFastOnly : t().filterAcLocal)}</p>` : ""}
      ${hasDestCoords ? `<button class="btn btn-primary journey-start-btn" id="journey-start">${t().startJourney}</button>
      <button class="btn ${alertActive ? "btn-primary" : ""}" id="arrival-alert-toggle">${alertActive ? t().alertStop : t().alertOnArrival}</button>
-     <button class="back" id="test-alert-link" style="margin-top:-4px">${t().testAlert}</button>
      ${alertActive ? `<p class="sub">${t().alertWatching(toName)}</p>` : ""}` : ""}
      ${alertsBlock}
      ${multimodalLegHtml(state.fromLandmark, state.from, "first")}
@@ -4467,10 +4542,12 @@ async function showResults(selectedIndex = 0) {
      ${coachGuideBlock}
      ${railOneCtaHtml()}
      <button class="btn" id="restart">${t().newSearch}</button>
-     <button class="back" id="report-link" style="margin-top:4px">${t().reportIssue}</button>
-     <button class="back" id="crowd-link" style="margin-top:4px">${t().reportCrowding}</button>
-     ${doorButtonsHtml}
-     <button class="back" id="emergency-link" style="margin-top:4px">\u{1F198} ${t().emergencyContacts}</button>`,
+     <div class="quick-tools-grid" style="margin-top:10px">
+       <button class="quick-tool" id="report-link">${t().reportIssue}</button>
+       <button class="quick-tool" id="crowd-link">${t().reportCrowding}</button>
+       ${doorButtonsHtml}
+       <button class="quick-tool" id="emergency-link">\u{1F198} ${t().emergencyContacts}</button>
+     </div>`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
       wireWhenBar(() => showResults(0));
@@ -4525,9 +4602,6 @@ async function showResults(selectedIndex = 0) {
             await startArrivalAlert(state.to, bestIndex);
           }
           showResults(bestIndex);
-        };
-        document.getElementById("test-alert-link").onclick = () => {
-          testArrivalAlert(state.to, bestIndex);
         };
         document.getElementById("journey-start").onclick = () => {
           startLiveJourney(best, bestIndex, stationCoordsMap, lineNames);
