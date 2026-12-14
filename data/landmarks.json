@@ -31,5 +31,6 @@
   { "name": "Apollo Hospital, CBD Belapur", "aliases": ["Apollo Hospital Belapur", "Apollo Belapur", "अपोलो हॉस्पिटल बेलापूर", "अपोलो हॉस्पिटल सीबीडी बेलापूर"], "area": "CBD Belapur", "lat": 19.0169, "lon": 73.0394 },
   { "name": "Millennium Business Park, Mahape", "aliases": ["Millennium Business Park", "MBP Mahape", "मिलेनियम बिझनेस पार्क"], "area": "Mahape", "lat": 19.1090, "lon": 73.0195 },
   { "name": "Inorbit Mall Vashi", "aliases": ["Inorbit Vashi"], "area": "Vashi", "lat": 19.0759, "lon": 72.9986 },
-  { "name": "CIDCO Exhibition Centre", "aliases": ["CIDCO Exhibition Centre Vashi"], "area": "Vashi", "lat": 19.0398, "lon": 73.0169 }
+  { "name": "CIDCO Exhibition Centre", "aliases": ["CIDCO Exhibition Centre Vashi"], "area": "Vashi", "lat": 19.0398, "lon": 73.0169 },
+  { "name": "SEEPZ", "aliases": ["SEEPZ SEZ", "Seepz Gate", "सीप्झ़", "सीपझ"], "area": "Andheri East", "lat": 19.1254, "lon": 72.8752 }
 ]

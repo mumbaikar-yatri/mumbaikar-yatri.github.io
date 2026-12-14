@@ -1742,7 +1742,7 @@ function topBarHtml() {
   const themeKey = currentTheme || "light";
   return `<div class="top-bar">
     <span class="status-pill">${status}</span>
-    <button class="theme-toggle" id="theme-toggle" aria-label="${t().themeLabels[themeKey]}">${THEME_ICONS[themeKey]}</button>
+    <button class="theme-toggle" id="theme-toggle" aria-label="${t().themeLabels[themeKey]}" title="${t().themeLabels[themeKey]}">${THEME_ICONS[themeKey]}</button>
     <span class="lang-switch">
       ${langs.map(([code, label]) => `<button data-lang="${code}" class="${state.lang === code ? "active" : ""}">${label}</button>`).join("")}
     </span>
