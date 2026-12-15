@@ -252,6 +252,7 @@ const UI_STRINGS = {
     filterAllLocals: "All Locals", filterFastOnly: "Fast Only ⚡", filterAcLocal: "AC Local ❄️",
     liveAlerts: "Live Alerts & Block News", allNormal: "✅ All trains running normally",
     disruptionAlert: "⚠️ Train Disruptions - tap for details", lastUpdatedLabel: "Last updated",
+    lastCheckedLabel: "Checked", alertsSourceNote: "This list is reviewed by hand, not auto-polled - it only changes when a disruption is confirmed. \"Checked\" shows the app just verified there's nothing new.",
     refreshAlerts: "Refresh", emergencyContacts: "Emergency Contacts",
     emergencyIntro: "Standard national helplines - not specific to any one station.",
     grpLabel: "Railway Police (GRP)", railwayHelpline: "Railway Helpline (enquiries, security)",
@@ -410,6 +411,7 @@ const UI_STRINGS = {
     filterAllLocals: "सभी लोकल", filterFastOnly: "फास्ट ओनली ⚡", filterAcLocal: "AC लोकल ❄️",
     liveAlerts: "लाइव अलर्ट और ब्लॉक समाचार", allNormal: "✅ सभी ट्रेनें सामान्य रूप से चल रही हैं",
     disruptionAlert: "⚠️ ट्रेन में रुकावट - विवरण के लिए टैप करें", lastUpdatedLabel: "आखिरी बार अपडेट किया गया",
+    lastCheckedLabel: "जांचा गया", alertsSourceNote: "यह सूची हाथ से जांची जाती है, अपने आप नहीं - यह तभी बदलती है जब किसी रुकावट की पुष्टि हो। \"जांचा गया\" दिखाता है कि ऐप ने अभी देखा कि कुछ नया नहीं है।",
     refreshAlerts: "रीफ्रेश करें", emergencyContacts: "आपातकालीन सेवाएँ",
     emergencyIntro: "मानक राष्ट्रीय हेल्पलाइन - किसी खास स्टेशन के लिए नहीं।",
     grpLabel: "रेलवे पुलिस (GRP)", railwayHelpline: "रेलवे हेल्पलाइन (पूछताछ, सुरक्षा)",
@@ -568,6 +570,7 @@ const UI_STRINGS = {
     filterAllLocals: "सर्व लोकल", filterFastOnly: "फास्ट ओन्ली ⚡", filterAcLocal: "AC लोकल ❄️",
     liveAlerts: "लाइव्ह अलर्ट आणि ब्लॉक बातम्या", allNormal: "✅ सर्व गाड्या नेहमीप्रमाणे धावत आहेत",
     disruptionAlert: "⚠️ ट्रेन अडथळा - तपशीलासाठी टॅप करा", lastUpdatedLabel: "शेवटचे अपडेट",
+    lastCheckedLabel: "तपासले", alertsSourceNote: "ही यादी स्वतः तपासली जाते, आपोआप नाही - अडथळ्याची खात्री झाल्यावरच ती बदलते. \"तपासले\" दाखवते की अ‍ॅपने आत्ताच पाहिले की काही नवीन नाही.",
     refreshAlerts: "रिफ्रेश करा", emergencyContacts: "आपत्कालीन सेवा",
     emergencyIntro: "मानक राष्ट्रीय हेल्पलाईन - विशिष्ट स्टेशनसाठी नाहीत.",
     grpLabel: "रेल्वे पोलीस (GRP)", railwayHelpline: "रेल्वे हेल्पलाईन (चौकशी, सुरक्षा)",
@@ -723,11 +726,17 @@ async function loadFares() {
 // stale alerts live. "en" is required in each message; hi/mr fall back to
 // it if missing.
 let lastAlertsData = null;
+// Separate from alerts.json's own "lastUpdated" (which is when the curated
+// list content last changed, often days-old when there's simply nothing to
+// report) - this is when THIS device last successfully re-fetched it, so
+// tapping Refresh always shows visible proof it actually ran.
+let lastCheckedAt = null;
 
 async function fetchAlertsData() {
   try {
     const res = await fetch("data/alerts.json");
     lastAlertsData = await res.json();
+    lastCheckedAt = new Date().toISOString();
   } catch (e) { /* keep whatever was last loaded (or null on a first-ever offline load) */ }
   return lastAlertsData;
 }
@@ -791,6 +800,17 @@ function formatLastUpdated() {
   }
 }
 
+function formatLastChecked() {
+  if (!lastCheckedAt) return t().na;
+  try {
+    return new Date(lastCheckedAt).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short",
+    });
+  } catch (e) {
+    return lastCheckedAt;
+  }
+}
+
 function renderAlertsDetail() {
   const active = activeAlerts(lastAlertsData);
   const rows = active.length
@@ -801,6 +821,8 @@ function renderAlertsDetail() {
      <h2>${t().liveAlerts}</h2>
      ${rows}
      <p class="sub" style="margin-top:10px">${t().lastUpdatedLabel}: ${formatLastUpdated()}</p>
+     <p class="sub">${t().lastCheckedLabel}: ${formatLastChecked()}</p>
+     <p class="sub hint">${t().alertsSourceNote}</p>
      <button class="back" id="refresh-alerts">${t().refreshAlerts}</button>`,
     () => {
       document.getElementById("back").onclick = renderLinePicker;
@@ -1793,8 +1815,14 @@ function topBarHtml() {
     <span class="lang-switch">
       ${langs.map(([code, label]) => `<button data-lang="${code}" class="${state.lang === code ? "active" : ""}">${label}</button>`).join("")}
     </span>
+    <button class="safety-pill" id="top-bar-safety" aria-label="${t().surakshaLink}" title="${t().surakshaLink}">🛡️</button>
     <button class="home-pill" id="top-bar-home" aria-label="${t().homeButton}">${t().homeButton}</button>
   </div>`;
+}
+
+function openSuraksha() {
+  track("safety_checkin_opened", {});
+  import("./suraksha-checkin.js").then((mod) => mod.openSurakshaHome());
 }
 
 // A single shared exit point for "take me back to the Home screen from
@@ -1835,6 +1863,8 @@ function wireTopBar() {
   }
   const homeBtn = document.getElementById("top-bar-home");
   if (homeBtn) homeBtn.onclick = () => { track("home_button_tapped"); goHome(); };
+  const safetyBtn = document.getElementById("top-bar-safety");
+  if (safetyBtn) safetyBtn.onclick = openSuraksha;
 }
 
 // Set by render() so a bare connectivity flip can redraw just the top bar
@@ -2234,10 +2264,7 @@ export function renderLinePicker() {
         savedPanel.hidden = false;
         searchPanel.hidden = true;
       };
-      document.getElementById("suraksha-link").onclick = async () => {
-        const mod = await import("./suraksha-checkin.js");
-        mod.openSurakshaHome();
-      };
+      document.getElementById("suraksha-link").onclick = openSuraksha;
       document.getElementById("station-info-link").onclick = startStationInfoFlow;
       document.getElementById("crowd-report-link").onclick = renderReportChooser;
       document.getElementById("map-link").onclick = startMapFlow;
@@ -2590,7 +2617,10 @@ async function renderLiveJourney() {
     : "";
 
   render(
-    `<button class="home-pill" id="journey-home" aria-label="${t().homeButton}" style="margin-bottom:8px">${t().homeButton}</button>
+    `<div style="display:flex;gap:8px;margin-bottom:8px">
+       <button class="home-pill" id="journey-home" aria-label="${t().homeButton}">${t().homeButton}</button>
+       <button class="safety-pill" id="journey-safety" aria-label="${t().surakshaLink}" title="${t().surakshaLink}">🛡️</button>
+     </div>
      <h2><span class="pulse-dot pulse-dot-green"></span>🚀 ${displayName(state.from, state.lang)} &rarr; ${displayName(state.to, state.lang)}</h2>
      <p class="sub">${liveJourney.speedKmh != null ? t().journeySpeed(liveJourney.speedKmh.toFixed(0)) : ""} &middot; ${etaLine}</p>
      ${hudBlock}
@@ -2605,6 +2635,7 @@ async function renderLiveJourney() {
      <button class="btn" id="journey-stop">${t().stopJourney}</button>`,
     () => {
       document.getElementById("journey-home").onclick = () => { track("home_button_tapped"); goHome(); };
+      document.getElementById("journey-safety").onclick = openSuraksha;
       liveJourney.stations.forEach((s, i) => {
         document.getElementById(`journey-here-${i}`).onclick = () => {
           liveJourney.currentIndex = i;

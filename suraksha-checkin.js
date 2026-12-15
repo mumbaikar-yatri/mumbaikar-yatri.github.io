@@ -64,6 +64,17 @@ const STR = {
     lateNightBtn: "Share Safe Boarding Stamp",
     emergencyHeading: "🆘 Railway Emergency",
     emergencyRpf: "RPF / Railway Helpline", emergencyGrp: "GRP Mumbai", emergencyWomen: "Women's Helpline",
+    panicHeading: "🆘 Panic Alert",
+    panicBody: "Press and hold the button for 3 seconds to sound an alarm and send your location to your primary contact. Holding for the full 3 seconds is required so a brush or accidental tap can't trigger it.",
+    panicBtnLabel: "Hold to Send Panic Alert",
+    panicHoldingLabel: "Keep holding...",
+    panicSendingLabel: "Sending...",
+    panicSentLabel: "🔊 Alarm on - tap to stop",
+    panicSentToast: (name) => `Panic alert sent to ${name} with your location.`,
+    panicNoPrimary: "No primary contact saved - add one above. Meanwhile, use the emergency numbers below.",
+    panicMessage: "\u{1F198} PANIC ALERT - I need help right now.",
+    panicNoLocation: "Could not get an exact location - please call me.",
+    panicLocationLine: (lat, lon) => `Last known location: https://maps.google.com/?q=${lat},${lon}`,
     footerToggle: "Include \"via Mumbaikar Yatri\" link in messages",
     sendSheetTitle: "Check-In Message",
     sendPrimary: (name) => `Send to ${name}`,
@@ -114,6 +125,17 @@ const STR = {
     lateNightBtn: "सेफ बोर्डिंग स्टैंप भेजें",
     emergencyHeading: "🆘 रेलवे आपातकालीन सेवाएं",
     emergencyRpf: "RPF / रेलवे हेल्पलाइन", emergencyGrp: "GRP मुंबई", emergencyWomen: "महिला हेल्पलाइन",
+    panicHeading: "🆘 पैनिक अलर्ट",
+    panicBody: "अलार्म बजाने और अपनी लोकेशन प्राइमरी संपर्क को भेजने के लिए बटन को 3 सेकंड दबाए रखें। पूरे 3 सेकंड दबाना ज़रूरी है ताकि गलती से छू जाने पर यह न चले।",
+    panicBtnLabel: "पैनिक अलर्ट भेजने के लिए दबाए रखें",
+    panicHoldingLabel: "दबाए रखें...",
+    panicSendingLabel: "भेजा जा रहा है...",
+    panicSentLabel: "🔊 अलार्म चालू - रोकने के लिए टैप करें",
+    panicSentToast: (name) => `पैनिक अलर्ट ${name} को आपकी लोकेशन के साथ भेजा गया।`,
+    panicNoPrimary: "कोई प्राइमरी संपर्क सेव नहीं है - ऊपर एक जोड़ें। तब तक, नीचे दिए आपातकालीन नंबर इस्तेमाल करें।",
+    panicMessage: "\u{1F198} पैनिक अलर्ट - मुझे अभी मदद चाहिए।",
+    panicNoLocation: "सटीक लोकेशन नहीं मिली - कृपया मुझे कॉल करें।",
+    panicLocationLine: (lat, lon) => `आखिरी ज्ञात लोकेशन: https://maps.google.com/?q=${lat},${lon}`,
     footerToggle: "मैसेज में \"via Mumbaikar Yatri\" लिंक शामिल करें",
     sendSheetTitle: "चेक-इन मैसेज",
     sendPrimary: (name) => `${name} को भेजें`,
@@ -164,6 +186,17 @@ const STR = {
     lateNightBtn: "सेफ बोर्डिंग स्टॅम्प पाठवा",
     emergencyHeading: "🆘 रेल्वे आणीबाणी सेवा",
     emergencyRpf: "RPF / रेल्वे हेल्पलाइन", emergencyGrp: "GRP मुंबई", emergencyWomen: "महिला हेल्पलाइन",
+    panicHeading: "🆘 पॅनिक अलर्ट",
+    panicBody: "अलार्म वाजवण्यासाठी आणि तुमचे लोकेशन प्रायमरी संपर्काला पाठवण्यासाठी बटण 3 सेकंद दाबून ठेवा. पूर्ण 3 सेकंद दाबणे गरजेचे आहे जेणेकरून चुकून स्पर्श झाल्यास ते सुरू होणार नाही.",
+    panicBtnLabel: "पॅनिक अलर्ट पाठवण्यासाठी दाबून ठेवा",
+    panicHoldingLabel: "दाबून ठेवा...",
+    panicSendingLabel: "पाठवत आहे...",
+    panicSentLabel: "🔊 अलार्म सुरू - थांबवण्यासाठी टॅप करा",
+    panicSentToast: (name) => `पॅनिक अलर्ट ${name} ला तुमच्या लोकेशनसह पाठवला.`,
+    panicNoPrimary: "प्रायमरी संपर्क सेव्ह नाही - वर एक जोडा. तोपर्यंत, खालील आणीबाणी क्रमांक वापरा.",
+    panicMessage: "\u{1F198} पॅनिक अलर्ट - मला आत्ता मदत हवी आहे.",
+    panicNoLocation: "नेमके लोकेशन मिळाले नाही - कृपया मला कॉल करा.",
+    panicLocationLine: (lat, lon) => `शेवटचे ज्ञात लोकेशन: https://maps.google.com/?q=${lat},${lon}`,
     footerToggle: "मेसेजमध्ये \"via Mumbaikar Yatri\" लिंक समाविष्ट करा",
     sendSheetTitle: "चेक-इन मेसेज",
     sendPrimary: (name) => `${name} ला पाठवा`,
@@ -260,6 +293,11 @@ function buildLateNightStamp(trip, fix) {
   const coach = trip.coach ? coachLabel(trip.coach) : "";
   const mapsLine = fix ? `\nLive location: https://maps.google.com/?q=${fix.lat},${fix.lon}` : "";
   return `\u{1F6E1}️ Late-Night Safe Boarding\nTrain: ${trip.time || nowHHMMLocal()}${corridorPart}${coach ? "\nCoach: " + coach : ""}\nFrom ${trip.from} to ${trip.to}\nExpected arrival: ${trip.arrival || "~" + (trip.etaMins || "?") + " mins"}${mapsLine}`;
+}
+
+function buildPanicMessage(fix) {
+  const loc = fix ? s().panicLocationLine(fix.lat, fix.lon) : s().panicNoLocation;
+  return `${s().panicMessage}\n${loc}`;
 }
 
 // ---------- GPS helpers ----------
@@ -392,6 +430,156 @@ function showSendSheet(initialText, eventKind) {
   }
 }
 
+// ---------- Panic Alert ----------
+// Hold-to-confirm, not a plain tap - a 3-second sustained press is hard to
+// trigger by brushing a pocket or bag, but still fast in a real emergency.
+const PANIC_HOLD_MS = 3000;
+const PANIC_SIREN_MAX_MS = 30000; // safety net so it can't blare forever if left unattended
+let panicFiring = false;
+let panicSirenCtx = null;
+let panicSirenOsc = null;
+let panicSirenTickHandle = null;
+let panicSirenStopTimer = null;
+
+function startPanicSiren() {
+  stopPanicSiren();
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    panicSirenCtx = new Ctx();
+    const osc = panicSirenCtx.createOscillator();
+    const gain = panicSirenCtx.createGain();
+    osc.type = "sawtooth";
+    gain.gain.value = 0.3;
+    osc.connect(gain).connect(panicSirenCtx.destination);
+    osc.start();
+    panicSirenOsc = osc;
+    let up = true;
+    panicSirenTickHandle = setInterval(() => {
+      if (!panicSirenOsc) return;
+      panicSirenOsc.frequency.setValueAtTime(up ? 1400 : 900, panicSirenCtx.currentTime);
+      up = !up;
+    }, 350);
+    panicSirenStopTimer = setTimeout(stopPanicSiren, PANIC_SIREN_MAX_MS);
+  } catch (e) { /* Web Audio unavailable - vibration + message still fire */ }
+}
+
+function stopPanicSiren() {
+  if (panicSirenTickHandle) { clearInterval(panicSirenTickHandle); panicSirenTickHandle = null; }
+  if (panicSirenStopTimer) { clearTimeout(panicSirenStopTimer); panicSirenStopTimer = null; }
+  if (panicSirenOsc) { try { panicSirenOsc.stop(); } catch (e) {} panicSirenOsc = null; }
+  if (panicSirenCtx) { try { panicSirenCtx.close(); } catch (e) {} panicSirenCtx = null; }
+}
+
+function panicIsPlaying() { return !!panicSirenOsc; }
+
+function panicCardHtml() {
+  return `<div class="panic-card">
+     <h3 class="panic-heading">${escapeHtml(s().panicHeading)}</h3>
+     <p class="panic-body">${escapeHtml(s().panicBody)}</p>
+     <button class="panic-btn ${panicIsPlaying() ? "panic-btn-active" : ""}" id="panic-btn" type="button">
+       <span class="panic-btn-fill" id="panic-btn-fill"></span>
+       <span class="panic-btn-label" id="panic-btn-label">${escapeHtml(panicIsPlaying() ? s().panicSentLabel : s().panicBtnLabel)}</span>
+     </button>
+     <p class="sub panic-status" id="panic-status"></p>
+   </div>`;
+}
+
+function wirePanicButton() {
+  const btn = document.getElementById("panic-btn");
+  const fill = document.getElementById("panic-btn-fill");
+  const label = document.getElementById("panic-btn-label");
+  const status = document.getElementById("panic-status");
+  if (!btn) return;
+  let holdTimer = null;
+
+  const resetFill = () => {
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+  };
+
+  // Stopping re-arms the hold gesture (armHold) rather than leaving a
+  // one-shot handler behind, so the button works again for a future alert.
+  const armHold = () => {
+    btn.onpointerdown = startHold;
+    btn.onpointerup = cancelHold;
+    btn.onpointerleave = cancelHold;
+    btn.onpointercancel = cancelHold;
+  };
+
+  const armStop = () => {
+    // The pointerup that ends THIS SAME hold gesture is still in flight and
+    // will synthesize a native click on this element the instant the finger
+    // lifts - binding the stop action to onclick/onpointerup here would let
+    // that trailing release immediately silence the alarm it just triggered.
+    // Binding only to a fresh onpointerdown (only a genuine new press can
+    // fire one) sidesteps that, and the short delay below swallows the tail
+    // end of the triggering gesture even if release is slow.
+    btn.onpointerdown = null;
+    btn.onpointerup = null;
+    btn.onpointerleave = null;
+    btn.onpointercancel = null;
+    btn.onclick = null;
+    setTimeout(() => {
+      btn.onpointerdown = (e) => {
+        e.preventDefault();
+        stopPanicSiren();
+        panicFiring = false;
+        btn.classList.remove("panic-btn-active");
+        resetFill();
+        label.textContent = s().panicBtnLabel;
+        status.textContent = "";
+        armHold();
+      };
+    }, 400);
+  };
+
+  if (panicIsPlaying()) {
+    armStop();
+    return;
+  }
+
+  const cancelHold = () => {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (!panicFiring) { resetFill(); label.textContent = s().panicBtnLabel; }
+  };
+
+  const fire = async () => {
+    panicFiring = true;
+    label.textContent = s().panicSendingLabel;
+    track("panic_alert_triggered", {});
+    startPanicSiren();
+    Native.vibratePattern([300, 150, 300, 150, 300, 150, 300]);
+    const fix = await getCurrentFix();
+    const msg = buildPanicMessage(fix);
+    const primary = primaryContact();
+    if (primary) {
+      window.open(waLink(primary.phone, withFooter(msg)), "_blank", "noopener");
+      status.textContent = s().panicSentToast(primary.name);
+    } else {
+      status.textContent = s().panicNoPrimary;
+    }
+    btn.classList.add("panic-btn-active");
+    label.textContent = s().panicSentLabel;
+    armStop();
+  };
+
+  const startHold = (e) => {
+    e.preventDefault();
+    if (panicFiring) return;
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    void fill.offsetWidth; // force reflow so the next transition actually animates from 0
+    fill.style.transition = `width ${PANIC_HOLD_MS}ms linear`;
+    fill.style.width = "100%";
+    label.textContent = s().panicHoldingLabel;
+    Native.vibratePattern([40]);
+    holdTimer = setTimeout(fire, PANIC_HOLD_MS);
+  };
+
+  armHold();
+}
+
 // ---------- UI: home screen ----------
 export function openSurakshaHome() {
   renderHome();
@@ -421,6 +609,8 @@ function renderHome() {
   render(
     `<button class="back" id="suraksha-back">&larr; ${escapeHtml(s().back)}</button>
      <h2>${escapeHtml(s().title)}</h2>
+
+     ${panicCardHtml()}
 
      <h3 class="suraksha-section-heading">${escapeHtml(s().contactsHeading)}</h3>
      ${contacts.length ? `<p class="sub">${escapeHtml(s().primaryHint)}</p>` : `<p class="sub">${escapeHtml(s().noContacts)}</p>`}
@@ -457,7 +647,8 @@ function renderHome() {
        <span>${escapeHtml(s().footerToggle)}</span>
      </label>`,
     () => {
-      document.getElementById("suraksha-back").onclick = renderLinePicker;
+      document.getElementById("suraksha-back").onclick = () => { stopPanicSiren(); renderLinePicker(); };
+      wirePanicButton();
       renderContactsList(contacts);
       renderTripSection(trip);
       renderDailyPills(presets);
