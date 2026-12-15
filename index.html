@@ -29,13 +29,44 @@
   <meta property="twitter:title" content="मंबईकर यात्री - Mumbaikar Yatri 🚆" />
   <meta property="twitter:description" content="मुंबई लोकल ट्रेन का सफर अब हुआ आसान! 📍 लाइव GPS स्टेशन ट्रैकर 🚪 'कौन सी साइड प्लेटफार्म आएगा' 🚊 कोच पोजीशन 🚫 मेगा-ब्लॉक अलर्ट्स 🎟️ RailONE टिकट शॉर्टकट। बिना इंटरनेट (Offline) भी काम करे!" />
   <meta property="twitter:image" content="https://mumbaikar-yatri.github.io/assets/og-image.jpg" />
-  <!-- Google Analytics 4 -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W5YJ1029P9"></script>
+  <!-- Google Analytics 4 - skipped for the owner's own testing so reports show
+       only real users:
+       - never on localhost / 127.0.0.1 / a file:// copy (local dev and testing)
+       - never on a device that has opened the site once with ?internal=1
+         (stored in localStorage; ?internal=0 turns tracking back on). -->
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-W5YJ1029P9');
+    (function () {
+      var KEY = 'mitra_internal_user';
+      var host = location.hostname;
+      var isLocal = !host || host === 'localhost' || host === '127.0.0.1' ||
+                    host === '[::1]' || /\.localhost$/.test(host) || location.protocol === 'file:';
+      var params = new URLSearchParams(location.search);
+      var flag = params.get('internal');
+      try {
+        if (flag === '1') { localStorage.setItem(KEY, '1'); alert('Analytics OFF on this device (internal user).'); }
+        if (flag === '0') { localStorage.removeItem(KEY); alert('Analytics ON again on this device.'); }
+      } catch (e) {}
+      if (flag !== null) {
+        // Remove ?internal= from the address bar so it never gets shared by accident.
+        params.delete('internal');
+        var qs = params.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      }
+      var isInternal = false;
+      try { isInternal = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      if (isLocal || isInternal) {
+        window['ga-disable-G-W5YJ1029P9'] = true; // official GA opt-out switch
+        return; // and don't even load the GA script
+      }
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-W5YJ1029P9';
+      document.head.appendChild(s);
+      gtag('js', new Date());
+      gtag('config', 'G-W5YJ1029P9');
+    })();
   </script>
 </head>
 <body>
