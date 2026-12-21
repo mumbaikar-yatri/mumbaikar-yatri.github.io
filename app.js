@@ -7,7 +7,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, query, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 import * as Native from "./native-bridge.js";
 
 const firebaseConfig = {
@@ -24,11 +24,15 @@ const firebaseApp = initializeApp(firebaseConfig);
 // hitting Firestore directly - the open write access Train Chat/Crowding/
 // Door Position need makes this worth having. Enforcement is turned on in
 // the Firebase console only once traffic confirms tokens are flowing.
-// A prior key (created in the reCAPTCHA Enterprise console) never got a
-// token past Firebase's exchange endpoint under either provider class -
-// this is a fresh classic/free v3 key from google.com/recaptcha/admin.
+// Root cause of the earlier 403s: this app was never actually registered
+// for App Check in the Firebase console itself (code alone isn't enough -
+// the console needs a matching provider+key registration too). A classic
+// reCAPTCHA v3 key works in the SDK but Firebase Console has disabled new
+// registrations for that legacy provider, so this uses the Enterprise/
+// Fraud Defense key instead, now registered in the console's App Check
+// section (free tier: 10k assessments/month, no billing required).
 initializeAppCheck(firebaseApp, {
-  provider: new ReCaptchaV3Provider("6LecxU0uAAAAAIgsxMkfdMUs3ba265pHpp1QcoS6"),
+  provider: new ReCaptchaEnterpriseProvider("6LdlmUEuAAAAAAc0c1jPn1ZsALEZFzvODpNBc8QF"),
   isTokenAutoRefreshEnabled: true,
 });
 const db = getFirestore(firebaseApp);
