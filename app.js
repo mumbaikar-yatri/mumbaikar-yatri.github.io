@@ -7,7 +7,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc, query, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check.js";
 import * as Native from "./native-bridge.js";
 
 const firebaseConfig = {
@@ -24,13 +24,11 @@ const firebaseApp = initializeApp(firebaseConfig);
 // hitting Firestore directly - the open write access Train Chat/Crowding/
 // Door Position need makes this worth having. Enforcement is turned on in
 // the Firebase console only once traffic confirms tokens are flowing.
-// Must be the Enterprise provider, not ReCaptchaV3Provider: this site key
-// was created in the reCAPTCHA Enterprise console (Google Cloud project),
-// not the legacy/classic reCAPTCHA console - confirmed by reproducing the
-// 403 directly against google.com/recaptcha/api.js (rejected: "Invalid
-// site key") vs. recaptcha/enterprise.js (accepted, issued a real token).
+// A prior key (created in the reCAPTCHA Enterprise console) never got a
+// token past Firebase's exchange endpoint under either provider class -
+// this is a fresh classic/free v3 key from google.com/recaptcha/admin.
 initializeAppCheck(firebaseApp, {
-  provider: new ReCaptchaEnterpriseProvider("6LdlmUEuAAAAAAc0c1jPn1ZsALEZFzvODpNBc8QF"),
+  provider: new ReCaptchaV3Provider("6LecxU0uAAAAAIgsxMkfdMUs3ba265pHpp1QcoS6"),
   isTokenAutoRefreshEnabled: true,
 });
 const db = getFirestore(firebaseApp);
