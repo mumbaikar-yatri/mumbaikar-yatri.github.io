@@ -1023,12 +1023,43 @@ async function factOfDay() {
   return facts[idx];
 }
 
+// Remembers today's answer (by calendar date, device-local) so reopening the
+// app later the same day shows the already-revealed result instead of asking
+// the same question again - resets naturally the next day since the stored
+// date stops matching.
+const QUIZ_ANSWER_KEY = "mitra_quiz_answer";
+
+function todayDateString() {
+  return new Date().toDateString();
+}
+
+function loadTodaysQuizAnswer() {
+  try {
+    const raw = localStorage.getItem(QUIZ_ANSWER_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    if (saved.date !== todayDateString()) return null;
+    return saved.chosenIndex;
+  } catch (e) { return null; }
+}
+
+function saveTodaysQuizAnswer(chosenIndex) {
+  try {
+    localStorage.setItem(QUIZ_ANSWER_KEY, JSON.stringify({ date: todayDateString(), chosenIndex }));
+  } catch (e) { /* storage unavailable - the answer just won't persist */ }
+}
+
 async function paintFactSlot() {
   const slot = document.getElementById("fact-slot");
   if (!slot) return;
   const fact = await factOfDay();
   const slotNow = document.getElementById("fact-slot");
   if (!slotNow || !fact) return; // user navigated away while this was in flight, or facts failed to load
+  const savedAnswer = loadTodaysQuizAnswer();
+  if (savedAnswer !== null) {
+    renderFactCard(fact, savedAnswer);
+    return;
+  }
   const question = fact.q[state.lang] || fact.q.en;
   const options = fact.options[state.lang] || fact.options.en;
   slotNow.innerHTML = `<div class="fact-card">
@@ -1037,30 +1068,40 @@ async function paintFactSlot() {
     <div class="fact-card-options" id="fact-options">
       ${options.map((opt, i) => `<button class="fact-option" data-index="${i}">${escapeHtml(opt)}</button>`).join("")}
     </div>
-    <div id="fact-reveal" hidden></div>
   </div>`;
   document.querySelectorAll("#fact-options .fact-option").forEach((btn) => {
-    btn.onclick = () => answerFactQuiz(fact, Number(btn.getAttribute("data-index")));
+    btn.onclick = () => {
+      const chosenIndex = Number(btn.getAttribute("data-index"));
+      track("fact_quiz_answered", { correct: chosenIndex === fact.correct });
+      saveTodaysQuizAnswer(chosenIndex);
+      renderFactCard(fact, chosenIndex);
+    };
   });
 }
 
-function answerFactQuiz(fact, chosenIndex) {
-  const optionButtons = document.querySelectorAll("#fact-options .fact-option");
-  if (!optionButtons.length) return;
+// Renders the revealed state (options locked in, correct/wrong highlighted,
+// explanation shown) - used both right after answering and when reopening
+// the app later the same day to a quiz already answered.
+function renderFactCard(fact, chosenIndex) {
+  const slotNow = document.getElementById("fact-slot");
+  if (!slotNow) return;
+  const question = fact.q[state.lang] || fact.q.en;
+  const options = fact.options[state.lang] || fact.options.en;
   const isCorrect = chosenIndex === fact.correct;
-  track("fact_quiz_answered", { correct: isCorrect });
-  optionButtons.forEach((btn, i) => {
-    btn.disabled = true;
-    if (i === fact.correct) btn.classList.add("fact-option-correct");
-    else if (i === chosenIndex) btn.classList.add("fact-option-wrong");
-  });
   const text = fact[state.lang] || fact.en;
-  const reveal = document.getElementById("fact-reveal");
-  if (!reveal) return;
-  reveal.hidden = false;
-  reveal.innerHTML = `<p class="fact-card-result">${isCorrect ? t().factCorrectLabel : t().factWrongLabel}</p>
+  slotNow.innerHTML = `<div class="fact-card">
+    <p class="fact-card-title">${t().didYouKnowTitle}</p>
+    <p class="fact-card-question">${escapeHtml(question)}</p>
+    <div class="fact-card-options">
+      ${options.map((opt, i) => {
+        const cls = i === fact.correct ? "fact-option-correct" : i === chosenIndex ? "fact-option-wrong" : "";
+        return `<button class="fact-option ${cls}" disabled>${escapeHtml(opt)}</button>`;
+      }).join("")}
+    </div>
+    <p class="fact-card-result">${isCorrect ? t().factCorrectLabel : t().factWrongLabel}</p>
     <p class="fact-card-text">${escapeHtml(text)}</p>
-    <button class="fact-card-share" id="fact-share-btn">📤 ${t().shareFactBtn}</button>`;
+    <button class="fact-card-share" id="fact-share-btn">📤 ${t().shareFactBtn}</button>
+  </div>`;
   document.getElementById("fact-share-btn").onclick = async () => {
     track("fact_shared", {});
     const shareText = `${text}\n\n${t().appTitle} - https://mumbaikar-yatri.github.io/`;
