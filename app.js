@@ -357,8 +357,10 @@ const UI_STRINGS = {
     voiceErrorNetwork: "Voice search needs an internet connection.",
     voiceErrorGeneric: "Voice search didn't work - try typing instead.",
     surakshaLink: "🛡️ Family & Safety Check-In",
-    didYouKnowTitle: "💡 Did you know?",
+    didYouKnowTitle: "🚆 Mumbai Local Quiz",
     shareFactBtn: "Share",
+    factCorrectLabel: "✅ Correct!",
+    factWrongLabel: "❌ Not quite",
     lastTrainBanner: (time, mins) => `🚨 Last train tonight on this route: ${time} - departs in ~${mins} mins!`,
   },
   hi: {
@@ -518,8 +520,10 @@ const UI_STRINGS = {
     voiceErrorNetwork: "आवाज़ से खोजने के लिए इंटरनेट कनेक्शन चाहिए।",
     voiceErrorGeneric: "आवाज़ से खोज काम नहीं कर पाई - टाइप करके देखें।",
     surakshaLink: "🛡️ परिवार व सुरक्षा चेक-इन",
-    didYouKnowTitle: "💡 क्या आप जानते हैं?",
+    didYouKnowTitle: "🚆 मुंबई लोकल क्विज़",
     shareFactBtn: "शेयर करें",
+    factCorrectLabel: "✅ सही जवाब!",
+    factWrongLabel: "❌ गलत जवाब",
     lastTrainBanner: (time, mins) => `🚨 इस रूट पर आज रात की आखिरी ट्रेन: ${time} - ${mins} मिनट में रवाना होगी!`,
   },
   mr: {
@@ -679,8 +683,10 @@ const UI_STRINGS = {
     voiceErrorNetwork: "आवाजाने शोधण्यासाठी इंटरनेट कनेक्शन आवश्यक आहे.",
     voiceErrorGeneric: "आवाजाने शोध काम करत नाही - टाइप करून पहा.",
     surakshaLink: "🛡️ कुटुंब व सुरक्षा चेक-इन",
-    didYouKnowTitle: "💡 तुम्हाला माहीत आहे का?",
+    didYouKnowTitle: "🚆 मुंबई लोकल क्विझ",
     shareFactBtn: "शेअर करा",
+    factCorrectLabel: "✅ बरोबर!",
+    factWrongLabel: "❌ चुकीचे उत्तर",
     lastTrainBanner: (time, mins) => `🚨 या मार्गावर आजच्या रात्रीची शेवटची ट्रेन: ${time} - ${mins} मिनिटांत सुटेल!`,
   },
 };
@@ -1023,12 +1029,38 @@ async function paintFactSlot() {
   const fact = await factOfDay();
   const slotNow = document.getElementById("fact-slot");
   if (!slotNow || !fact) return; // user navigated away while this was in flight, or facts failed to load
-  const text = fact[state.lang] || fact.en;
+  const question = fact.q[state.lang] || fact.q.en;
+  const options = fact.options[state.lang] || fact.options.en;
   slotNow.innerHTML = `<div class="fact-card">
     <p class="fact-card-title">${t().didYouKnowTitle}</p>
-    <p class="fact-card-text">${escapeHtml(text)}</p>
-    <button class="fact-card-share" id="fact-share-btn">📤 ${t().shareFactBtn}</button>
+    <p class="fact-card-question">${escapeHtml(question)}</p>
+    <div class="fact-card-options" id="fact-options">
+      ${options.map((opt, i) => `<button class="fact-option" data-index="${i}">${escapeHtml(opt)}</button>`).join("")}
+    </div>
+    <div id="fact-reveal" hidden></div>
   </div>`;
+  document.querySelectorAll("#fact-options .fact-option").forEach((btn) => {
+    btn.onclick = () => answerFactQuiz(fact, Number(btn.getAttribute("data-index")));
+  });
+}
+
+function answerFactQuiz(fact, chosenIndex) {
+  const optionButtons = document.querySelectorAll("#fact-options .fact-option");
+  if (!optionButtons.length) return;
+  const isCorrect = chosenIndex === fact.correct;
+  track("fact_quiz_answered", { correct: isCorrect });
+  optionButtons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === fact.correct) btn.classList.add("fact-option-correct");
+    else if (i === chosenIndex) btn.classList.add("fact-option-wrong");
+  });
+  const text = fact[state.lang] || fact.en;
+  const reveal = document.getElementById("fact-reveal");
+  if (!reveal) return;
+  reveal.hidden = false;
+  reveal.innerHTML = `<p class="fact-card-result">${isCorrect ? t().factCorrectLabel : t().factWrongLabel}</p>
+    <p class="fact-card-text">${escapeHtml(text)}</p>
+    <button class="fact-card-share" id="fact-share-btn">📤 ${t().shareFactBtn}</button>`;
   document.getElementById("fact-share-btn").onclick = async () => {
     track("fact_shared", {});
     const shareText = `${text}\n\n${t().appTitle} - https://mumbaikar-yatri.github.io/`;

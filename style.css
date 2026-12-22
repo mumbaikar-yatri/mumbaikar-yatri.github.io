@@ -103,7 +103,8 @@
 :root[data-theme="sunlight"] .smart-ask-chip,
 :root[data-theme="sunlight"] .quick-tool,
 :root[data-theme="sunlight"] .fact-card,
-:root[data-theme="sunlight"] .fact-card-share {
+:root[data-theme="sunlight"] .fact-card-share,
+:root[data-theme="sunlight"] .fact-option {
   border: 2px solid var(--card-border);
   box-shadow: none;
 }
@@ -973,6 +974,56 @@ h2 {
 
 .fact-card-title {
   margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.fact-card-question {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fact-card-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.fact-option {
+  text-align: left;
+  border: 1px solid var(--card-border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.fact-option:disabled {
+  cursor: default;
+}
+
+.fact-option-correct {
+  border-color: var(--hr);
+  background: var(--hr-tint);
+  color: var(--text);
+}
+
+.fact-option-wrong {
+  border-color: var(--wr);
+  background: var(--wr-tint);
+  color: var(--text);
+}
+
+.fact-card-result {
+  margin: 10px 0 4px;
   font-size: 13px;
   font-weight: 700;
   color: var(--text);
