@@ -357,6 +357,8 @@ const UI_STRINGS = {
     voiceErrorNetwork: "Voice search needs an internet connection.",
     voiceErrorGeneric: "Voice search didn't work - try typing instead.",
     surakshaLink: "🛡️ Family & Safety Check-In",
+    didYouKnowTitle: "💡 Did you know?",
+    shareFactBtn: "Share",
     lastTrainBanner: (time, mins) => `🚨 Last train tonight on this route: ${time} - departs in ~${mins} mins!`,
   },
   hi: {
@@ -516,6 +518,8 @@ const UI_STRINGS = {
     voiceErrorNetwork: "आवाज़ से खोजने के लिए इंटरनेट कनेक्शन चाहिए।",
     voiceErrorGeneric: "आवाज़ से खोज काम नहीं कर पाई - टाइप करके देखें।",
     surakshaLink: "🛡️ परिवार व सुरक्षा चेक-इन",
+    didYouKnowTitle: "💡 क्या आप जानते हैं?",
+    shareFactBtn: "शेयर करें",
     lastTrainBanner: (time, mins) => `🚨 इस रूट पर आज रात की आखिरी ट्रेन: ${time} - ${mins} मिनट में रवाना होगी!`,
   },
   mr: {
@@ -675,6 +679,8 @@ const UI_STRINGS = {
     voiceErrorNetwork: "आवाजाने शोधण्यासाठी इंटरनेट कनेक्शन आवश्यक आहे.",
     voiceErrorGeneric: "आवाजाने शोध काम करत नाही - टाइप करून पहा.",
     surakshaLink: "🛡️ कुटुंब व सुरक्षा चेक-इन",
+    didYouKnowTitle: "💡 तुम्हाला माहीत आहे का?",
+    shareFactBtn: "शेअर करा",
     lastTrainBanner: (time, mins) => `🚨 या मार्गावर आजच्या रात्रीची शेवटची ट्रेन: ${time} - ${mins} मिनिटांत सुटेल!`,
   },
 };
@@ -982,6 +988,60 @@ function matchesLandmarkQuery(landmark, query) {
   if (!q) return false;
   if (landmark.name.toLowerCase().includes(q)) return true;
   return (landmark.aliases || []).some((a) => a.toLowerCase().includes(q));
+}
+
+// ---------- Home-screen "Did you know?" fact of the day ----------
+// A small, hand-verified set of real Mumbai suburban-railway facts only
+// (nothing about Indian Railways in general) - rotates by day-of-year so
+// every visitor on a given day sees the same fact, and it repeats once the
+// list is exhausted. Extend data/facts.json ({en, hi, mr} per entry) to add
+// more without touching this code.
+let factsCache = null;
+async function loadFacts() {
+  if (factsCache) return factsCache;
+  const res = await fetch("data/facts.json");
+  factsCache = await res.json();
+  return factsCache;
+}
+
+function dayOfYear(date) {
+  const start = new Date(date.getFullYear(), 0, 0);
+  const diff = date - start;
+  return Math.floor(diff / 86400000);
+}
+
+async function factOfDay() {
+  const facts = await loadFacts();
+  if (!facts.length) return null;
+  const idx = dayOfYear(new Date()) % facts.length;
+  return facts[idx];
+}
+
+async function paintFactSlot() {
+  const slot = document.getElementById("fact-slot");
+  if (!slot) return;
+  const fact = await factOfDay();
+  const slotNow = document.getElementById("fact-slot");
+  if (!slotNow || !fact) return; // user navigated away while this was in flight, or facts failed to load
+  const text = fact[state.lang] || fact.en;
+  slotNow.innerHTML = `<div class="fact-card">
+    <p class="fact-card-title">${t().didYouKnowTitle}</p>
+    <p class="fact-card-text">${escapeHtml(text)}</p>
+    <button class="fact-card-share" id="fact-share-btn">📤 ${t().shareFactBtn}</button>
+  </div>`;
+  document.getElementById("fact-share-btn").onclick = async () => {
+    track("fact_shared", {});
+    const shareText = `${text}\n\n${t().appTitle} - https://mumbaikar-yatri.github.io/`;
+    if (navigator.share) {
+      try { await navigator.share({ text: shareText }); } catch (e) { /* user cancelled the share sheet */ }
+    } else if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        const btn = document.getElementById("fact-share-btn");
+        if (btn) btn.textContent = "✅ " + t().shareFactBtn;
+      } catch (e) { /* clipboard unavailable - nothing more we can do */ }
+    }
+  };
 }
 
 // ---------- Free keyless geocoding fallback (OpenStreetMap via Photon) ----------
@@ -2203,6 +2263,7 @@ export function renderLinePicker() {
        <button class="quick-tool" id="crowd-report-link">${t().reportCrowdDelay}</button>
        <button class="quick-tool" id="emergency-link">${t().helplineQuickTile}</button>
      </div>
+     <div id="fact-slot" style="margin-top:16px"></div>
      <button class="footer-link" id="disclaimer-link">${t().disclaimerLink}</button>`,
     () => {
       if (favorites.length) renderRouteRows(document.getElementById("favorites"), favorites, true);
@@ -2283,6 +2344,7 @@ export function renderLinePicker() {
         };
       }
       paintAlertsSlot();
+      paintFactSlot();
     }
   );
 }

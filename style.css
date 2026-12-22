@@ -101,7 +101,9 @@
 :root[data-theme="sunlight"] .line-card,
 :root[data-theme="sunlight"] .smart-ask-input,
 :root[data-theme="sunlight"] .smart-ask-chip,
-:root[data-theme="sunlight"] .quick-tool {
+:root[data-theme="sunlight"] .quick-tool,
+:root[data-theme="sunlight"] .fact-card,
+:root[data-theme="sunlight"] .fact-card-share {
   border: 2px solid var(--card-border);
   box-shadow: none;
 }
@@ -961,6 +963,39 @@ h2 {
 
 /* Slim, dismissible bottom bar - previously an inline banner that pushed
    the whole search card down every time the browser offered to install. */
+.fact-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-left: 4px solid var(--yellow);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.fact-card-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.fact-card-text {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.fact-card-share {
+  border: 1px solid var(--card-border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 .install-bar {
   position: fixed;
   left: 0;
