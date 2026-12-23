@@ -39,8 +39,16 @@ body.my-christmas-theme .xmas-banner-close:hover {
 }
 
 /* Hero header: festive gradient + fairy-light dotted line + tree emoji on the title. */
-:root body.my-christmas-theme .home-hero {
-  background: linear-gradient(135deg, #145A32 0%, #0b3d22 55%, #C0392B 130%) !important;
+body.my-christmas-theme .home-hero {
+  background: linear-gradient(135deg, #145A32 0%, #0b3d22 55%, #C0392B 130%);
+}
+
+/* Outdoor Sunlight is a deliberate pure-black-on-white, glare-readable mode
+   (see style.css) - its own hero is plain white with black text. A dark
+   festive gradient there puts that same black text on dark green, which is
+   unreadable, so leave Sunlight's hero and text colors untouched. */
+:root[data-theme="sunlight"] body.my-christmas-theme .home-hero {
+  background: #fff;
 }
 
 body.my-christmas-theme .home-hero .app-header {
