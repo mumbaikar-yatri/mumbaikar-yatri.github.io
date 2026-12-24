@@ -2050,7 +2050,12 @@ function renderDisclaimerGate() {
       document.getElementById("agree").onclick = () => {
         try { localStorage.setItem(DISCLAIMER_KEY, new Date().toISOString()); } catch (e) {}
         track("disclaimer_accepted");
-        renderLanguagePicker();
+        // A language picked just now (see the boot-time branch below) won't
+        // yet be reflected in the stale hasSavedLang snapshot, so check
+        // localStorage directly rather than asking a second time.
+        let langKnown = false;
+        try { langKnown = !!localStorage.getItem("mitra_lang"); } catch (e) {}
+        if (langKnown) renderLinePicker(); else renderLanguagePicker();
       };
     },
     { bar: false }
@@ -2066,7 +2071,8 @@ function renderDisclaimerView(onBack) {
   );
 }
 
-function renderLanguagePicker() {
+function renderLanguagePicker(onChosen) {
+  const proceed = onChosen || renderLinePicker;
   render(
     `<img class="hero-banner" src="icons/banner.jpg" alt="Mumbai local train" />
      <h1>Mumbaikar Yatri</h1>
@@ -2081,7 +2087,7 @@ function renderLanguagePicker() {
         b.onclick = () => {
           state.lang = code;
           try { localStorage.setItem("mitra_lang", code); } catch (e) {}
-          renderLinePicker();
+          proceed();
         };
         box.appendChild(b);
       });
@@ -4992,8 +4998,13 @@ if (hasAcceptedDisclaimer()) {
   // just be an extra tap between them and the app they already chose.
   if (hasSavedLang) renderLinePicker();
   else renderLanguagePicker();
-} else {
+} else if (hasSavedLang) {
   renderDisclaimerGate();
+} else {
+  // Brand-new visitor, nothing saved yet: ask the language first so the
+  // disclaimer itself - the very first text a Hindi/Marathi reader would
+  // see - isn't forced into English before they ever get a choice.
+  renderLanguagePicker(renderDisclaimerGate);
 }
 
 if ("serviceWorker" in navigator) {
