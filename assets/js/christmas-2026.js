@@ -74,6 +74,29 @@
     });
   }
 
+  function gifDismissed() {
+    try { return localStorage.getItem("xmas2026_gifbanner_dismissed") === "1"; } catch (e) { return false; }
+  }
+
+  function addGifBanner() {
+    if (gifDismissed() || document.querySelector(".xmas-gif-banner")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "xmas-gif-banner";
+    wrap.innerHTML =
+      '<img src="assets/img/xmas-banner.gif" alt="Season\u2019s Greetings from Mumbaikar Yatri" />' +
+      '<button type="button" class="xmas-gif-banner-close" aria-label="Dismiss">&times;</button>';
+    var textBanner = document.querySelector(".xmas-banner");
+    if (textBanner && textBanner.parentNode) {
+      textBanner.parentNode.insertBefore(wrap, textBanner.nextSibling);
+    } else {
+      document.body.insertBefore(wrap, document.body.firstChild);
+    }
+    wrap.querySelector(".xmas-gif-banner-close").addEventListener("click", function () {
+      wrap.remove();
+      try { localStorage.setItem("xmas2026_gifbanner_dismissed", "1"); } catch (e) {}
+    });
+  }
+
   function reducedMotion() {
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
   }
@@ -102,6 +125,7 @@
   function init() {
     document.body.classList.add("my-christmas-theme");
     addBanner();
+    addGifBanner();
     placeSnow();
 
     // The SPA re-renders the home hero on navigation; re-place the snow layer

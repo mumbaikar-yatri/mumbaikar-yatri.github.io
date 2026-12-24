@@ -38,6 +38,41 @@ body.my-christmas-theme .xmas-banner-close:hover {
   background: rgba(255, 255, 255, 0.26);
 }
 
+/* Animated festive GIF strip, shown just below the text banner. */
+body.my-christmas-theme .xmas-gif-banner {
+  position: relative;
+  max-width: 720px;
+  margin: 10px auto 0;
+  padding: 0 14px;
+}
+
+body.my-christmas-theme .xmas-gif-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+body.my-christmas-theme .xmas-gif-banner-close {
+  position: absolute;
+  right: 22px;
+  top: 8px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+body.my-christmas-theme .xmas-gif-banner-close:hover {
+  background: rgba(0, 0, 0, 0.65);
+}
+
 /* Hero header: festive gradient + fairy-light dotted line + tree emoji on the title. */
 body.my-christmas-theme .home-hero {
   background: linear-gradient(135deg, #145A32 0%, #0b3d22 55%, #C0392B 130%);
