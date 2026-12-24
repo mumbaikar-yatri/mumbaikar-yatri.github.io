@@ -739,6 +739,12 @@ h2 {
   margin: 0 0 16px;
 }
 
+.gps-steps {
+  font-size: 12.5px;
+  margin-top: -10px;
+  opacity: 0.85;
+}
+
 .search-box {
   display: block;
   width: 100%;

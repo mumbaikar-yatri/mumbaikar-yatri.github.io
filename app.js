@@ -267,6 +267,12 @@ const UI_STRINGS = {
     gpsNearMe: "📍 Use my location", gpsLocating: "Finding your nearest station...",
     gpsDenied: "Location access denied. Turn it on in your browser/app settings, or pick a station manually.",
     gpsUnavailable: "Could not get your location. Please pick a station manually.",
+    gpsTimeout: "Location is taking too long to respond. Please pick a station manually.",
+    gpsInsecureOrigin: "Location only works on a secure (https) page. Please pick a station manually.",
+    gpsExplain: "We'll ask for location access to find your nearest station.",
+    gpsStepsDesktop: "On desktop: click the lock/site-info icon in your browser's address bar → Site settings → Location → Allow → then reload the page.",
+    gpsStepsMobileBrowser: "On mobile: turn on Location in your phone's Quick Settings, then in the browser go to Site settings → Location → Allow, and refresh.",
+    gpsStepsNativeApp: "In the app: open your phone's Settings → Apps → Mumbaikar Yatri → Permissions → Location → Allow, and make sure device GPS is switched on.",
     gpsTooFar: (km) => `You don't seem to be near a Mumbai Suburban station (nearest is ${km} km away).`,
     gpsFoundLabel: "📍 Your Location",
     gpsResultHeading: "📍 Nearest Station",
@@ -431,6 +437,12 @@ const UI_STRINGS = {
     gpsNearMe: "📍 मेरी लोकेशन का उपयोग करें", gpsLocating: "आपका नज़दीकी स्टेशन ढूंढ रहे हैं...",
     gpsDenied: "लोकेशन एक्सेस बंद है। ब्राउज़र/ऐप सेटिंग में चालू करें, या स्टेशन खुद चुनें।",
     gpsUnavailable: "आपकी लोकेशन नहीं मिल पाई। कृपया स्टेशन खुद चुनें।",
+    gpsTimeout: "लोकेशन मिलने में बहुत समय लग रहा है। कृपया स्टेशन खुद चुनें।",
+    gpsInsecureOrigin: "लोकेशन सिर्फ़ सुरक्षित (https) पेज पर काम करती है। कृपया स्टेशन खुद चुनें।",
+    gpsExplain: "आपका नज़दीकी स्टेशन ढूंढने के लिए हम लोकेशन एक्सेस मांगेंगे।",
+    gpsStepsDesktop: "डेस्कटॉप पर: ब्राउज़र के एड्रेस बार में लॉक/साइट-इन्फो आइकन पर क्लिक करें → साइट सेटिंग्स → लोकेशन → अनुमति दें → फिर पेज रीलोड करें।",
+    gpsStepsMobileBrowser: "मोबाइल पर: फ़ोन की Quick Settings में लोकेशन चालू करें, फिर ब्राउज़र में साइट सेटिंग्स → लोकेशन → अनुमति दें, और रीफ़्रेश करें।",
+    gpsStepsNativeApp: "ऐप में: फ़ोन की सेटिंग्स → ऐप्स → Mumbaikar Yatri → परमिशन्स → लोकेशन → अनुमति दें, और डिवाइस का GPS चालू है यह सुनिश्चित करें।",
     gpsTooFar: (km) => `आप किसी मुंबई लोकल स्टेशन के पास नहीं लग रहे (नज़दीकी स्टेशन ${km} किमी दूर है)।`,
     gpsFoundLabel: "📍 आपका स्थान",
     gpsResultHeading: "📍 नज़दीकी स्टेशन",
@@ -594,6 +606,12 @@ const UI_STRINGS = {
     gpsNearMe: "📍 माझं लोकेशन वापरा", gpsLocating: "तुमचं जवळचं स्टेशन शोधत आहोत...",
     gpsDenied: "लोकेशन अ‍ॅक्सेस बंद आहे. ब्राउझर/अ‍ॅप सेटिंग्जमध्ये चालू करा, किंवा स्टेशन स्वतः निवडा.",
     gpsUnavailable: "तुमचं लोकेशन मिळालं नाही. कृपया स्टेशन स्वतः निवडा.",
+    gpsTimeout: "लोकेशन मिळायला खूप वेळ लागत आहे. कृपया स्टेशन स्वतः निवडा.",
+    gpsInsecureOrigin: "लोकेशन फक्त सुरक्षित (https) पेजवर काम करते. कृपया स्टेशन स्वतः निवडा.",
+    gpsExplain: "तुमचं जवळचं स्टेशन शोधण्यासाठी आम्ही लोकेशन अ‍ॅक्सेस मागू.",
+    gpsStepsDesktop: "डेस्कटॉपवर: ब्राउझरच्या अ‍ॅड्रेस बारमधील लॉक/साइट-इन्फो आयकॉनवर क्लिक करा → साइट सेटिंग्ज → लोकेशन → अनुमती द्या → मग पेज रीलोड करा.",
+    gpsStepsMobileBrowser: "मोबाइलवर: फोनच्या Quick Settings मध्ये लोकेशन चालू करा, मग ब्राउझरमध्ये साइट सेटिंग्ज → लोकेशन → अनुमती द्या, आणि रिफ्रेश करा.",
+    gpsStepsNativeApp: "अ‍ॅपमध्ये: फोनची सेटिंग्ज → अ‍ॅप्स → Mumbaikar Yatri → परमिशन्स → लोकेशन → अनुमती द्या, आणि डिव्हाइसचं GPS चालू असल्याची खात्री करा.",
     gpsTooFar: (km) => `तुम्ही मुंबई लोकल स्टेशनजवळ दिसत नाही (जवळचं स्टेशन ${km} किमी दूर आहे).`,
     gpsFoundLabel: "📍 तुमचं ठिकाण",
     gpsResultHeading: "📍 जवळचं स्टेशन",
@@ -2429,18 +2447,77 @@ function startAnyStationSearch(step = "from") {
   renderStationPicker(step, false, true);
 }
 
+// Environment-aware guidance: the right fix for "location isn't working" is
+// different on a desktop browser, a mobile browser, and inside the Android/
+// iOS app shell, so show the one that actually matches where the commuter is.
+function isMobileUA() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+}
+
+function gpsStepsForEnvironment() {
+  if (Native.isNative()) return t().gpsStepsNativeApp;
+  if (isMobileUA()) return t().gpsStepsMobileBrowser;
+  return t().gpsStepsDesktop;
+}
+
+// GitHub Pages is always https, so this mainly guards local/dev testing over
+// plain http - but it's a distinct, clearly-explainable failure mode, not a
+// generic "unavailable", so it gets its own message instead of being lumped
+// in with POSITION_UNAVAILABLE.
+function isInsecureOrigin() {
+  if (Native.isNative()) return false; // the app shell always serves over a secure scheme
+  return location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1";
+}
+
+function gpsErrorSummary(err) {
+  if (isInsecureOrigin()) return t().gpsInsecureOrigin;
+  if (!err) return t().gpsUnavailable;
+  if (err.code === err.PERMISSION_DENIED) return t().gpsDenied;
+  if (err.code === err.TIMEOUT) return t().gpsTimeout;
+  return t().gpsUnavailable;
+}
+
+// Never a dead end: whatever went wrong, a one-tap manual station picker is
+// always shown right alongside the explanation - "Back" alone used to be the
+// only option here, which just sends the commuter in a circle.
+function renderGpsError(err) {
+  const summary = gpsErrorSummary(err);
+  const steps = isInsecureOrigin() ? null : gpsStepsForEnvironment();
+  render(
+    `<p class="sub">${summary}</p>
+     ${steps ? `<p class="sub gps-steps">${steps}</p>` : ""}
+     <div class="btn-list">
+       <button class="btn btn-primary" id="gps-pick-manual">${t().gpsPickManually}</button>
+       <button class="back" id="gps-back">${t().backWord}</button>
+     </div>`,
+    () => {
+      document.getElementById("gps-pick-manual").onclick = () => {
+        state.smartAskPendingDest = null;
+        startAnyStationSearch();
+      };
+      document.getElementById("gps-back").onclick = renderLinePicker;
+    },
+    { bar: false }
+  );
+}
+
+const GPS_EXPLAINED_KEY = "mitra_gps_explained_v1";
+
 function startGpsNearMe() {
   const btn = document.getElementById("od-from");
   if (!btn) return;
   const sub = btn.querySelector(".od-sub");
-  if (!("geolocation" in navigator)) {
-    if (sub) sub.textContent = t().gpsUnavailable;
-    return;
-  }
+  if (isInsecureOrigin()) { renderGpsError(null); return; }
+  if (!Native.isNative() && !("geolocation" in navigator)) { renderGpsError({ code: 2 }); return; }
   btn.disabled = true;
-  if (sub) sub.textContent = t().gpsLocating;
+  // Friendly, non-intrusive heads-up the first time only - after that, the
+  // permission decision is already made, so just show progress as before.
+  let explained = false;
+  try { explained = localStorage.getItem(GPS_EXPLAINED_KEY) === "1"; } catch (e) {}
+  if (sub) sub.textContent = explained ? t().gpsLocating : t().gpsExplain;
+  try { localStorage.setItem(GPS_EXPLAINED_KEY, "1"); } catch (e) {}
   track("gps_near_me_clicked", {});
-  navigator.geolocation.getCurrentPosition(
+  Native.getCurrentPosition(
     async (pos) => {
       const coordsByLine = await loadStationCoords();
       const nearest = findNearestStation(pos.coords.latitude, pos.coords.longitude, flattenStationCoords(coordsByLine));
@@ -2453,10 +2530,7 @@ function startGpsNearMe() {
       btn.disabled = false;
       if (sub) sub.textContent = t().homeFromSub;
       state.smartAskPendingDest = null;
-      const msg = err.code === err.PERMISSION_DENIED ? t().gpsDenied : t().gpsUnavailable;
-      render(`<p class="sub">${msg}</p><button class="back" id="gps-back">${t().backWord}</button>`, () => {
-        document.getElementById("gps-back").onclick = renderLinePicker;
-      }, { bar: false });
+      renderGpsError(err);
     },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
   );

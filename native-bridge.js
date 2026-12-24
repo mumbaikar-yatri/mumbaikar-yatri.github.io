@@ -97,6 +97,76 @@ export async function startLocationWatch(onFix, onError, opts) {
   return null;
 }
 
+// One-shot fix, web-GeolocationPositionError-shaped (code/PERMISSION_DENIED/
+// POSITION_UNAVAILABLE/TIMEOUT all present on the error) so existing callers
+// written against navigator.geolocation.getCurrentPosition's error shape
+// (e.g. `err.code === err.PERMISSION_DENIED`) work unchanged either way.
+//
+// Native matters here: the plain `navigator.geolocation.getCurrentPosition`
+// web call only ever reaches the WebView's own onGeolocationPermissionsShowPrompt,
+// which grants/denies based on whatever OS permission state already exists -
+// it never itself triggers the Android runtime permission popup. Routing
+// through BackgroundGeolocation (requestPermissions: true) is what actually
+// pops that dialog the first time, exactly as it already does for the
+// arrival-alert/live-journey watches below; this just adds the equivalent
+// for the one-shot "use my location" tap.
+function webLikeError(code, message) {
+  const err = new Error(message || "");
+  err.code = code;
+  err.PERMISSION_DENIED = 1;
+  err.POSITION_UNAVAILABLE = 2;
+  err.TIMEOUT = 3;
+  return err;
+}
+
+export async function getCurrentPosition(onFix, onError, opts) {
+  if (isNative() && PLUGINS.BackgroundGeolocation) {
+    let settled = false;
+    let watcherId = null;
+    const timeoutMs = (opts && opts.timeout) || 15000;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      if (watcherId != null) PLUGINS.BackgroundGeolocation.removeWatcher({ id: watcherId }).catch(() => {});
+      onError && onError(webLikeError(3, "Timed out waiting for a location fix"));
+    }, timeoutMs);
+    try {
+      watcherId = await PLUGINS.BackgroundGeolocation.addWatcher(
+        { requestPermissions: true, stale: false, distanceFilter: 0 },
+        (location, error) => {
+          if (settled) return;
+          if (error) {
+            settled = true;
+            clearTimeout(timer);
+            if (watcherId != null) PLUGINS.BackgroundGeolocation.removeWatcher({ id: watcherId }).catch(() => {});
+            const denied = /not.?authorized|denied|permission/i.test(`${error.code || ""} ${error.message || ""}`);
+            onError && onError(webLikeError(denied ? 1 : 2, String(error.message || error.code || "")));
+            return;
+          }
+          if (location) {
+            settled = true;
+            clearTimeout(timer);
+            PLUGINS.BackgroundGeolocation.removeWatcher({ id: watcherId }).catch(() => {});
+            onFix(toWebLikePosition(location));
+          }
+        }
+      );
+    } catch (e) {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        onError && onError(webLikeError(1, String((e && e.message) || e)));
+      }
+    }
+    return;
+  }
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(onFix, onError, opts);
+    return;
+  }
+  onError && onError(webLikeError(2, "Geolocation not supported"));
+}
+
 export async function stopLocationWatch(handle) {
   if (!handle) return;
   if (handle.kind === "native" && PLUGINS.BackgroundGeolocation) {
