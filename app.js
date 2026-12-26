@@ -284,6 +284,7 @@ const UI_STRINGS = {
     alertArriving: (station) => `🚨 ${station} is Approaching! Prepare to deboard.`,
     dismissAlert: "Dismiss", alertLocationError: "Couldn't watch your location. Turned the alert off.",
     startJourney: "🚀 Start Journey Mode", stopJourney: "Stop Journey Mode", iAmHere: "I am here",
+    journeyStartHint: "Tracks your train live on this route: speed-based ETA, crowd-level updates, and a quick 'I am here' to mark which station you've reached.",
     journeySpeed: (kmh) => `Speed: ${kmh} km/h`,
     journeyEtaLive: (time) => `ETA (live): ${time}`, journeyEtaScheduled: (time) => `ETA (schedule): ${time}`,
     railOneCta: "🎟️ Book Ticket via RailONE App (टिकट बुक करें)",
@@ -453,6 +454,7 @@ const UI_STRINGS = {
     alertArriving: (station) => `🚨 ${station} आ रहा है! उतरने की तैयारी करें।`,
     dismissAlert: "ठीक है", alertLocationError: "आपकी लोकेशन नहीं देख पाए। अलर्ट बंद कर दिया।",
     startJourney: "🚀 यात्रा शुरू करें", stopJourney: "यात्रा मोड बंद करें", iAmHere: "मैं यहाँ हूँ",
+    journeyStartHint: "इस रूट पर आपकी ट्रेन को लाइव ट्रैक करता है: स्पीड के आधार पर ईटीए, भीड़ के अपडेट, और आप किस स्टेशन पर पहुँचे हैं यह बताने के लिए 'मैं यहाँ हूँ'।",
     journeySpeed: (kmh) => `रफ़्तार: ${kmh} किमी/घं`,
     journeyEtaLive: (time) => `ETA (लाइव): ${time}`, journeyEtaScheduled: (time) => `ETA (शेड्यूल): ${time}`,
     railOneCta: "🎟️ RailONE ऐप से टिकट बुक करें (टिकट बुक करें)",
@@ -622,6 +624,7 @@ const UI_STRINGS = {
     alertArriving: (station) => `🚨 ${station} जवळ येत आहे! उतरायची तयारी करा.`,
     dismissAlert: "ठीक आहे", alertLocationError: "तुमचं लोकेशन बघता आलं नाही. अलर्ट बंद केला.",
     startJourney: "🚀 प्रवास सुरू करा", stopJourney: "प्रवास मोड बंद करा", iAmHere: "मी इथे आहे",
+    journeyStartHint: "या मार्गावर तुमची ट्रेन लाइव्ह ट्रॅक करते: वेगावर आधारित ईटीए, गर्दीचे अपडेट्स, आणि तुम्ही कोणत्या स्थानकावर पोहोचलात हे सांगण्यासाठी 'मी इथे आहे'.",
     journeySpeed: (kmh) => `वेग: ${kmh} किमी/ता`,
     journeyEtaLive: (time) => `ETA (लाइव्ह): ${time}`, journeyEtaScheduled: (time) => `ETA (वेळापत्रक): ${time}`,
     railOneCta: "🎟️ RailONE अ‍ॅपवरून तिकीट बुक करा (टिकट बुक करें)",
@@ -4832,6 +4835,7 @@ async function showResults(selectedIndex = 0) {
      ${isNextDay ? `<p class="sub next-day-note">${t().nextDayNote}</p>` : ""}
      ${typeFilterFellBack ? `<p class="sub next-day-note">${t().filterFallbackNote(state.homeTypeFilter === "fast" ? t().filterFastOnly : t().filterAcLocal)}</p>` : ""}
      ${hasDestCoords ? `<button class="btn btn-primary journey-start-btn" id="journey-start">${t().startJourney}</button>
+     <p class="sub journey-start-hint">${t().journeyStartHint}</p>
      <button class="btn ${alertActive ? "btn-primary" : ""}" id="arrival-alert-toggle">${alertActive ? t().alertStop : t().alertOnArrival}</button>
      ${alertActive ? `<p class="sub">${t().alertWatching(toName)}</p>` : ""}` : ""}
      ${alertsBlock}

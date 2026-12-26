@@ -33,6 +33,12 @@
   --hr: #059669; --hr-tint: #d1fae5;
   --ur: #d97706; --ur-tint: #fef3c7;
   --th: #00838f; --th-tint: #cdeef0;
+  /* Soft yellow "heads up" highlight (next-day note, install bar, the
+     current-station row in Journey Mode) - pale cream reads fine with
+     light-theme's near-black text, but needs its own dark value here or
+     it stays pale cream while the surrounding theme's near-white text
+     turns almost invisible against it. */
+  --soft-highlight: #fffbea;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,6 +53,7 @@
     --th-tint: #0f3a3d;
     --green-text: #34d399;
     --blue-text: #60a5fa;
+    --soft-highlight: #402c0c;
   }
 }
 
@@ -75,6 +82,7 @@
      clear ~4.5:1 against near-black, which the brand shades don't. */
   --green-text: #34d399;
   --blue-text: #60a5fa;
+  --soft-highlight: #402c0c;
 }
 
 :root[data-theme="sunlight"] {
@@ -761,6 +769,13 @@ h2 {
   opacity: 0.85;
 }
 
+.journey-start-hint {
+  font-size: 12.5px;
+  margin-top: -10px;
+  margin-bottom: 14px;
+  opacity: 0.85;
+}
+
 .search-box {
   display: block;
   width: 100%;
@@ -976,7 +991,7 @@ h2 {
 }
 
 .next-day-note {
-  background: #fffbea;
+  background: var(--soft-highlight);
   border-left: 4px solid var(--yellow);
   border-radius: 6px;
   padding: 10px 12px;
@@ -1081,7 +1096,7 @@ h2 {
   max-width: 480px;
   margin: 0 auto;
   padding: 10px 10px 10px 16px;
-  background: #fffbea;
+  background: var(--soft-highlight);
   border-top: 2px solid var(--yellow);
   box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.1);
 }
@@ -1581,6 +1596,7 @@ h2 {
   border: none;
   border-radius: 8px;
   background: var(--card);
+  color: var(--text);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   cursor: pointer;
 }
@@ -1595,7 +1611,7 @@ h2 {
 }
 
 .journey-current {
-  background: #fffbea;
+  background: var(--soft-highlight);
   border-radius: 8px;
   padding-left: 8px;
   animation: alert-pulse 1.6s ease-in-out infinite;
