@@ -257,7 +257,7 @@ const UI_STRINGS = {
     inMinutes: (mins) => (mins <= 0 ? "⏱ Departing now" : `⏱ in ${mins} min`),
     stationMap: "Station Map", backWord: "Back",
     homeButton: "🏠 Home", exitJourneyConfirm: "Exit active journey and return to Home? Live arrival alerts will stop.",
-    searchAnyStation: "Search any station (A to B)", orPickLine: "📡 Live Line Status & Route Maps",
+    searchAnyStation: "Search any station (A to B)", orPickLine: "🗺️ Lines & Route Maps",
     fareTicketInfo: "🎫 Fare & Ticket Info", networkMapLink: "🗺️ Full Network Map",
     reportCrowdDelay: "👥 Report Crowd / Delay", reportChooserTitle: "What would you like to report?",
     helplineQuickTile: "🆘 Railway Helpline 139",
@@ -283,7 +283,7 @@ const UI_STRINGS = {
     nextDayNote: "No more trains at/after the selected time on this date - showing the next available day's first trains instead:",
     filterFallbackNote: (label) => `No ${label} trains found on this route right now - showing all trains instead.`,
     filterAllLocals: "All Locals", filterFastOnly: "Fast Only ⚡", filterAcLocal: "AC Local ❄️",
-    liveAlerts: "Live Alerts & Block News", allNormal: "✅ All trains running normally",
+    liveAlerts: "Alerts & Block News", allNormal: "ℹ️ No alerts posted here. Check the station board for delays.",
     disruptionAlert: "⚠️ Train Disruptions - tap for details", lastUpdatedLabel: "Last updated",
     lastCheckedLabel: "Checked", alertsSourceNote: "This list is reviewed by hand, not auto-polled - it only changes when a disruption is confirmed. \"Checked\" shows the app just verified there's nothing new.",
     refreshAlerts: "Refresh", emergencyContacts: "Emergency Contacts",
@@ -427,7 +427,7 @@ const UI_STRINGS = {
     inMinutes: (mins) => (mins <= 0 ? "⏱ अभी छूट रही है" : `⏱ ${mins} मिनट में`),
     stationMap: "स्टेशन मैप", backWord: "पीछे",
     homeButton: "🏠 होम", exitJourneyConfirm: "सक्रिय जर्नी से बाहर निकलकर होम पर जाएं? लाइव अराइवल अलर्ट बंद हो जाएंगे।",
-    searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "📡 लाइन स्टेटस और रूट मैप",
+    searchAnyStation: "कोई भी स्टेशन खोजें (A से B)", orPickLine: "🗺️ लाइनें और रूट मैप",
     fareTicketInfo: "🎫 किराया और टिकट जानकारी", networkMapLink: "🗺️ पूरा नेटवर्क मैप",
     reportCrowdDelay: "👥 भीड़ / देरी की रिपोर्ट करें", reportChooserTitle: "आप क्या रिपोर्ट करना चाहेंगे?",
     helplineQuickTile: "🆘 रेलवे हेल्पलाइन 139",
@@ -453,7 +453,7 @@ const UI_STRINGS = {
     nextDayNote: "इस तारीख पर चुने गए समय के बाद कोई ट्रेन नहीं है - इसके बजाय अगले उपलब्ध दिन की पहली ट्रेनें दिखा रहे हैं:",
     filterFallbackNote: (label) => `इस रूट पर अभी कोई ${label} ट्रेन नहीं मिली - इसके बजाय सभी ट्रेनें दिखा रहे हैं।`,
     filterAllLocals: "सभी लोकल", filterFastOnly: "फास्ट ओनली ⚡", filterAcLocal: "AC लोकल ❄️",
-    liveAlerts: "लाइव अलर्ट और ब्लॉक समाचार", allNormal: "✅ सभी ट्रेनें सामान्य रूप से चल रही हैं",
+    liveAlerts: "अलर्ट और ब्लॉक समाचार", allNormal: "ℹ️ यहां कोई अलर्ट नहीं है। देरी के लिए स्टेशन का बोर्ड देखें।",
     disruptionAlert: "⚠️ ट्रेन में रुकावट - विवरण के लिए टैप करें", lastUpdatedLabel: "आखिरी बार अपडेट किया गया",
     lastCheckedLabel: "जांचा गया", alertsSourceNote: "यह सूची हाथ से जांची जाती है, अपने आप नहीं - यह तभी बदलती है जब किसी रुकावट की पुष्टि हो। \"जांचा गया\" दिखाता है कि ऐप ने अभी देखा कि कुछ नया नहीं है।",
     refreshAlerts: "रीफ्रेश करें", emergencyContacts: "आपातकालीन सेवाएँ",
@@ -597,7 +597,7 @@ const UI_STRINGS = {
     inMinutes: (mins) => (mins <= 0 ? "⏱ आत्ताच सुटतेय" : `⏱ ${mins} मिनिटांत`),
     stationMap: "स्टेशन मॅप", backWord: "मागे",
     homeButton: "🏠 होम", exitJourneyConfirm: "सक्रिय जर्नीमधून बाहेर पडून होमवर जायचं? लाइव्ह अरायव्हल अलर्ट बंद होतील.",
-    searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "📡 लाईन स्टेटस आणि रूट नकाशे",
+    searchAnyStation: "कोणतेही स्टेशन शोधा (A ते B)", orPickLine: "🗺️ लाईन आणि रूट नकाशे",
     fareTicketInfo: "🎫 भाडे आणि तिकीट माहिती", networkMapLink: "🗺️ संपूर्ण नेटवर्क नकाशा",
     reportCrowdDelay: "👥 गर्दी / उशीर कळवा", reportChooserTitle: "तुम्हाला काय कळवायचं आहे?",
     helplineQuickTile: "🆘 रेल्वे हेल्पलाईन 139",
@@ -623,7 +623,7 @@ const UI_STRINGS = {
     nextDayNote: "या तारखेला निवडलेल्या वेळेनंतर कोणतीही ट्रेन नाही - त्याऐवजी पुढील उपलब्ध दिवसाच्या पहिल्या ट्रेन्स दाखवत आहोत:",
     filterFallbackNote: (label) => `या मार्गावर सध्या कोणतीही ${label} ट्रेन सापडली नाही - त्याऐवजी सर्व ट्रेन्स दाखवत आहोत.`,
     filterAllLocals: "सर्व लोकल", filterFastOnly: "फास्ट ओन्ली ⚡", filterAcLocal: "AC लोकल ❄️",
-    liveAlerts: "लाइव्ह अलर्ट आणि ब्लॉक बातम्या", allNormal: "✅ सर्व गाड्या नेहमीप्रमाणे धावत आहेत",
+    liveAlerts: "अलर्ट आणि ब्लॉक बातम्या", allNormal: "ℹ️ इथे कोणताही अलर्ट नाही. उशिरासाठी स्टेशनवरील बोर्ड पहा.",
     disruptionAlert: "⚠️ ट्रेन अडथळा - तपशीलासाठी टॅप करा", lastUpdatedLabel: "शेवटचे अपडेट",
     lastCheckedLabel: "तपासले", alertsSourceNote: "ही यादी स्वतः तपासली जाते, आपोआप नाही - अडथळ्याची खात्री झाल्यावरच ती बदलते. \"तपासले\" दाखवते की अ‍ॅपने आत्ताच पाहिले की काही नवीन नाही.",
     refreshAlerts: "रिफ्रेश करा", emergencyContacts: "आपत्कालीन सेवा",
@@ -819,7 +819,7 @@ async function paintAlertsSlot() {
   if (!slotNow) return; // user navigated away while this was in flight
   const active = activeAlerts(lastAlertsData);
   if (active.length === 0) {
-    slotNow.innerHTML = `<p class="sub all-normal"><span class="pulse-dot pulse-dot-green"></span>${t().allNormal}</p>`;
+    slotNow.innerHTML = `<p class="sub all-normal">${t().allNormal}</p>`;
     return;
   }
   // Dismissal is keyed to the data's own lastUpdated timestamp, not just a
@@ -1795,8 +1795,10 @@ function earliestArrival(source, destination, stationIndex, afterAbs, baseDow) {
       // Smallest board time, on whichever future day this train's stop at
       // curStation is reached, that still clears minBoard - 0 extra days
       // if today's run hasn't departed yet, +1 day if it already has, etc.
+      // Just after midnight this can be -1: a train that set off before
+      // midnight (say 23:50) and reaches curStation at 00:20 is still to come.
       const boardBase = unwrapped[boardIdx];
-      let daysAhead = Math.max(0, Math.ceil((minBoard - boardBase) / 1440));
+      let daysAhead = Math.ceil((minBoard - boardBase) / 1440);
       let boardAbs = boardBase + daysAhead * 1440;
       // Every train carries a real `days` array (0=Sun..6=Sat) saying which
       // calendar weekdays it actually runs - e.g. plenty of trains are
@@ -1820,6 +1822,7 @@ function earliestArrival(source, destination, stationIndex, afterAbs, baseDow) {
         const existing = best.get(stopName);
         if (existing && existing.time <= arriveAbs) continue;
         const leg = makeLeg(train, line, names, boardIdx, j);
+        leg.runStartAbs = boardAbs - (boardBase - unwrapped[0]); // when this run left its first station
         best.set(stopName, { time: arriveAbs, legs: curInfo.legs.concat([leg]), firstDepartAbs });
       }
     }
@@ -1899,24 +1902,29 @@ function planJourney(source, destination, allTrainsByLine, after, limit = 3, bas
   return found.slice(0, limit).map((f) => f.plan);
 }
 
-// Scans forward from 20:00 one departure at a time (same advance-past-what-
-// we-just-found technique planJourney uses internally) until nothing more
-// departs before midnight - the last result found is the last train of the
-// night for this exact origin/destination/day-of-week. Capped at 400
-// iterations (comfortably above any real frequency) so a corridor with no
-// evening service at all can't spin forever.
-function lastTrainTonight(source, destination, allTrainsByLine, baseDow) {
+// The timetable's own quiet gap: the last trains of a night set off by 01:00
+// and the first of the next morning at 02:30. A train belongs to "tonight" if
+// it left its first station before this, even if it reaches you much later.
+const NIGHT_ENDS_MINUTES = 120;
+
+// Scans forward from now, one departure at a time (same advance-past-what-
+// we-just-found technique planJourney uses), until the soonest way to get
+// there needs a train that only starts the next morning. The last one found
+// is the last departure that still gets you there tonight, including the
+// connections and the trains that leave after midnight. Capped at 400
+// iterations (comfortably above any real frequency).
+function lastTrainTonight(source, destination, allTrainsByLine, baseDow, nowAbs) {
   if (source === destination) return null;
+  const nightEnds = NIGHT_ENDS_MINUTES + (nowAbs < 180 ? 0 : 1440);
   const stationIndex = buildStationIndex(allTrainsByLine);
-  let searchAbs = hhmmToMinutes("20:00");
+  let searchAbs = nowAbs;
   let last = null;
-  for (let i = 0; i < 400 && searchAbs < 1440; i++) {
+  for (let i = 0; i < 400; i++) {
     const result = earliestArrival(source, destination, stationIndex, searchAbs, baseDow);
-    if (!result || !result.legs.length || result.firstDepartAbs >= 1440) break;
+    if (!result || !result.legs.length) break;
+    if (result.legs.some((leg) => leg.runStartAbs >= nightEnds)) break;
     last = result;
-    const nextAbs = result.firstDepartAbs + 1;
-    if (nextAbs <= searchAbs) break;
-    searchAbs = nextAbs;
+    searchAbs = result.firstDepartAbs + 1;
   }
   return last;
 }
@@ -4677,8 +4685,8 @@ async function showResults(selectedIndex = 0) {
   let lastTrainBanner = null;
   if (anchor.dateMode === "today") {
     const nowAbs = hhmmToMinutes(nowHHMM());
-    if (nowAbs >= 1320) {
-      const lastResult = lastTrainTonight(state.from, state.to, state.allTrainsByLine, anchor.baseDow);
+    if (nowAbs >= 1320 || nowAbs < 180) {
+      const lastResult = lastTrainTonight(state.from, state.to, state.allTrainsByLine, anchor.baseDow, nowAbs);
       if (lastResult && lastResult.firstDepartAbs > nowAbs) {
         const remaining = lastResult.firstDepartAbs - nowAbs;
         const depAbsClock = lastResult.firstDepartAbs % 1440;
