@@ -670,6 +670,17 @@ body.has-install-bar #app {
   background: var(--bg);
 }
 
+/* Phones narrower than about 380px: tighten the bar so it fits instead of
+   pushing the whole page sideways. Buttons stay at least 40px wide. */
+@media (max-width: 389px) {
+  .top-bar { gap: 4px; margin: 0 -10px; }
+  .top-bar .theme-toggle { min-width: 40px; }
+  .top-bar .lang-switch { gap: 3px; }
+  .top-bar .lang-switch button { min-width: 40px; padding: 8px 4px; }
+  .top-bar .safety-pill { min-width: 40px; padding: 6px 8px; }
+  .top-bar .home-pill { padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+}
+
 .home-pill {
   flex: 0 0 auto;
   display: flex;

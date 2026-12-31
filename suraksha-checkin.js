@@ -242,7 +242,7 @@ function footerOn() {
 }
 function setFooterOn(on) { try { localStorage.setItem(FOOTER_KEY, on ? "1" : "0"); } catch (e) {} }
 
-const FOOTER_TEXT = "\n\n— Live ETA via Mumbaikar Yatri: https://mumbaikar-yatri.github.io";
+const FOOTER_TEXT = "\n\n— Live ETA via Mumbaikar Yatri: https://mumbaikaryatri.com";
 function withFooter(msg) { return footerOn() ? msg + FOOTER_TEXT : msg; }
 
 // ---------- IST-anchored "is it late night" check (mirrors app.js's own

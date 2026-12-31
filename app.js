@@ -37,6 +37,37 @@ initializeAppCheck(firebaseApp, {
 });
 const db = getFirestore(firebaseApp);
 
+// ---------- Reading live reports without holding up train times ----------
+// Firestore waits about 10 seconds per read when it can't connect, and one
+// search makes several reads in a row, so an offline search used to take 30+
+// seconds. Live reports are an extra on top of the offline timetable, so:
+// offline -> skip them; no answer in 4 seconds (weak signal, tunnel) -> go on
+// without them and skip further reads for 20 seconds. A late answer or the
+// connection coming back lifts the pause at once. Callers already treat a
+// failed read as "no reports".
+const LIVE_READ_TIMEOUT_MS = 4000;
+const LIVE_READ_PAUSE_MS = 20000;
+let liveReadsPausedUntil = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => { liveReadsPausedUntil = 0; });
+}
+
+function liveRead(startRead) {
+  if (navigator.onLine === false || Date.now() < liveReadsPausedUntil) {
+    return Promise.reject(new Error("live reports unavailable"));
+  }
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      liveReadsPausedUntil = Date.now() + LIVE_READ_PAUSE_MS;
+      reject(new Error("live reports timed out"));
+    }, LIVE_READ_TIMEOUT_MS);
+    startRead().then(
+      (snap) => { clearTimeout(timer); liveReadsPausedUntil = 0; resolve(snap); },
+      (err) => { clearTimeout(timer); reject(err); }
+    );
+  });
+}
+
 const PAGE_SIZE = 8;
 
 export function track(eventName, params) {
@@ -1125,7 +1156,7 @@ function renderFactCard(fact, chosenIndex) {
   </div>`;
   document.getElementById("fact-share-btn").onclick = async () => {
     track("fact_shared", {});
-    const shareText = `${text}\n\n${t().appTitle} - https://mumbaikar-yatri.github.io/`;
+    const shareText = `${text}\n\n${t().appTitle} - https://mumbaikaryatri.com/`;
     if (navigator.share) {
       try { await navigator.share({ text: shareText }); } catch (e) { /* user cancelled the share sheet */ }
     } else if (navigator.clipboard) {
@@ -2770,7 +2801,7 @@ async function fetchCrowdCheckinsCached(trainId) {
 
 async function fetchCrowdCheckins(trainId) {
   try {
-    const snap = await getDocs(query(collection(db, "crowd_checkins"), where("train_id", "==", trainId)));
+    const snap = await liveRead(() => getDocs(query(collection(db, "crowd_checkins"), where("train_id", "==", trainId))));
     const now = Date.now();
     const docs = [];
     snap.forEach((d) => {
@@ -3495,7 +3526,7 @@ const REPORT_WINDOW_MS = 90 * 60 * 1000; // a report is only useful for ~one com
 
 async function fetchReports() {
   try {
-    const snap = await getDocs(collection(db, "reports"));
+    const snap = await liveRead(() => getDocs(collection(db, "reports")));
     return snap.docs.map((d) => d.data());
   } catch (e) {
     return [];
@@ -3714,7 +3745,7 @@ function crowdLevel(direction, hhmm) {
 
 async function fetchCrowdReport(trainId) {
   try {
-    const snap = await getDoc(doc(db, "crowd_reports", trainId));
+    const snap = await liveRead(() => getDoc(doc(db, "crowd_reports", trainId)));
     if (!snap.exists()) return null;
     const data = snap.data();
     if (Date.now() - data.created_at > CROWD_REPORT_WINDOW_MS) return null;
@@ -4159,7 +4190,7 @@ function stationInfoDocId(station) {
 
 async function fetchStationInfo(station) {
   try {
-    const snap = await getDoc(doc(db, "station_exits", stationInfoDocId(station)));
+    const snap = await liveRead(() => getDoc(doc(db, "station_exits", stationInfoDocId(station))));
     if (!snap.exists()) return null;
     return snap.data();
   } catch (e) {
@@ -4304,7 +4335,7 @@ function doorDocId(line, direction, station) {
 
 async function fetchDoorSide(line, direction, station) {
   try {
-    const snap = await getDoc(doc(db, "door_positions", doorDocId(line, direction, station)));
+    const snap = await liveRead(() => getDoc(doc(db, "door_positions", doorDocId(line, direction, station))));
     if (!snap.exists()) return null;
     return snap.data().side || null;
   } catch (e) {
@@ -4319,11 +4350,11 @@ async function fetchDoorSide(line, direction, station) {
 async function fetchDoorSidesForLeg(line, direction) {
   const map = {};
   try {
-    const snap = await getDocs(query(
+    const snap = await liveRead(() => getDocs(query(
       collection(db, "door_positions"),
       where("line", "==", line),
       where("direction", "==", direction)
-    ));
+    )));
     snap.forEach((d) => { map[d.data().station] = d.data().side; });
   } catch (e) { /* leave map empty - rows just show no tag */ }
   return map;
@@ -4503,10 +4534,10 @@ async function fetchCoachLayout(line, carCount) {
   const key = coachLayoutDocId(line, carCount);
   if (coachLayoutCache[key] !== undefined) return coachLayoutCache[key];
   try {
-    const snap = await getDoc(doc(db, "coach_layouts", key));
+    const snap = await liveRead(() => getDoc(doc(db, "coach_layouts", key)));
     coachLayoutCache[key] = snap.exists() ? snap.data() : null;
   } catch (e) {
-    coachLayoutCache[key] = null;
+    return null; // not remembered, so it is asked for again once back online
   }
   return coachLayoutCache[key];
 }
